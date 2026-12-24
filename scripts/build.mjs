@@ -61,7 +61,7 @@ for (const locale of locales) {
       .replaceAll("{{LANG_LINKS}}", renderLangLinks(locale, pageKey, content))
       .replaceAll("{{LEAD}}", esc(page.lead))
       .replaceAll("{{INTRO}}", esc(page.intro))
-      .replaceAll("{{CTA}}", (page.cta ?? []).map((label,i) => `<a class="button${i ? " secondary" : ""}" href="/${locale}/${i ? "contact/" : "activites/"}">${esc(label)}</a>`).join(""))
+      .replaceAll("{{CTA}}", (page.cta ?? []).map((label,i) => { const target = pageKey === "activities" && i === 0 ? "galerie" : (i === 0 ? "activites" : "contact"); return `<a class="button${i ? " secondary" : ""}" href="/${locale}/${target}/">${esc(label)}</a>`; }).join(""))
       .replaceAll("{{BODY}}", renderSections(page.sections) + (page.empty ? `<section class="content"><p class="notice">${esc(page.empty)}</p></section>` : ""))
       .replaceAll("{{FOOTER}}", esc(translation.footer));
     const relative = path.join(locale, slugs[pageKey], "index.html");
