@@ -190,7 +190,7 @@ function renderPhoto(photo) {
   const actions = document.createElement("div");
   actions.className = "actions";
 
-  if (photo.status === "draft") {
+  if (photo.status === "draft" && ["principal", "editeur"].includes(currentRole)) {
     const publish = document.createElement("button");
     publish.textContent = "Publier";
     publish.disabled = !(photo.consent_confirmed === 1 && photo.alt_text?.trim());
@@ -199,7 +199,7 @@ function renderPhoto(photo) {
       catch (error) { alert(error.message); }
     });
     actions.append(publish);
-  } else {
+  } else if (photo.status === "published" && ["principal", "editeur"].includes(currentRole)) {
     const unpublish = document.createElement("button");
     unpublish.className = "secondary";
     unpublish.textContent = "Retirer de la galerie";
@@ -212,6 +212,7 @@ function renderPhoto(photo) {
   }
 
 
+  if (currentRole === "principal" || (currentRole === "technique" && photo.status === "draft")) {
   const remove = document.createElement("button");
   remove.className = "danger";
   remove.textContent = "Supprimer";
@@ -221,6 +222,7 @@ function renderPhoto(photo) {
     catch (error) { alert(error.message); }
   });
   actions.append(remove);
+  }
   details.append(heading, meta, status, editor, actions);
   card.append(image, details);
   return card;
@@ -305,6 +307,7 @@ async function start() {
       $("admin-management").hidden = false;
       await loadAdmins();
     }
+    if (currentRole === "editeur") $("upload-panel").hidden = true;
     await loadPhotos();
   } catch (error) {
     $("workspace").hidden = true;
