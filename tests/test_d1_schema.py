@@ -20,31 +20,31 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
     # Role cardinality constraints.
     db.execute(
         "INSERT INTO admin_users(id,email,role) VALUES(?,?,?)",
-        ("p1", "primary@example.org", "primary_admin"),
+        ("p1", "primary@example.org", "principal"),
     )
 
     expect_integrity_error(
         db,
         "INSERT INTO admin_users(id,email,role,active) VALUES(?,?,?,?)",
-        ("p-inactive", "inactive@example.org", "primary_admin", 0),
+        ("p-inactive", "inactive@example.org", "principal", 0),
         "inactive primary administrator unexpectedly accepted",
     )
     expect_integrity_error(
         db,
         "INSERT INTO admin_users(id,email,role) VALUES(?,?,?)",
-        ("p2", "second@example.org", "primary_admin"),
+        ("p2", "second@example.org", "principal"),
         "second primary admin unexpectedly accepted",
     )
 
     for i in range(1, 4):
         db.execute(
             "INSERT INTO admin_users(id,email,role) VALUES(?,?,?)",
-            (f"t{i}", f"tech{i}@example.org", "technical_admin"),
+            (f"t{i}", f"tech{i}@example.org", "technique"),
         )
     expect_integrity_error(
         db,
         "INSERT INTO admin_users(id,email,role) VALUES(?,?,?)",
-        ("t4", "tech4@example.org", "technical_admin"),
+        ("t4", "tech4@example.org", "technique"),
         "fourth technical admin unexpectedly accepted",
     )
 
@@ -155,13 +155,13 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
 
     expect_integrity_error(
         db,
-        "UPDATE admin_users SET role='primary_admin', active=0 WHERE id='t1'",
+        "UPDATE admin_users SET role='principal', active=0 WHERE id='t1'",
         (),
         "inactive primary administrator created by role update",
     )
     expect_integrity_error(
         db,
-        "UPDATE admin_users SET role='technical_admin' WHERE id='p1'",
+        "UPDATE admin_users SET role='technique' WHERE id='p1'",
         (),
         "primary administrator unexpectedly demoted",
     )
