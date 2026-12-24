@@ -2,7 +2,8 @@ import { json, newId, readAdmin } from "../../../../../lib/pages-functions/http.
 
 export async function onRequestPost(context) {
   const admin = readAdmin(context);
-  if (!admin) return json({ error: "Authentification requise." }, 401);\n  if (admin.role === "technique") return json({ error: "Le rôle technique ne peut pas retirer une photo publiée." }, 403);
+  if (!admin) return json({ error: "Authentification requise." }, 401);
+  if (admin.role === "technique") return json({ error: "Le rôle technique ne peut pas retirer une photo publiée." }, 403);
   const photo = await context.env.DB.prepare(
     "SELECT status FROM photos WHERE id = ? LIMIT 1"
   ).bind(context.params.id).first();
