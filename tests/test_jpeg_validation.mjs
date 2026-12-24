@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import decodeJpeg, { init as initJpegDecode } from "@jsquash/jpeg/decode.js";
 import encodeJpeg, { init as initJpegEncode } from "@jsquash/jpeg/encode.js";
-import { inspectJpeg, normalizeJpeg } from "../lib/pages-functions/jpeg.mjs";
+import { createStrictDecoder, inspectJpeg, normalizeJpeg } from "../lib/pages-functions/jpeg.mjs";
 
 const decodeWasm = await readFile(new URL("../node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm", import.meta.url));
 const encodeWasm = await readFile(new URL("../node_modules/@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm", import.meta.url));
-await initJpegDecode(await WebAssembly.compile(decodeWasm));
+
+const strictJpegDecoder = createStrictDecoder(decodeJpeg);
+await initJpegDecode(await WebAssembly.compile(decodeWasm), { printErr: strictJpegDecoder.printErr });
 await initJpegEncode(await WebAssembly.compile(encodeWasm));
 
 const width = 96;
@@ -23,7 +25,7 @@ for (let y = 0; y < height; y += 1) {
 }
 
 const validJpeg = new Uint8Array(await encodeJpeg({ data: pixels, width, height }, { quality: 82 }));
-const codec = { decode: decodeJpeg, encode: encodeJpeg };
+const codec = { decode: strictJpegDecoder.decode, encode: encodeJpeg };
 
 assert.deepEqual(inspectJpeg(validJpeg), { width, height });
 
@@ -33,7 +35,7 @@ assert.equal(normalized.height, height);
 assert.ok(normalized.fileSizeBytes > 0 && normalized.fileSizeBytes < 500_000);
 assert.deepEqual(inspectJpeg(normalized.bytes), { width, height });
 
-const decodedAgain = await decodeJpeg(
+const decodedAgain = await strictJpegDecoder.decode(
   normalized.bytes.buffer.slice(normalized.bytes.byteOffset, normalized.bytes.byteOffset + normalized.bytes.byteLength),
   { preserveOrientation: true }
 );
@@ -51,8 +53,8 @@ assert.throws(() => inspectJpeg(jpegWithMetadata), /métadonnées/);
 const metadataCleaned = await normalizeJpeg(jpegWithMetadata, codec);
 assert.deepEqual(inspectJpeg(metadataCleaned.bytes), { width, height });
 
-// L'en-tête reste plausible, mais le flux de pixels est supprimé : le décodeur
-// complet doit rejeter ce fichier, même si SOI/SOF/SOS/EOI sont présents.
+// L'en-tête reste plausible, mais le flux de pixels est supprimé. MozJPEG peut
+// récupérer les pixels en émettant un avertissement : le wrapper strict le refuse.
 let sosIndex = -1;
 for (let index = 0; index < validJpeg.length - 1; index += 1) {
   if (validJpeg[index] === 0xff && validJpeg[index + 1] === 0xda) {
@@ -75,6 +77,17 @@ await assert.rejects(
     encode: encodeJpeg
   }),
   /dimensions décodés/i
+);
+
+// Le wrapper doit aussi refuser tout avertissement du décodeur même si celui-ci
+// retourne malgré tout un tableau de pixels.
+const diagnosticDecoder = createStrictDecoder(async () => {
+  diagnosticDecoder.printErr("Corrupt JPEG data: premature end of data segment");
+  return { width, height, data: pixels };
+});
+await assert.rejects(
+  () => diagnosticDecoder.decode(new ArrayBuffer(0)),
+  /corruption ou une troncature/i
 );
 
 console.log("JPEG full decode/re-encode tests passed.");
