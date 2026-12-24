@@ -38,12 +38,21 @@ for (const locale of locales) for (const [key, slug] of Object.entries(pages)) {
   }
   if (html.includes("257XXXXXXXX")) throw new Error("Placeholder phone number leaked into public build");
 }
+const adminPage = await readFile(path.join(root, "admin", "index.html"), "utf8");
+if (!adminPage.includes('name="robots" content="noindex,nofollow"')) throw new Error("Admin page must be excluded from search indexing");
+const middleware = await readFile(path.join(process.cwd(), "functions", "_middleware.js"), "utf8");
+for (const marker of ["Cf-Access-Jwt-Assertion", "ACCESS_ISSUER", "ACCESS_AUD", "active = 1"]) {
+  if (!middleware.includes(marker)) throw new Error(`Missing admin access protection: ${marker}`);
+}
+const galleryPage = await readFile(path.join(root, "fr", "galerie", "index.html"), "utf8");
+if (!galleryPage.includes('data-gallery-grid')) throw new Error("Missing public gallery data mount point");
+
+const routes = JSON.parse(await readFile(path.join(root, "_routes.json"), "utf8"));
+for (const required of ["/admin/*", "/api/admin/*", "/api/gallery/*"]) {
+  if (!routes.include.includes(required)) throw new Error(`Missing Pages Function route: ${required}`);
+}
+if (routes.include.includes("/*")) throw new Error("Pages Functions must not run on every public static asset");
+
 const redirect = await readFile(path.join(root, "_redirects"), "utf8");
 if (!redirect.includes("/ /fr/ 302")) throw new Error("Missing French default redirect");
-try {
-  await access(path.join(root, "admin.html"));
-  throw new Error("Admin page must not be in public build");
-} catch (error) {
-  if (error.code !== "ENOENT") throw error;
-}
-console.log("Build verification passed: 21 pages, mobile viewport and responsive CSS, accessible skip/focus states, internal navigation links, locale metadata, official institution name, contact locations, redirects, and no public admin page.");
+console.log("Build verification passed: 21 localized pages, protected noindex admin entry, Access middleware markers, dynamic public gallery, responsive/accessibility checks, navigation, locale metadata, official institution name, contact locations and redirects.");

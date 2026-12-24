@@ -7,7 +7,7 @@ const output = path.join(root, "dist");
 const locales = ["fr", "en", "pt"];
 const pages = ["home", "project", "activities", "gallery", "about", "support", "contact"];
 const slugs = { home: "", project: "projet", activities: "activites", gallery: "galerie", about: "a-propos", support: "soutenir", contact: "contact" };
-const labels = { fr: { skip: "Aller au contenu", nav: "Navigation principale", lang: "Langues" }, en: { skip: "Skip to content", nav: "Main navigation", lang: "Languages" }, pt: { skip: "Pular para o conteúdo", nav: "Navegação principal", lang: "Idiomas" } };
+const labels = { fr: { skip: "Aller au contenu", nav: "Navigation principale", lang: "Langues", gallery: "Photos publiées" }, en: { skip: "Skip to content", nav: "Main navigation", lang: "Languages", gallery: "Published photos" }, pt: { skip: "Pular para o conteúdo", nav: "Navegação principal", lang: "Idiomas", gallery: "Fotografias publicadas" } };
 
 function esc(value) {
   return String(value ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
@@ -40,8 +40,10 @@ await rm(output, { recursive: true, force: true });
 await mkdir(path.join(output, "assets"), { recursive: true });
 await cp(path.join(source, "assets"), path.join(output, "assets"), { recursive: true });
 await cp(path.join(root, "logo.png"), path.join(output, "logo.png"));
-await writeFile(path.join(output, "_headers"), "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'\n");
+await cp(path.join(source, "admin"), path.join(output, "admin"), { recursive: true });
+await writeFile(path.join(output, "_headers"), "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'\n/admin/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n  Referrer-Policy: no-referrer\n");
 await writeFile(path.join(output, "_redirects"), "/ /fr/ 302\n");
+await writeFile(path.join(output, "_routes.json"), JSON.stringify({ version: 1, include: ["/admin", "/admin/*", "/api/admin", "/api/admin/*", "/api/gallery", "/api/gallery/*"], exclude: [] }, null, 2) + "\n");
 
 for (const locale of locales) {
   const translation = content[locale];
@@ -62,7 +64,8 @@ for (const locale of locales) {
       .replaceAll("{{LEAD}}", esc(page.lead))
       .replaceAll("{{INTRO}}", esc(page.intro))
       .replaceAll("{{CTA}}", page.cta?.length ? `<div class="actions">${page.cta.map((label,i) => { const target = page.ctaTargets?.[i] ?? (pageKey === "activities" && i === 0 ? "galerie" : (i === 0 ? "activites" : "contact")); return `<a class="button${i ? " secondary" : ""}" href="/${locale}/${target}/">${esc(label)}</a>`; }).join("")}</div>` : "")
-      .replaceAll("{{BODY}}", renderSections(page.sections) + (page.empty ? `<section class="content"><p class="notice">${esc(page.empty)}</p></section>` : ""))
+      .replaceAll("{{BODY}}", renderSections(pageKey === "gallery" ? page.sections?.slice(0, 1) : page.sections) + (page.empty && pageKey !== "gallery" ? `<section class="content"><p class="notice">${esc(page.empty)}</p></section>` : ""))
+      .replaceAll("{{GALLERY}}", pageKey === "gallery" ? `<section class="content gallery-section"><h2>${esc(labels[locale].gallery)}</h2><div class="gallery-grid" data-gallery-grid></div><p class="notice" data-gallery-empty>${esc(page.empty || "")}</p></section>` : "")
       .replaceAll("{{FOOTER}}", esc(translation.footer));
     const relative = path.join(locale, slugs[pageKey], "index.html");
     const destination = path.join(output, relative);
