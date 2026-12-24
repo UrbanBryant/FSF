@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import decodeJpeg, { init as initJpegDecode } from "@jsquash/jpeg/decode";
-import encodeJpeg, { init as initJpegEncode } from "@jsquash/jpeg/encode";
+import decodeJpeg, { init as initJpegDecode } from "@jsquash/jpeg/decode.js";
+import encodeJpeg, { init as initJpegEncode } from "@jsquash/jpeg/encode.js";
 import { inspectJpeg, normalizeJpeg } from "../lib/pages-functions/jpeg.mjs";
 
 const decodeWasm = await readFile(new URL("../node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm", import.meta.url));
