@@ -10,7 +10,7 @@ L'administration est une partie du projet Cloudflare Pages : pages statiques sou
 - Les événements de création/désactivation d'un compte journalisent l'auteur (`actor_id`) et le compte cible (`target_admin_id`).
 - R2 reste privé. Aucun domaine public R2 ne doit être activé.
 - Les visiteurs publics peuvent uniquement lire les photos publiées par l'intermédiaire de l'API galerie.
-- Seul le JPEG optimisé est envoyé et stocké ; le fichier original n'est pas téléversé.
+- Le navigateur compresse les images avant envoi ; le serveur les décode intégralement puis les réencode en JPEG avant le stockage R2. Le fichier original n'est jamais conservé.
 
 ## Paramètres Cloudflare Pages
 
@@ -77,19 +77,22 @@ Le compte principal peut ensuite créer au maximum trois comptes techniques depu
 
 1. L'administrateur choisit un JPEG ou un PNG.
 2. Le navigateur corrige l'orientation via le décodage image, réduit la largeur à 1 200 px maximum et la surface à 12 mégapixels sans agrandissement, puis convertit en JPEG.
-3. L'interface affiche l'aperçu, les dimensions et le poids.
-4. Si le résultat n'est pas strictement inférieur à 500 000 octets, le traitement est recommencé avec une qualité/dimension plus faible. En cas d'échec, l'envoi est bloqué.
-5. Le serveur limite la taille du formulaire et vérifie les marqueurs JPEG, les dimensions (largeur maximale 1 200 px et surface maximale 12 mégapixels), le poids et l'absence de métadonnées EXIF détectées. Cette première validation structurelle ne constitue pas un décodage/réencodage complet de l'image côté serveur.
-6. Le serveur stocke le JPEG traité dans R2 privé et crée une ligne D1 en brouillon.
-7. La publication exige la confirmation des autorisations nécessaires et un texte alternatif descriptif.
-8. Une photo publiée peut être retirée de la galerie ; cette action remet son statut en brouillon, efface la date de publication et réinitialise la confirmation de consentement afin d'exiger une nouvelle validation.
-9. L'API publique ne sert que les lignes publiées et confirmées ; les réponses galerie sont configurées sans cache pour permettre le retrait immédiat.
+3. L'interface affiche l'aperçu, les dimensions et le poids compressés.
+4. Le navigateur bloque l'envoi si le JPEG n'est pas strictement inférieur à 500 000 octets.
+5. L'API contrôle la taille du formulaire, puis vérifie la structure JPEG et ses dimensions avant de lancer le décodeur WASM MozJPEG.
+6. Le serveur décode réellement le flux de pixels avec `@jsquash/jpeg` version `1.6.0`, demande la prise en compte de l'orientation, puis réencode les pixels en JPEG. Les données EXIF, APPn et commentaires ne sont pas recopiés dans le nouveau fichier.
+7. Le serveur vérifie à nouveau la structure, les dimensions, l'absence de métadonnées et la taille du JPEG produit. Seul ce fichier réencodé, strictement inférieur à 500 000 octets, est envoyé vers R2.
+8. Le nouveau fichier est enregistré comme brouillon dans D1. La publication exige la confirmation des autorisations nécessaires et un texte alternatif descriptif.
+9. Une photo publiée peut être retirée de la galerie ; cette action remet son statut en brouillon, efface la date de publication et réinitialise la confirmation de consentement.
+10. L'API publique ne sert que les lignes publiées et confirmées ; les réponses galerie sont configurées sans cache pour permettre le retrait immédiat.
 
-HEIC/HEIF est volontairement refusé dans cette première version tant qu'une bibliothèque fiable n'a pas été intégrée et testée sur de vrais appareils. Le navigateur ne transmet jamais le fichier original en secours.
+HEIC/HEIF est volontairement refusé dans cette version tant qu'une bibliothèque fiable n'a pas été intégrée et testée sur de vrais appareils. Le navigateur ne transmet jamais le fichier original en secours.
 
-## Limite de validation image à lever avant production
+## Dépendance et validation JPEG côté serveur
 
-Le contrôle serveur actuel lit la structure JPEG et ses dimensions, mais ne décode pas puis ne réencode pas entièrement les pixels. Il ne faut donc pas présenter cette version comme une validation complète de fichiers malformés. Avant d'autoriser des publications en production, ajouter une bibliothèque de décodage/réencodage JPEG compatible avec le runtime Pages Functions (WASM ou équivalent), la tester sur les images malformées et les fichiers de grande dimension, puis ne stocker que le résultat réencodé. En attendant, l'interface et l'API doivent rester en environnement de test.
+Le décodage et le réencodage sont assurés par `@jsquash/jpeg` (`1.6.0`), qui utilise MozJPEG en WebAssembly. Les modules WASM de décodage et d'encodage sont importés explicitement dans le code Pages Functions ; ils ne sont ni téléchargés à l'exécution ni chargés depuis un CDN. La dépendance est épinglée à une version exacte dans `package.json`.
+
+La CI installe cette dépendance, compile les Pages Functions et leurs modules WASM, puis exécute des tests avec le vrai codec : création d'une image JPEG, décodage/réencodage, suppression d'un segment de métadonnées, rejet d'un flux de pixels tronqué et vérification des limites de dimensions et de taille.
 
 ## Vérifications avant production
 
@@ -97,13 +100,14 @@ Le contrôle serveur actuel lit la structure JPEG et ses dimensions, mais ne dé
 - Un utilisateur Access absent de D1 reçoit 403.
 - Un compte technique ne peut pas créer ou désactiver un compte administrateur.
 - Le quatrième compte technique est refusé par D1.
-- Un faux JPEG, un fichier tronqué, un JPEG EXIF, un fichier de 500 000 octets ou plus et une largeur supérieure à 1 200 px sont refusés.
+- Un JPEG malformé, un flux tronqué, un fichier de 500 000 octets ou plus, une largeur supérieure à 1 200 px ou plus de 12 mégapixels sont refusés.
+- Les photos avec métadonnées sont décodées puis réencodées ; les métadonnées ne sont pas conservées dans le fichier R2.
 - Une photo sans confirmation de consentement ou sans texte alternatif ne peut pas être publiée.
 - Un brouillon n'apparaît jamais dans l'API galerie publique.
 - Un objet R2 ne peut être lu publiquement qu'après vérification de son statut publié dans D1.
 - Si la suppression R2 échoue, la ligne D1 est conservée et l'échec est journalisé.
-- Effectuer le test final depuis un vrai téléphone Android avec un original de plus de 4 Mo et vérifier le fichier réellement reçu dans R2.
+- Effectuer le test final depuis un vrai téléphone Android avec un original de plus de 4 Mo et vérifier le fichier réencodé réellement reçu dans R2.
 
 ## État de la livraison
 
-Ce dépôt contient l'interface, le traitement navigateur, les fonctions Pages et les tests de validation. Les ressources D1/R2, la configuration Access, les variables d'environnement et l'initialisation du compte principal restent des opérations de configuration Cloudflare avant toute activation en production.
+Cette correction ajoute la validation complète des pixels JPEG dans les fonctions Pages et des tests d'intégration du vrai codec. Les ressources D1/R2, la configuration Access, les variables d'environnement, l'initialisation du compte principal et le test final sur téléphone restent des opérations de configuration ou de recette Cloudflare avant toute activation en production.
