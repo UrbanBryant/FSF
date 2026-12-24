@@ -13,6 +13,7 @@ Cette étape prépare uniquement le schéma de données. Elle ne crée aucune re
 - Les identifiants des photos sont immuables et le journal d'audit est append-only : les corrections sont ajoutées comme de nouveaux événements.
 - Les administrateurs techniques peuvent gérer les photos, mais pas créer ou gérer des comptes, modifier les rôles, gérer les secrets ou changer les paramètres de sécurité.
 - Les relations des photos et du journal d'audit utilisent l'identifiant stable `admin_users.id`, jamais l'adresse e-mail, qui peut changer. L'index `admin_users_role_active` soutient les contrôles de rôle côté serveur.
+- Les événements `admin_created` et `admin_disabled` doivent identifier aussi le compte cible (`target_admin_id`), en plus de l'administrateur auteur (`actor_id`). Les comptes désactivés restent présents pour conserver cette attribution.
 - L'adresse du compte principal n'est volontairement pas inscrite dans le dépôt. Elle sera injectée lors de l'initialisation sécurisée de la base.
 
 ## Photos et protection des enfants

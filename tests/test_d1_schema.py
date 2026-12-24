@@ -22,6 +22,13 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
         "INSERT INTO admin_users(id,email,role) VALUES(?,?,?)",
         ("p1", "primary@example.org", "primary_admin"),
     )
+
+    expect_integrity_error(
+        db,
+        "INSERT INTO admin_users(id,email,role,active) VALUES(?,?,?,?)",
+        ("p-inactive", "inactive@example.org", "primary_admin", 0),
+        "inactive primary administrator unexpectedly accepted",
+    )
     expect_integrity_error(
         db,
         "INSERT INTO admin_users(id,email,role) VALUES(?,?,?)",
@@ -53,6 +60,20 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
     db.execute(
         "INSERT INTO audit_events(id,actor_id,action,photo_id) VALUES(?,?,?,?)",
         ("event1", "p1", "photo_uploaded", "photo1"),
+    )
+
+    db.execute(
+        "INSERT INTO audit_events(id,actor_id,action,target_admin_id) VALUES(?,?,?,?)",
+        ("event-admin-created", "p1", "admin_created", "t1"),
+    )
+    assert db.execute(
+        "SELECT target_admin_id FROM audit_events WHERE id='event-admin-created'"
+    ).fetchone()[0] == "t1"
+    expect_integrity_error(
+        db,
+        "INSERT INTO audit_events(id,actor_id,action,target_admin_id) VALUES(?,?,?,?)",
+        ("event-bad-target", "p1", "admin_created", "not-an-admin"),
+        "audit event unexpectedly accepted an unknown target administrator",
     )
     expect_integrity_error(
         db,
@@ -130,6 +151,13 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
         "UPDATE admin_users SET active=0 WHERE id='p1'",
         (),
         "primary administrator unexpectedly disabled",
+    )
+
+    expect_integrity_error(
+        db,
+        "UPDATE admin_users SET role='primary_admin', active=0 WHERE id='t1'",
+        (),
+        "inactive primary administrator created by role update",
     )
     expect_integrity_error(
         db,

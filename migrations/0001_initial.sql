@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   email TEXT NOT NULL COLLATE NOCASE UNIQUE,
   role TEXT NOT NULL CHECK (role IN ('primary_admin', 'technical_admin')),
   active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+  CHECK (role <> 'primary_admin' OR active = 1),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CHECK (length(trim(email)) > 3),
@@ -99,7 +100,7 @@ CREATE TABLE IF NOT EXISTS photos (
   CHECK (length(object_key) BETWEEN 1 AND 512),
   CHECK (length(caption) <= 500),
   CHECK (length(alt_text) <= 300),
-  CHECK (status <> 'published' OR (consent_confirmed = 1 AND length(trim(alt_text)) > 0 AND published_at IS NOT NULL)),
+  CHECK (status <> 'published' OR (consent_confirmed = 1 AND length(trim(alt_text)) > 0 AND published_at IS NOT NULL AND length(trim(published_at)) > 0)),
   CHECK (status <> 'draft' OR published_at IS NULL)
 );
 
@@ -155,8 +156,10 @@ CREATE TABLE IF NOT EXISTS audit_events (
     'photo_delete_failed'
   )),
   photo_id TEXT,
+  target_admin_id TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   FOREIGN KEY (actor_id) REFERENCES admin_users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+  FOREIGN KEY (target_admin_id) REFERENCES admin_users(id) ON UPDATE CASCADE ON DELETE RESTRICT,
   CHECK (length(action) <= 40)
 );
 
