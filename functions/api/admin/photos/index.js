@@ -19,6 +19,7 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Authentification requise." }, 401);
+  if (admin.role === "editeur") return json({ error: "Le rôle éditeur ne peut pas ajouter de nouvelles photos." }, 403);
   const declaredLength = Number(context.request.headers.get("content-length") || 0);
   if (declaredLength > MAX_MULTIPART_BYTES) return json({ error: "Le formulaire dépasse la taille autorisée." }, 413);
   let rawBody;
