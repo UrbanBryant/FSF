@@ -1,5 +1,5 @@
 import { json, newId, readAdmin } from "../../../../lib/pages-functions/http.js";
-import { inspectJpeg } from "../../../../lib/pages-functions/jpeg.mjs";
+import { normalizeJpegOnServer } from "../../../../lib/pages-functions/jpeg-codec.mjs";
 
 const MAX_BYTES = 500_000;
 const MAX_MULTIPART_BYTES = 600_000;
@@ -74,34 +74,40 @@ export async function onRequestPost(context) {
     return json({ error: "La photo doit être un JPEG optimisé de moins de 500 Ko." }, 400);
   }
 
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  if (bytes.byteLength !== file.size || bytes.byteLength >= MAX_BYTES) {
+  const receivedBytes = new Uint8Array(await file.arrayBuffer());
+  if (receivedBytes.byteLength !== file.size || receivedBytes.byteLength >= MAX_BYTES) {
     return json({ error: "La taille réelle de la photo est invalide." }, 400);
   }
 
-  let dimensions;
+  let normalized;
   try {
-    dimensions = inspectJpeg(bytes);
+    normalized = await normalizeJpegOnServer(receivedBytes);
   } catch (error) {
-    return json({ error: error.message || "La photo JPEG n'est pas valide." }, 400);
+    const message = error && typeof error.message === "string" ? error.message : "";
+    if (message.includes("moteur de validation JPEG")) {
+      return json({ error: "Le service de validation des photos est temporairement indisponible." }, 503);
+    }
+    return json({ error: message || "La photo JPEG n'a pas passé la validation complète." }, 400);
   }
 
+  // Seul le JPEG décodé et réencodé côté serveur est envoyé vers R2.
+  const safeBytes = normalized.bytes;
   const caption = String(form.get("caption") || "").trim().slice(0, 500);
   const altText = String(form.get("alt_text") || "").trim().slice(0, 300);
   const consentConfirmed = form.get("consent_confirmed") === "true" ? 1 : 0;
   const id = newId();
-  const objectKey = `gallery/${id}.jpg`;
+  const objectKey = "gallery/" + id + ".jpg";
   const now = new Date().toISOString();
 
   try {
-    await context.env.PHOTOS.put(objectKey, bytes, {
+    await context.env.PHOTOS.put(objectKey, safeBytes, {
       httpMetadata: { contentType: "image/jpeg", cacheControl: "private, no-store" },
       customMetadata: { photoId: id }
     });
     await context.env.DB.batch([
       context.env.DB.prepare(
         "INSERT INTO photos (id, object_key, mime_type, file_size_bytes, width_px, height_px, caption, alt_text, status, consent_confirmed, created_by, updated_by, created_at, updated_at) VALUES (?, ?, 'image/jpeg', ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?)"
-      ).bind(id, objectKey, bytes.byteLength, dimensions.width, dimensions.height, caption, altText, consentConfirmed, admin.id, admin.id, now, now),
+      ).bind(id, objectKey, safeBytes.byteLength, normalized.width, normalized.height, caption, altText, consentConfirmed, admin.id, admin.id, now, now),
       context.env.DB.prepare(
         "INSERT INTO audit_events (id, actor_id, action, photo_id) VALUES (?, ?, 'photo_uploaded', ?)"
       ).bind(newId(), admin.id, id)
@@ -111,5 +117,11 @@ export async function onRequestPost(context) {
     return json({ error: "La photo n'a pas pu être enregistrée. Aucun brouillon n'a été créé." }, 500);
   }
 
-  return json({ id, status: "draft", width_px: dimensions.width, height_px: dimensions.height, file_size_bytes: bytes.byteLength }, 201);
+  return json({
+    id,
+    status: "draft",
+    width_px: normalized.width,
+    height_px: normalized.height,
+    file_size_bytes: safeBytes.byteLength
+  }, 201);
 }
