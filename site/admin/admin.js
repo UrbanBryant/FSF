@@ -185,6 +185,7 @@ function renderPhoto(photo) {
       await loadPhotos();
     } catch (error) { alert(error.message); }
   });
+  if (currentRole === "technique" && photo.status !== "draft") editor.hidden = true;
   editor.append(summary, editForm);
 
   const actions = document.createElement("div");
