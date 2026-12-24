@@ -32,7 +32,7 @@ Cette opération est faite par le propriétaire directement dans son tableau de 
 
 Ne jamais saisir le mot de passe dans l'éditeur SQL. Ne jamais envoyer la commande SQL complète à un tiers : elle contient le hash d'authentification.
 
-Le formulaire d'initialisation intégré à l'administration constitue une autre méthode facultative, mais la procédure ci-dessus permet bien une création directe depuis la Console D1.
+L'initialisation publique est volontairement désactivée : le premier compte doit être créé par le propriétaire dans la Console D1.
 
 ## Authentification et sessions
 
