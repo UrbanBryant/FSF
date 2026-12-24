@@ -15,6 +15,7 @@ export async function onRequestPatch(context) {
   try { body = await context.request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
   const current = await context.env.DB.prepare("SELECT status FROM photos WHERE id = ? LIMIT 1").bind(context.params.id).first();
   if (!current) return json({ error: "Photo introuvable." }, 404);
+  if (admin.role === "technique" && current.status !== "draft") return json({ error: "Le rôle technique ne peut modifier que les brouillons." }, 403);
   const caption = String(body.caption ?? "").trim().slice(0, 500);
   const altText = String(body.alt_text ?? "").trim().slice(0, 300);
   const consent = body.consent_confirmed === true ? 1 : 0;
