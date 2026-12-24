@@ -31,8 +31,10 @@ export async function onRequestPatch(context) {
 export async function onRequestDelete(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Authentification requise." }, 401);
-  const exists = await context.env.DB.prepare("SELECT id FROM photos WHERE id = ? LIMIT 1").bind(context.params.id).first();
+  if (admin.role === "editeur") return json({ error: "Le rôle éditeur ne peut pas supprimer les photos." }, 403);
+  const exists = await context.env.DB.prepare("SELECT status FROM photos WHERE id = ? LIMIT 1").bind(context.params.id).first();
   if (!exists) return json({ error: "Photo introuvable." }, 404);
+  if (admin.role === "technique" && exists.status !== "draft") return json({ error: "Le rôle technique ne peut supprimer que les brouillons." }, 403);
   try {
     await context.env.DB.batch([
       context.env.DB.prepare("DELETE FROM photos WHERE id = ?").bind(context.params.id),
