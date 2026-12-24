@@ -18,13 +18,11 @@
     <p class="eyebrow">Administration sécurisée</p>
     <h1>Connexion à l'administration</h1>
     <p id="auth-status" class="session" role="status">Vérification de l'initialisation…</p>
-    <form id="setup-form" hidden>
+    <div id="setup-help" hidden>
       <h2>Créer le premier compte principal</h2>
-      <p class="help">Cette initialisation n'est disponible qu'une seule fois. Choisissez votre propre mot de passe ; il sera haché côté serveur et ne sera jamais enregistré en clair.</p>
-      <label class="field"><span>Adresse e-mail</span><input id="setup-email" type="email" autocomplete="username" maxlength="254" required></label>
-      <label class="field"><span>Mot de passe (12 caractères minimum)</span><input id="setup-password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>
-      <button type="submit">Créer le compte principal</button>
-    </form>
+      <p class="help">L'initialisation publique est volontairement désactivée. Utilisez le générateur local, puis exécutez la commande SQL vous-même dans la Console D1.</p>
+      <p><a href="/admin/hash-generator.html">Ouvrir le générateur PBKDF2 pour D1</a></p>
+    </div>
     <form id="login-form" hidden>
       <h2>Se connecter</h2>
       <label class="field"><span>Adresse e-mail</span><input id="login-email" type="email" autocomplete="username" maxlength="254" required></label>
