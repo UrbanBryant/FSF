@@ -16,7 +16,8 @@ export async function onRequestPost(context) {
   try { key = await rateLimitKey(email, context.request.headers.get("CF-Connecting-IP") || "unknown", context.env); }
   catch { return json({ error: "La protection anti-tentatives n'est pas configurée." }, 503); }
   const now = Date.now();
-  await context.env.DB.prepare("DELETE FROM auth_attempts WHERE window_started < ?").bind(new Date(now - 24 * 60 * 60 * 1000).toISOString()).run();\n  const attempt = await context.env.DB.prepare("SELECT failures, window_started FROM auth_attempts WHERE fingerprint = ?").bind(key).first();
+  await context.env.DB.prepare("DELETE FROM auth_attempts WHERE window_started < ?").bind(new Date(now - 24 * 60 * 60 * 1000).toISOString()).run();
+  const attempt = await context.env.DB.prepare("SELECT failures, window_started FROM auth_attempts WHERE fingerprint = ?").bind(key).first();
   if (attempt && Number(attempt.failures) >= MAX_FAILURES && now - Date.parse(attempt.window_started) < WINDOW_MS) {
     return json({ error: "Trop de tentatives. Réessayez dans 15 minutes." }, 429, { "retry-after": "900" });
   }
@@ -24,7 +25,9 @@ export async function onRequestPost(context) {
   const admin = await context.env.DB.prepare(
     "SELECT id, email, role, password_salt, password_hash, password_iterations FROM admin_users WHERE email = ? COLLATE NOCASE AND active = 1 LIMIT 1"
   ).bind(email).first();
-  const valid = admin\n    ? await verifyPassword(password, admin)\n    : await verifyPassword(password, { password_salt: "AAAAAAAAAAAAAAAAAAAAAA", password_hash: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", password_iterations: 310000 });
+  const valid = admin
+    ? await verifyPassword(password, admin)
+    : await verifyPassword(password, { password_salt: "AAAAAAAAAAAAAAAAAAAAAA", password_hash: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", password_iterations: 310000 });
   if (!valid) {
     const reset = !attempt || now - Date.parse(attempt.window_started) >= WINDOW_MS;
     await context.env.DB.prepare(
