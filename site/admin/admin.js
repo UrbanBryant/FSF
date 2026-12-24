@@ -243,7 +243,7 @@ async function loadPhotos() {
 }
 
 async function loadAdmins() {
-  if (currentRole !== "primary_admin") return;
+  if (currentRole !== "principal") return;
   const list = $("admin-list");
   try {
     const data = await api("/api/admin/admins");
@@ -255,10 +255,10 @@ async function loadAdmins() {
       const title = document.createElement("h3");
       title.textContent = admin.email;
       const meta = document.createElement("p");
-      meta.textContent = `${admin.role === "primary_admin" ? "Administrateur principal" : "Administrateur technique"} · ${admin.active ? "Actif" : "Désactivé"}`;
+      meta.textContent = `${admin.role === "principal" ? "Administrateur principal" : (admin.role === "technique" ? "Administrateur technique" : "Éditeur")} · ${admin.active ? "Actif" : "Désactivé"}`;
       details.append(title, meta);
       card.append(details);
-      if (admin.role === "technical_admin" && admin.active) {
+      if (admin.role === "technique" && admin.active) {
         const disable = document.createElement("button");
         disable.className = "danger";
         disable.textContent = "Désactiver";
@@ -282,10 +282,10 @@ $("admin-form").addEventListener("submit", async (event) => {
     await api("/api/admin/admins", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: $("admin-email").value })
+      body: JSON.stringify({ email: $("admin-email").value, role: $("admin-role").value, password: $("admin-password").value })
     });
-    $("admin-email").value = "";
-    message("admin-message", "Compte technique ajouté. La personne devra s'authentifier avec cette adresse via Cloudflare Access.", "success");
+    $("admin-email").value = ""; $("admin-password").value = "";
+    message("admin-message", "Compte créé. Communiquez le mot de passe initial à son titulaire par un canal privé ; il pourra ensuite le modifier.", "success");
     await loadAdmins();
   } catch (error) {
     message("admin-message", error.message, "error");
@@ -298,16 +298,59 @@ async function start() {
   try {
     const session = await api("/api/admin/session");
     currentRole = session.role;
-    $("session").textContent = `Connecté : ${session.email} · ${session.role === "primary_admin" ? "Administrateur principal" : "Administrateur technique"}`;
-    if (currentRole === "primary_admin") {
+    $("auth-panel").hidden = true;
+    $("workspace").hidden = false;
+    $("session").textContent = "Connecté : " + session.email + " · " + (session.role === "principal" ? "Administrateur principal" : (session.role === "technique" ? "Administrateur technique" : "Éditeur"));
+    if (currentRole === "principal") {
       $("admin-management").hidden = false;
       await loadAdmins();
     }
     await loadPhotos();
   } catch (error) {
-    $("session").textContent = error.message;
-    $("photo-list").textContent = "L'espace administrateur n'est pas accessible.";
-    $("save-photo").disabled = true;
+    $("workspace").hidden = true;
+    $("auth-panel").hidden = false;
+    try {
+      const state = await api("/api/auth/status");
+      $("setup-form").hidden = !state.setup_required;
+      $("login-form").hidden = state.setup_required;
+      $("auth-status").textContent = state.setup_required ? "Aucun compte principal : créez le premier compte." : "Connectez-vous avec votre adresse e-mail et votre mot de passe.";
+    } catch (statusError) { $("auth-status").textContent = statusError.message; }
   }
 }
+
+$("setup-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  message("auth-message", "Création du compte principal…");
+  try {
+    await api("/api/auth/setup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: $("setup-email").value, password: $("setup-password").value }) });
+    $("setup-password").value = "";
+    $("setup-form").hidden = true;
+    $("login-form").hidden = false;
+    message("auth-message", "Compte principal créé. Connectez-vous avec vos identifiants.", "success");
+  } catch (error) { message("auth-message", error.message, "error"); }
+});
+
+$("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  message("auth-message", "Connexion…");
+  try {
+    await api("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: $("login-email").value, password: $("login-password").value }) });
+    $("login-password").value = "";
+    await start();
+  } catch (error) { message("auth-message", error.message, "error"); }
+});
+
+$("logout").addEventListener("click", async () => {
+  try { await api("/api/auth/logout", { method: "POST" }); } finally { currentRole = null; location.reload(); }
+});
+
+$("password-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  message("password-message", "Modification…");
+  try {
+    await api("/api/admin/password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ current_password: $("current-password").value, new_password: $("new-password").value }) });
+    message("password-message", "Mot de passe modifié. Reconnectez-vous.", "success");
+    location.reload();
+  } catch (error) { message("password-message", error.message, "error"); }
+});
 start();
