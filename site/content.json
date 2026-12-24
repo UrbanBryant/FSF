@@ -3,9 +3,11 @@
     "site": "Fraternité sans Frontières Burundi",
     "nav": {
       "home": "Accueil",
+      "project": "Le projet",
       "activities": "Activités",
       "gallery": "Galerie",
       "about": "À propos",
+      "support": "Soutenir",
       "contact": "Contact"
     },
     "footer": "Ensemble, au-delà des frontières, pour la solidarité, l'éducation et l'espoir.",
@@ -166,7 +168,14 @@
             "text": [
               "Fraternité sans Frontières Burundi",
               "Bujumbura, Burundi",
-              "Les coordonnées téléphoniques et l'adresse détaillée seront publiées après confirmation officielle."
+              "Les adresses des deux pôles ci-dessous sont celles publiées par la FSF. Veuillez confirmer le point de rendez-vous auprès de l'organisation avant tout déplacement."
+            ]
+          },
+          {
+            "title": "Adresses des pôles répertoriés par la FSF",
+            "text": [
+              "Pôle 1 — Kinindo : Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
+              "Pôle 2 — Kigobe : Claver Karakura, Avenue du Cinquantenaire, 8, Kigobe, Bujumbura, Burundi."
             ]
           },
           {
@@ -178,6 +187,95 @@
             ]
           }
         ]
+      },
+      "project": {
+        "title": "Notre projet au Burundi",
+        "description": "Découvrez le projet d'accueil, de protection et d'accompagnement des enfants déplacés de l'Est de la RDC au Burundi.",
+        "lead": "Accueillir avec dignité, accompagner dans la durée.",
+        "intro": "À Bujumbura, Fraternité sans Frontières Burundi poursuit le projet Órfãos do Congo auprès de plus de 300 enfants orphelins ou vulnérables déplacés par les violences dans l'Est de la République démocratique du Congo, avec leurs encadreurs.",
+        "sections": [
+          {
+            "title": "Un accompagnement global",
+            "text": [
+              "Le projet ne se limite pas à l'hébergement. Il s'organise autour de la protection de l'enfance, de l'alimentation, de la santé, de l'éducation et du soutien psychosocial.",
+              "Chaque action doit respecter la dignité, la sécurité, le rythme et la vie privée des enfants."
+            ]
+          },
+          {
+            "title": "Les principaux domaines d'action",
+            "cards": [
+              [
+                "Accueil et protection",
+                "Un environnement protecteur et un accompagnement quotidien adapté."
+              ],
+              [
+                "Alimentation et santé",
+                "Une attention aux besoins nutritionnels et l'accès aux soins nécessaires."
+              ],
+              [
+                "Éducation et formation",
+                "La continuité scolaire, l'apprentissage et, selon les possibilités, la formation."
+              ],
+              [
+                "Bien-être et accompagnement",
+                "Le soutien psychosocial, les activités de vie collective et la préparation de perspectives durables."
+              ]
+            ]
+          },
+          {
+            "title": "Un projet qui évolue",
+            "text": [
+              "Le projet Órfãos do Congo a été lancé en 2021. Face à l'aggravation des violences dans l'Est de la RDC, les activités ont été déplacées vers le Burundi en 2025 afin de poursuivre l'accueil et la protection.",
+              "En juillet 2026, la Fraternité sans Frontières a annoncé l'achèvement des travaux d'un nouveau centre d'accueil au Burundi. Les informations pratiques et les possibilités de visite doivent être confirmées directement auprès de l'organisation."
+            ]
+          }
+        ],
+        "cta": [
+          "Découvrir nos activités",
+          "Nous contacter"
+        ],
+        "ctaTargets": [
+          "activites",
+          "contact"
+        ]
+      },
+      "support": {
+        "title": "Soutenir notre action",
+        "description": "Découvrez comment contribuer à l'action de Fraternité sans Frontières Burundi.",
+        "lead": "Chaque engagement responsable peut renforcer la solidarité.",
+        "intro": "Les personnes, associations et organisations qui souhaitent soutenir le projet peuvent prendre contact avec l'équipe pour définir une contribution adaptée aux besoins confirmés.",
+        "sections": [
+          {
+            "title": "Faire un don ou une contribution",
+            "text": [
+              "Les contributions financières ou matérielles doivent être organisées en coordination avec les responsables du projet. Demandez toujours les coordonnées officielles et les modalités actualisées directement à l'organisation avant tout transfert."
+            ]
+          },
+          {
+            "title": "Devenir bénévole",
+            "text": [
+              "Vous pouvez proposer du temps, des compétences ou un accompagnement dans les domaines utiles au projet. Les missions sont définies avec l'équipe, selon les besoins, les compétences et les règles de protection des enfants."
+            ]
+          },
+          {
+            "title": "Créer un partenariat",
+            "text": [
+              "Les établissements scolaires, structures de santé, entreprises, associations et institutions peuvent contacter FSF Burundi pour étudier une collaboration ou un appui adapté."
+            ]
+          },
+          {
+            "title": "Un engagement respectueux",
+            "text": [
+              "La protection et la dignité des enfants restent prioritaires. Toute visite, collecte de fonds, prise de photos ou diffusion de témoignages doit être autorisée et encadrée par l'organisation."
+            ]
+          }
+        ],
+        "cta": [
+          "Contacter l'équipe"
+        ],
+        "ctaTargets": [
+          "contact"
+        ]
       }
     }
   },
@@ -185,9 +283,11 @@
     "site": "Fraternité sans Frontières Burundi",
     "nav": {
       "home": "Home",
+      "project": "The project",
       "activities": "Activities",
       "gallery": "Gallery",
       "about": "About",
+      "support": "Support us",
       "contact": "Contact"
     },
     "footer": "Together, beyond borders, for solidarity, education and hope.",
@@ -348,7 +448,14 @@
             "text": [
               "Fraternité sans Frontières Burundi",
               "Bujumbura, Burundi",
-              "Telephone details and a full street address will be published after official confirmation."
+              "The two site addresses below are those published by FSF. Please confirm the meeting location with the organisation before travelling."
+            ]
+          },
+          {
+            "title": "FSF-listed project locations",
+            "text": [
+              "Site 1 — Kinindo: Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
+              "Site 2 — Kigobe: Claver Karakura, Avenue du Cinquantenaire, 8, Kigobe, Bujumbura, Burundi."
             ]
           },
           {
@@ -360,6 +467,95 @@
             ]
           }
         ]
+      },
+      "project": {
+        "title": "Our project in Burundi",
+        "description": "Discover the project welcoming, protecting and supporting children displaced from eastern DRC in Burundi.",
+        "lead": "Welcoming with dignity and supporting children over time.",
+        "intro": "In Bujumbura, Fraternité sans Frontières Burundi continues the Órfãos do Congo project, supporting more than 300 orphaned or vulnerable children displaced by violence in the eastern Democratic Republic of the Congo, together with their caregivers.",
+        "sections": [
+          {
+            "title": "Holistic support",
+            "text": [
+              "The project goes beyond accommodation. It focuses on child protection, food, healthcare, education and psychosocial support.",
+              "Every action must respect each child's dignity, safety, pace and privacy."
+            ]
+          },
+          {
+            "title": "Main areas of action",
+            "cards": [
+              [
+                "Welcome and protection",
+                "A protective environment and suitable day-to-day support."
+              ],
+              [
+                "Food and health",
+                "Attention to nutritional needs and access to necessary healthcare."
+              ],
+              [
+                "Education and training",
+                "Continuity in schooling, learning and, where possible, skills training."
+              ],
+              [
+                "Well-being and support",
+                "Psychosocial support, shared activities and preparation for sustainable opportunities."
+              ]
+            ]
+          },
+          {
+            "title": "A project that continues to evolve",
+            "text": [
+              "The Órfãos do Congo project was launched in 2021. As violence increased in eastern DRC, activities were relocated to Burundi in 2025 to continue welcoming and protecting children.",
+              "In July 2026, Fraternité sans Frontières announced the completion of construction of a new reception centre in Burundi. Practical information and visits should be confirmed directly with the organisation."
+            ]
+          }
+        ],
+        "cta": [
+          "Explore our activities",
+          "Contact us"
+        ],
+        "ctaTargets": [
+          "activites",
+          "contact"
+        ]
+      },
+      "support": {
+        "title": "Support our work",
+        "description": "Find out how to support the work of Fraternité sans Frontières Burundi.",
+        "lead": "Every responsible contribution can strengthen solidarity.",
+        "intro": "Individuals, associations and organisations wishing to support the project can contact the team to discuss a contribution that matches confirmed needs.",
+        "sections": [
+          {
+            "title": "Make a donation or contribution",
+            "text": [
+              "Financial or material contributions must be coordinated with the project managers. Always request the official payment details and current procedures directly from the organisation before making a transfer."
+            ]
+          },
+          {
+            "title": "Become a volunteer",
+            "text": [
+              "You can offer time, skills or support in areas that are useful to the project. Roles are agreed with the team according to needs, skills and child-protection requirements."
+            ]
+          },
+          {
+            "title": "Build a partnership",
+            "text": [
+              "Schools, healthcare providers, businesses, associations and institutions can contact FSF Burundi to explore a collaboration or suitable form of support."
+            ]
+          },
+          {
+            "title": "A respectful commitment",
+            "text": [
+              "Children's protection and dignity come first. Any visit, fundraising activity, photography or sharing of personal stories must be authorised and supervised by the organisation."
+            ]
+          }
+        ],
+        "cta": [
+          "Contact the team"
+        ],
+        "ctaTargets": [
+          "contact"
+        ]
       }
     }
   },
@@ -367,9 +563,11 @@
     "site": "Fraternité sans Frontières Burundi",
     "nav": {
       "home": "Início",
+      "project": "O projeto",
       "activities": "Atividades",
       "gallery": "Galeria",
       "about": "Sobre",
+      "support": "Apoie",
       "contact": "Contato"
     },
     "footer": "Juntos, além das fronteiras, pela solidariedade, educação e esperança.",
@@ -530,7 +728,14 @@
             "text": [
               "Fraternité sans Frontières Burundi",
               "Bujumbura, Burundi",
-              "Os contatos telefônicos e o endereço completo serão publicados após confirmação oficial."
+              "Os dois endereços abaixo são os locais publicados pela FSF. Confirme o local de encontro com a organização antes de se deslocar."
+            ]
+          },
+          {
+            "title": "Locais do projeto indicados pela FSF",
+            "text": [
+              "Polo 1 — Kinindo: Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
+              "Polo 2 — Kigobe: Claver Karakura, Avenue du Cinquantenaire, 8, Kigobe, Bujumbura, Burundi."
             ]
           },
           {
@@ -541,6 +746,95 @@
               "Parcerias e apoio institucional"
             ]
           }
+        ]
+      },
+      "project": {
+        "title": "Nosso projeto no Burundi",
+        "description": "Conheça o projeto de acolhimento, proteção e acompanhamento de crianças deslocadas do leste da RDC no Burundi.",
+        "lead": "Acolher com dignidade e acompanhar ao longo do tempo.",
+        "intro": "Em Bujumbura, a Fraternité sans Frontières Burundi dá continuidade ao projeto Órfãos do Congo, acompanhando mais de 300 crianças órfãs ou vulneráveis deslocadas pela violência no leste da República Democrática do Congo, junto com seus cuidadores.",
+        "sections": [
+          {
+            "title": "Acompanhamento integral",
+            "text": [
+              "O projeto vai além da moradia. Está organizado em torno da proteção da infância, alimentação, saúde, educação e apoio psicossocial.",
+              "Cada ação deve respeitar a dignidade, a segurança, o ritmo e a privacidade de cada criança."
+            ]
+          },
+          {
+            "title": "Principais áreas de atuação",
+            "cards": [
+              [
+                "Acolhimento e proteção",
+                "Um ambiente protetor e acompanhamento diário adequado."
+              ],
+              [
+                "Alimentação e saúde",
+                "Atenção às necessidades nutricionais e acesso aos cuidados necessários."
+              ],
+              [
+                "Educação e formação",
+                "Continuidade escolar, aprendizagem e, quando possível, formação profissional."
+              ],
+              [
+                "Bem-estar e acompanhamento",
+                "Apoio psicossocial, atividades de convivência e preparação de perspectivas duradouras."
+              ]
+            ]
+          },
+          {
+            "title": "Um projeto em evolução",
+            "text": [
+              "O projeto Órfãos do Congo foi lançado em 2021. Diante do agravamento da violência no leste da RDC, as atividades foram transferidas para o Burundi em 2025 para dar continuidade ao acolhimento e à proteção.",
+              "Em julho de 2026, a Fraternité sans Frontières anunciou a conclusão das obras de um novo centro de acolhimento no Burundi. As informações práticas e as possibilidades de visita devem ser confirmadas diretamente com a organização."
+            ]
+          }
+        ],
+        "cta": [
+          "Conheça nossas atividades",
+          "Entre em contato"
+        ],
+        "ctaTargets": [
+          "activites",
+          "contact"
+        ]
+      },
+      "support": {
+        "title": "Apoie nossa ação",
+        "description": "Saiba como contribuir com o trabalho da Fraternité sans Frontières Burundi.",
+        "lead": "Cada compromisso responsável pode fortalecer a solidariedade.",
+        "intro": "Pessoas, associações e organizações que desejam apoiar o projeto podem entrar em contato com a equipe para definir uma contribuição adequada às necessidades confirmadas.",
+        "sections": [
+          {
+            "title": "Fazer uma doação ou contribuição",
+            "text": [
+              "As contribuições financeiras ou materiais devem ser organizadas em coordenação com os responsáveis pelo projeto. Solicite sempre os dados oficiais e as modalidades atualizadas diretamente à organização antes de qualquer transferência."
+            ]
+          },
+          {
+            "title": "Ser voluntário",
+            "text": [
+              "Você pode oferecer tempo, competências ou apoio em áreas úteis ao projeto. As atividades são definidas com a equipe, conforme as necessidades, competências e regras de proteção das crianças."
+            ]
+          },
+          {
+            "title": "Criar uma parceria",
+            "text": [
+              "Escolas, estruturas de saúde, empresas, associações e instituições podem entrar em contato com a FSF Burundi para estudar uma colaboração ou apoio adequado."
+            ]
+          },
+          {
+            "title": "Um compromisso respeitoso",
+            "text": [
+              "A proteção e a dignidade das crianças são prioritárias. Qualquer visita, campanha de arrecadação, fotografia ou divulgação de testemunhos deve ser autorizada e acompanhada pela organização."
+            ]
+          }
+        ],
+        "cta": [
+          "Entre em contato com a equipe"
+        ],
+        "ctaTargets": [
+          "contact"
         ]
       }
     }
