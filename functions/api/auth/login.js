@@ -17,7 +17,6 @@ export async function onRequestPost(context) {
   catch { return json({ error: "La protection anti-tentatives n'est pas configurée." }, 503); }
   const now = Date.now();
   await context.env.DB.prepare("DELETE FROM auth_attempts WHERE window_started < ?").bind(new Date(now - 24 * 60 * 60 * 1000).toISOString()).run();
-  await context.env.DB.prepare("DELETE FROM auth_attempts WHERE window_started < ?").bind(new Date(now - 24 * 60 * 60 * 1000).toISOString()).run();
   const attempt = await context.env.DB.prepare("SELECT failures, window_started FROM auth_attempts WHERE fingerprint = ?").bind(key).first();
   if (attempt && Number(attempt.failures) >= MAX_FAILURES && now - Date.parse(attempt.window_started) < WINDOW_MS) {
     return json({ error: "Trop de tentatives. Réessayez dans 15 minutes." }, 429, { "retry-after": "900" });
