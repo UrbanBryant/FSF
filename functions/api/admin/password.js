@@ -17,5 +17,5 @@ export async function onRequestPost(context) {
       .bind(record.salt, record.hash, record.iterations, new Date().toISOString(), admin.id),
     context.env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id = ?").bind(admin.id)
   ]);
-  return json({ success: true, message: "Mot de passe modifié. Reconnectez-vous." }, 200, { "set-cookie": "fsf_admin_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" });
+  return json({ success: true, message: "Mot de passe modifié. Reconnectez-vous." }, 200, { "set-cookie": "__Host-fsf_admin_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" });
 }
