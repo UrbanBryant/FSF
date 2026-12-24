@@ -12,7 +12,7 @@ Prérequis : Node.js 20 ou supérieur.
 npm test
 ```
 
-La commande génère 15 pages statiques dans `dist/` (5 pages × 3 langues), puis vérifie les chemins, les métadonnées de langue, la redirection par défaut et l'absence d'une page d'administration publique.
+La commande génère 15 pages statiques dans `dist/` (5 pages × 3 langues), puis vérifie les chemins, les métadonnées de langue, le nom institutionnel officiel dans les trois langues, la redirection par défaut et l'absence d'une page d'administration publique.
 
 ## Pages publiques
 
