@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CHECK (length(trim(email)) > 3),
   CHECK (email = lower(trim(email))),
-  CHECK (role <> 'primary_admin' OR active = 1)
+  CHECK (role <> 'principal' OR active = 1)
 );
 
 -- Stable admin IDs are used by all foreign keys; email addresses may change safely.
