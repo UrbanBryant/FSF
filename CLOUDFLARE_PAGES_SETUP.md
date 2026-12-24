@@ -11,7 +11,7 @@ Dans Cloudflare Dashboard :
 3. Build command : `npm run build`.
 4. Build output directory : `dist`.
 5. Laisser le répertoire racine vide (racine du dépôt).
-6. Vérifier d'abord un déploiement Preview, puis le déploiement de production.
+6. Vérifier d'abord un déploiement Preview, puis le déploiement de production. Le build actuel génère 21 pages publiques (7 rubriques × 3 langues).
 
 Le nom `fsf-burundi` et l'URL `fsf-burundi.pages.dev` sont des objectifs souhaités, pas des ressources dont l'existence ou la disponibilité est présumée.
 
