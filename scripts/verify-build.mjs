@@ -1,7 +1,7 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 const root = path.join(process.cwd(), "dist");
-const pages = { home: "", activities: "activites", gallery: "galerie", about: "a-propos", contact: "contact" };
+const pages = { home: "", project: "projet", activities: "activites", gallery: "galerie", about: "a-propos", support: "soutenir", contact: "contact" };
 const locales = ["fr", "en", "pt"];
 const officialName = "Fraternité sans Frontières Burundi";
 const sourceContent = JSON.parse(await readFile(path.join(process.cwd(), "site", "content.json"), "utf8"));
@@ -10,6 +10,9 @@ for (const locale of locales) {
   if (sourceContent[locale]?.site !== officialName) throw new Error(`Official institution name differs in locale: ${locale}`);
 }
 const serializedContent = JSON.stringify(sourceContent);
+for (const address of ["Avenue Buragane, 4699", "Avenue du Cinquantenaire, 8"]) {
+  if (!serializedContent.includes(address)) throw new Error(`Missing verified FSF contact location: ${address}`);
+}
 for (const name of forbiddenNames) {
   if (serializedContent.includes(name)) throw new Error(`Non-official institution name remains: ${name}`);
 }
@@ -30,4 +33,4 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-console.log("Build verification passed: 15 pages, locale metadata, redirects, and no public admin page.");
+console.log("Build verification passed: 21 pages, locale metadata, official institution name, contact locations, redirects, and no public admin page.");
