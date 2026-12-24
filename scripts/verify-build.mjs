@@ -74,8 +74,12 @@ for (const locale of locales) {
 const adminPage = await readFile(path.join(root, "admin", "index.html"), "utf8");
 if (!adminPage.includes('name="robots" content="noindex,nofollow"')) throw new Error("Admin page must be excluded from search indexing");
 const middleware = await readFile(path.join(process.cwd(), "functions", "_middleware.js"), "utf8");
-for (const marker of ["admin_sessions", "SameSite=Strict", "PBKDF2", "AUTH_RATE_LIMIT_PEPPER"]) {
-  if (!middleware.includes(marker)) throw new Error(`Missing admin access protection: ${marker}`);
+for (const marker of ["readSession", "isAdminApi", "sec-fetch-site"]) {
+  if (!middleware.includes(marker)) throw new Error(`Missing admin session protection: ${marker}`);
+}
+const authModule = await readFile(path.join(process.cwd(), "lib", "pages-functions", "auth.js"), "utf8");
+for (const marker of ["PBKDF2", "SameSite=Strict", "AUTH_RATE_LIMIT_PEPPER", "admin_sessions"]) {
+  if (!authModule.includes(marker)) throw new Error(`Missing secure authentication control: ${marker}`);
 }
 const galleryPage = await readFile(path.join(root, "fr", "galerie", "index.html"), "utf8");
 if (!galleryPage.includes('data-gallery-grid')) throw new Error("Missing public gallery data mount point");
