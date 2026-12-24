@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Générer le SQL du compte principal | FSF</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<main class="admin-main">
+<section class="panel">
+<h1>Initialiser le compte principal dans D1</h1>
+<p>Le mot de passe est traité uniquement dans ce navigateur avec PBKDF2-SHA-256 (310 000 itérations). Il n'est envoyé à aucun serveur. Le résultat est une commande SQL à coller toi-même dans le tableau de bord D1.</p>
+<label class="field"><span>Adresse e-mail du compte principal</span><input id="email" type="email" maxlength="254" autocomplete="username" required></label>
+<label class="field"><span>Mot de passe (12 caractères minimum)</span><input id="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+<button id="generate" type="button">Générer la commande SQL</button>
+<p id="status" class="message" role="status" aria-live="polite"></p>
+<label class="field"><span>Commande SQL à copier dans D1</span><textarea id="sql" rows="8" readonly></textarea></label>
+<button id="copy" class="secondary" type="button" disabled>Copier le SQL</button>
+<p class="help warning">Ne partage jamais le mot de passe, le hash, le sel ou cette commande dans une conversation publique. Après insertion, supprime le contenu de cette page et ferme l'onglet.</p>
+<p><a href="/admin/">Retour à l'administration</a></p>
+</section>
+</main>
+<script src="/admin/hash-generator.js" defer></script>
+</body>
+</html>
