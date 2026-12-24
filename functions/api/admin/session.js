@@ -1,5 +1,4 @@
 import { json, readAdmin } from "../../../lib/pages-functions/http.js";
-
 export async function onRequestGet(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Session administrateur indisponible." }, 401);
