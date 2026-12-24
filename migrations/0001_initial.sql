@@ -8,11 +8,11 @@ CREATE TABLE IF NOT EXISTS admin_users (
   email TEXT NOT NULL COLLATE NOCASE UNIQUE,
   role TEXT NOT NULL CHECK (role IN ('primary_admin', 'technical_admin')),
   active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
-  CHECK (role <> 'primary_admin' OR active = 1),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CHECK (length(trim(email)) > 3),
-  CHECK (email = lower(trim(email)))
+  CHECK (email = lower(trim(email))),
+  CHECK (role <> 'primary_admin' OR active = 1)
 );
 
 -- Stable admin IDs are used by all foreign keys; email addresses may change safely.
