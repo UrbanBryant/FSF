@@ -74,13 +74,13 @@ for (const locale of locales) {
 const adminPage = await readFile(path.join(root, "admin", "index.html"), "utf8");
 if (!adminPage.includes('name="robots" content="noindex,nofollow"')) throw new Error("Admin page must be excluded from search indexing");
 const middleware = await readFile(path.join(process.cwd(), "functions", "_middleware.js"), "utf8");
-for (const marker of ["Cf-Access-Jwt-Assertion", "ACCESS_ISSUER", "ACCESS_AUD", "active = 1"]) {
+for (const marker of ["admin_sessions", "SameSite=Strict", "PBKDF2", "AUTH_RATE_LIMIT_PEPPER"]) {
   if (!middleware.includes(marker)) throw new Error(`Missing admin access protection: ${marker}`);
 }
 const galleryPage = await readFile(path.join(root, "fr", "galerie", "index.html"), "utf8");
 if (!galleryPage.includes('data-gallery-grid')) throw new Error("Missing public gallery data mount point");
 const routes = JSON.parse(await readFile(path.join(root, "_routes.json"), "utf8"));
-for (const required of ["/admin/*", "/api/admin/*", "/api/gallery/*"]) {
+for (const required of ["/admin/*", "/api/auth/*", "/api/admin/*", "/api/gallery/*"]) {
   if (!routes.include.includes(required)) throw new Error(`Missing Pages Function route: ${required}`);
 }
 if (routes.include.includes("/*")) throw new Error("Pages Functions must not run on every public static asset");
