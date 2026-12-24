@@ -12,14 +12,16 @@ Prérequis : Node.js 20 ou supérieur.
 npm test
 ```
 
-La commande génère 15 pages statiques dans `dist/` (5 pages × 3 langues), puis vérifie les chemins, les métadonnées de langue, le nom institutionnel officiel dans les trois langues, la redirection par défaut et l'absence d'une page d'administration publique.
+La commande génère 21 pages statiques dans `dist/` (7 pages × 3 langues), puis vérifie les chemins, les métadonnées de langue, le nom institutionnel officiel dans les trois langues, la redirection par défaut et l'absence d'une page d'administration publique.
 
 ## Pages publiques
 
 - Accueil : `/fr/`, `/en/`, `/pt/`
+- Projet au Burundi : `/fr/projet/`, `/en/projet/`, `/pt/projet/`
 - Activités : `/fr/activites/`, `/en/activites/`, `/pt/activites/`
 - Galerie : `/fr/galerie/`, `/en/galerie/`, `/pt/galerie/`
 - À propos : `/fr/a-propos/`, `/en/a-propos/`, `/pt/a-propos/`
+- Soutenir : `/fr/soutenir/`, `/en/soutenir/`, `/pt/soutenir/`
 - Contact : `/fr/contact/`, `/en/contact/`, `/pt/contact/`
 
 Le répertoire de sortie Cloudflare Pages est `dist`. Pour le projet Pages, utiliser la commande de build `npm run build` et le répertoire de sortie `dist`.
@@ -37,7 +39,7 @@ Le répertoire de sortie Cloudflare Pages est `dist`. Pour le projet Pages, util
 
 Aucune photo identifiable ne doit être publiée sans le consentement préalable requis du responsable légal ou de l'encadreur autorisé. Ne pas publier de noms complets, d'adresses précises, de données médicales ou d'autres informations personnelles sensibles. Les images de la galerie devront être vérifiées et autorisées avant publication.
 
-Les coordonnées détaillées et le numéro WhatsApp ne sont pas affichés tant qu'ils ne sont pas confirmés officiellement. Ne pas remplacer ces éléments par des données fictives.
+Le numéro de téléphone et le WhatsApp ne sont pas affichés tant qu'ils ne sont pas confirmés officiellement. La page Contact reprend les deux adresses des pôles au Burundi publiées sur le site officiel de la FSF et recommande de confirmer le lieu de rendez-vous avant tout déplacement.
 
 ## Vérifications éditoriales
 
