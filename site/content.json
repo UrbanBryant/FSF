@@ -56,7 +56,7 @@
             "title": "La solidarité au-delà des frontières",
             "text": [
               "Fraternidade sem Fronteiras est née à Campo Grande, au Brésil. Son action solidaire s'étend à plusieurs programmes en Afrique et au Brésil.",
-              "Parmi les programmes présentés par le réseau figurent Accueil Mozambique, Action Madagascar, Nation Ubuntu au Malawi et Chemin du Futur au Sénégal."
+              "Parmi les programmes présentés par le réseau figurent Accueil Mozambique, Ação Madagascar, Nação Ubuntu au Malawi et Chemin du Futur au Sénégal."
             ]
           }
         ],
@@ -144,7 +144,7 @@
           {
             "title": "Un réseau de solidarité internationale",
             "text": [
-              "Fraternidade sem Fronteiras est née à Campo Grande, au Brésil. Le réseau présente notamment des actions au Mozambique, à Madagascar, au Malawi avec Nation Ubuntu et au Sénégal avec Chemin du Futur."
+              "Fraternidade sem Fronteiras est née à Campo Grande, au Brésil. Le réseau présente notamment des actions au Mozambique, à Madagascar, au Malawi avec Nação Ubuntu et au Sénégal avec Chemin du Futur."
             ]
           },
           {
@@ -182,7 +182,7 @@
     }
   },
   "en": {
-    "site": "Fraternidade Without Borders Burundi",
+    "site": "Fraternité sans Frontières Burundi",
     "nav": {
       "home": "Home",
       "activities": "Activities",
@@ -193,10 +193,10 @@
     "footer": "Together, beyond borders, for solidarity, education and hope.",
     "pages": {
       "home": {
-        "title": "Fraternidade Without Borders Burundi",
+        "title": "Fraternité sans Frontières Burundi",
         "description": "Welcoming and supporting vulnerable children displaced from eastern DRC in Burundi.",
         "lead": "Together, beyond borders, for solidarity, education and hope.",
-        "intro": "Fraternidade Without Borders Burundi contributes to the care and support of orphaned and vulnerable children displaced by violence in the eastern Democratic Republic of the Congo.",
+        "intro": "Fraternité sans Frontières Burundi contributes to the care and support of orphaned and vulnerable children displaced by violence in the eastern Democratic Republic of the Congo.",
         "sections": [
           {
             "title": "A humanitarian emergency in Bujumbura",
@@ -238,7 +238,7 @@
             "title": "Solidarity beyond borders",
             "text": [
               "Fraternidade sem Fronteiras was founded in Campo Grande, Brazil. Its solidarity work extends to programmes in Africa and Brazil.",
-              "Programmes presented by the network include Acolhimento Mozambique, Action Madagascar, Nation Ubuntu in Malawi and Chemin du Futur in Senegal."
+              "Programmes presented by the network include Acolher Moçambique, Ação Madagascar, Nação Ubuntu in Malawi and Chemin du Futur in Senegal."
             ]
           }
         ],
@@ -249,7 +249,7 @@
       },
       "activities": {
         "title": "Our activities",
-        "description": "The areas of work of Fraternidade Without Borders Burundi.",
+        "description": "The areas of work of Fraternité sans Frontières Burundi.",
         "lead": "Protect, support and stand with every child with dignity.",
         "intro": "Our work focuses on the fundamental needs of children welcomed and on support over time.",
         "sections": [
@@ -291,7 +291,7 @@
       },
       "gallery": {
         "title": "Gallery",
-        "description": "Images of Fraternidade Without Borders Burundi activities, published with the required permissions.",
+        "description": "Images of Fraternité sans Frontières Burundi activities, published with the required permissions.",
         "lead": "Moments of solidarity, shared with respect.",
         "intro": "The gallery will grow as images are reviewed and the necessary publication permissions are obtained.",
         "sections": [
@@ -313,9 +313,9 @@
       },
       "about": {
         "title": "About us",
-        "description": "Mission and commitment of Fraternidade Without Borders Burundi.",
+        "description": "Mission and commitment of Fraternité sans Frontières Burundi.",
         "lead": "A human fraternity that goes beyond borders.",
-        "intro": "Fraternidade Without Borders Burundi is part of an international solidarity movement serving people in vulnerable situations.",
+        "intro": "Fraternité sans Frontières Burundi is part of an international solidarity movement serving people in vulnerable situations.",
         "sections": [
           {
             "title": "Our commitment in Burundi",
@@ -326,7 +326,7 @@
           {
             "title": "An international solidarity network",
             "text": [
-              "Fraternidade sem Fronteiras was founded in Campo Grande, Brazil. The network presents initiatives in Mozambique, Madagascar, Malawi through Nation Ubuntu, and Senegal through Chemin du Futur."
+              "Fraternidade sem Fronteiras was founded in Campo Grande, Brazil. The network presents initiatives in Mozambique, Madagascar, Malawi through Nação Ubuntu, and Senegal through Chemin du Futur."
             ]
           },
           {
@@ -339,14 +339,14 @@
       },
       "contact": {
         "title": "Contact",
-        "description": "Contact Fraternidade Without Borders Burundi in Bujumbura.",
+        "description": "Contact Fraternité sans Frontières Burundi in Bujumbura.",
         "lead": "Let us build solidarity together.",
         "intro": "Would you like to support children, volunteer or establish a partnership? We welcome your interest.",
         "sections": [
           {
             "title": "Location",
             "text": [
-              "Fraternidade Without Borders Burundi",
+              "Fraternité sans Frontières Burundi",
               "Bujumbura, Burundi",
               "Telephone details and a full street address will be published after official confirmation."
             ]
@@ -364,7 +364,7 @@
     }
   },
   "pt": {
-    "site": "Fraternidade sem Fronteiras Burundi",
+    "site": "Fraternité sans Frontières Burundi",
     "nav": {
       "home": "Início",
       "activities": "Atividades",
@@ -375,10 +375,10 @@
     "footer": "Juntos, além das fronteiras, pela solidariedade, educação e esperança.",
     "pages": {
       "home": {
-        "title": "Fraternidade sem Fronteiras Burundi",
+        "title": "Fraternité sans Frontières Burundi",
         "description": "Acolhimento e acompanhamento de crianças vulneráveis deslocadas do leste da RDC no Burundi.",
         "lead": "Juntos, além das fronteiras, pela solidariedade, educação e esperança.",
-        "intro": "A Fraternidade sem Fronteiras Burundi contribui para o acolhimento e acompanhamento de crianças órfãs ou vulneráveis deslocadas pela violência no leste da República Democrática do Congo.",
+        "intro": "A Fraternité sans Frontières Burundi contribui para o acolhimento e acompanhamento de crianças órfãs ou vulneráveis deslocadas pela violência no leste da República Democrática do Congo.",
         "sections": [
           {
             "title": "Uma emergência humanitária em Bujumbura",
@@ -420,7 +420,7 @@
             "title": "Solidariedade além das fronteiras",
             "text": [
               "A Fraternidade sem Fronteiras nasceu em Campo Grande, no Brasil. Sua ação solidária se estende a programas na África e no Brasil.",
-              "Entre os programas apresentados pela rede estão Acolhimento Moçambique, Ação Madagascar, Nation Ubuntu no Malawi e Caminho do Futuro no Senegal."
+              "Entre os programas apresentados pela rede estão Acolher Moçambique, Ação Madagascar, Nação Ubuntu no Malawi e Chemin du Futur no Senegal."
             ]
           }
         ],
@@ -431,7 +431,7 @@
       },
       "activities": {
         "title": "Nossas atividades",
-        "description": "Áreas de atuação da Fraternidade sem Fronteiras Burundi.",
+        "description": "Áreas de atuação da Fraternité sans Frontières Burundi.",
         "lead": "Proteger, acompanhar e apoiar cada criança com dignidade.",
         "intro": "As ações são organizadas em torno das necessidades fundamentais das crianças acolhidas e do acompanhamento ao longo do tempo.",
         "sections": [
@@ -473,7 +473,7 @@
       },
       "gallery": {
         "title": "Galeria",
-        "description": "Imagens das atividades da Fraternidade sem Fronteiras Burundi, publicadas com as autorizações necessárias.",
+        "description": "Imagens das atividades da Fraternité sans Frontières Burundi, publicadas com as autorizações necessárias.",
         "lead": "Momentos de solidariedade, compartilhados com respeito.",
         "intro": "A galeria será ampliada à medida que as imagens forem verificadas e as autorizações necessárias para publicação forem obtidas.",
         "sections": [
@@ -495,9 +495,9 @@
       },
       "about": {
         "title": "Sobre nós",
-        "description": "Missão e compromisso da Fraternidade sem Fronteiras Burundi.",
+        "description": "Missão e compromisso da Fraternité sans Frontières Burundi.",
         "lead": "Uma fraternidade humana que ultrapassa fronteiras.",
-        "intro": "A Fraternidade sem Fronteiras Burundi integra uma dinâmica de solidariedade internacional em benefício de pessoas em situação de vulnerabilidade.",
+        "intro": "A Fraternité sans Frontières Burundi integra uma dinâmica de solidariedade internacional em benefício de pessoas em situação de vulnerabilidade.",
         "sections": [
           {
             "title": "Nosso compromisso no Burundi",
@@ -508,7 +508,7 @@
           {
             "title": "Uma rede internacional de solidariedade",
             "text": [
-              "A Fraternidade sem Fronteiras nasceu em Campo Grande, no Brasil. A rede apresenta iniciativas em Moçambique, Madagascar, Malawi por meio da Nation Ubuntu e Senegal por meio do Caminho do Futuro."
+              "A Fraternidade sem Fronteiras nasceu em Campo Grande, no Brasil. A rede apresenta iniciativas em Moçambique, Madagascar, Malawi por meio da Nação Ubuntu e Senegal por meio do Chemin du Futur."
             ]
           },
           {
@@ -521,14 +521,14 @@
       },
       "contact": {
         "title": "Contato",
-        "description": "Entre em contato com a Fraternidade sem Fronteiras Burundi em Bujumbura.",
+        "description": "Entre em contato com a Fraternité sans Frontières Burundi em Bujumbura.",
         "lead": "Vamos construir a solidariedade juntos.",
         "intro": "Deseja apoiar as crianças, ser voluntário ou estabelecer uma parceria? Sua iniciativa é bem-vinda.",
         "sections": [
           {
             "title": "Localização",
             "text": [
-              "Fraternidade sem Fronteiras Burundi",
+              "Fraternité sans Frontières Burundi",
               "Bujumbura, Burundi",
               "Os contatos telefônicos e o endereço completo serão publicados após confirmação oficial."
             ]
