@@ -46,18 +46,18 @@ CREATE TRIGGER IF NOT EXISTS admin_users_limit_update
 BEFORE UPDATE OF role ON admin_users
 BEGIN
   SELECT CASE
-    WHEN NEW.role = 'primary_admin'
-      AND EXISTS (SELECT 1 FROM admin_users WHERE role = 'primary_admin' AND id <> OLD.id)
+    WHEN NEW.role = 'principal'
+      AND EXISTS (SELECT 1 FROM admin_users WHERE role = 'principal' AND id <> OLD.id)
     THEN RAISE(ABORT, 'only one primary administrator is allowed')
-    WHEN NEW.role = 'technical_admin'
-      AND (SELECT COUNT(*) FROM admin_users WHERE role = 'technical_admin' AND id <> OLD.id) >= 3
+    WHEN NEW.role = 'technique'
+      AND (SELECT COUNT(*) FROM admin_users WHERE role = 'technique' AND id <> OLD.id) >= 3
     THEN RAISE(ABORT, 'at most three technical administrators are allowed')
   END;
 END;
 
 -- Keep the sole primary administrator active and in the primary role.
 -- Recovery must be performed through an explicit account-recovery procedure, not ordinary admin edits.
-CREATE TRIGGER IF NOT EXISTS primary_admin_cannot_be_demoted_or_disabled
+CREATE TRIGGER IF NOT EXISTS principal_cannot_be_demoted_or_disabled
 BEFORE UPDATE OF role, active ON admin_users
 WHEN OLD.role = 'principal'
   AND (NEW.role <> 'principal' OR NEW.active <> 1)
