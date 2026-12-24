@@ -1,0 +1,13 @@
+{
+  "name": "fsf-burundi-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Site public de la Fraternité sans Frontières Burundi",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node scripts/verify-build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
