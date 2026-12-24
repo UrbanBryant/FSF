@@ -84,7 +84,7 @@ END;
 CREATE TABLE IF NOT EXISTS photos (
   id TEXT PRIMARY KEY NOT NULL,
   object_key TEXT NOT NULL UNIQUE,
-  image_blob BLOB NOT NULL,
+  image_blob BLOB NOT NULL DEFAULT X'',
   mime_type TEXT NOT NULL CHECK (mime_type = 'image/jpeg'),
   file_size_bytes INTEGER NOT NULL CHECK (file_size_bytes > 0 AND file_size_bytes < 500000),
   width_px INTEGER NOT NULL CHECK (width_px BETWEEN 1 AND 1200),
