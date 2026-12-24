@@ -14,7 +14,7 @@ Créer une base D1 gratuite depuis le tableau de bord Cloudflare, puis ajouter a
 
 Dans les paramètres Pages > Settings > Variables and Secrets, définir `AUTH_RATE_LIMIT_PEPPER` comme variable secrète d'au moins 32 caractères aléatoires. Générer cette valeur localement avec un gestionnaire de mots de passe ou un générateur cryptographique ; ne jamais la placer dans Git ni la communiquer dans une conversation. La même valeur doit être utilisée en Production et Preview, ou des valeurs indépendantes pour chaque environnement.
 
-Appliquer `migrations/0001_initial.sql` une seule fois à la base D1. La migration crée les tables d'administration, de sessions, de tentatives de connexion, de photos et d'audit.
+Appliquer `migrations/0001_initial.sql` une seule fois à une base D1 neuve. Cette branche adapte le schéma initial qui n'a pas encore été confirmé comme appliqué en production. **Si une base D1 existe déjà et contient l'ancien schéma PR2 (`primary_admin` / `technical_admin`), ne pas exécuter ce fichier modifié dessus** : il faudra une migration `0002` de mise à niveau dédiée, après inspection du schéma réel. La migration crée les tables d'administration, de sessions, de tentatives de connexion, de photos et d'audit.
 
 ## Création manuelle du premier compte principal dans D1
 
