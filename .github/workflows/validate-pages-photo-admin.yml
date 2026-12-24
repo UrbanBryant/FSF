@@ -1,0 +1,30 @@
+name: Validate FSF Pages photo administration
+
+on:
+  pull_request:
+    branches: [main, feat/cloudflare-pages-migration, feat/fsf-d1-photo-schema, feat/fsf-photo-admin-pages-functions, fix/fsf-server-jpeg-reencode]
+
+permissions:
+  contents: read
+
+jobs:
+  pages-photo-admin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install pinned image codec
+        run: npm install --no-package-lock --ignore-scripts --no-audit --no-fund
+      - name: Check Pages Function and browser JavaScript syntax
+        run: |
+          find functions -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+          node --check site/admin/admin.js
+          node --check site/assets/site.js
+      - name: Compile Cloudflare Pages Functions and bundled WASM modules
+        run: npx --yes wrangler@4 pages functions build functions --outdir /tmp/fsf-pages-functions --project-directory .
+      - name: Build and test public site and complete JPEG codec
+        run: npm test
