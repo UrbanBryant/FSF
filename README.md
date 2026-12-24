@@ -2,7 +2,7 @@
 
 Site public de la **Fraternité sans Frontières Burundi**.
 
-Le projet utilise HTML, CSS et JavaScript natifs. Le site public est généré en français, anglais et portugais pour un déploiement Cloudflare Pages.
+Le site public utilise HTML, CSS et JavaScript natifs. Il est généré en français, anglais et portugais pour un déploiement **Cloudflare Pages uniquement**.
 
 ## Construire et vérifier localement
 
@@ -12,34 +12,33 @@ Prérequis : Node.js 20 ou supérieur.
 npm test
 ```
 
-La commande génère 21 pages statiques dans `dist/` (7 pages × 3 langues), puis vérifie les chemins, les métadonnées de langue, le nom institutionnel officiel dans les trois langues, la redirection par défaut et l'absence d'une page d'administration publique.
+La commande génère 21 pages statiques dans `dist/` (7 pages × 3 langues), puis vérifie les chemins, les métadonnées de langue, le nom institutionnel officiel dans les trois langues, les adresses de contact, la redirection par défaut et l'absence d'une page d'administration publique.
 
-## Pages publiques
+## Configuration Cloudflare Pages
 
-- Accueil : `/fr/`, `/en/`, `/pt/`
-- Projet au Burundi : `/fr/projet/`, `/en/projet/`, `/pt/projet/`
-- Activités : `/fr/activites/`, `/en/activites/`, `/pt/activites/`
-- Galerie : `/fr/galerie/`, `/en/galerie/`, `/pt/galerie/`
-- À propos : `/fr/a-propos/`, `/en/a-propos/`, `/pt/a-propos/`
-- Soutenir : `/fr/soutenir/`, `/en/soutenir/`, `/pt/soutenir/`
-- Contact : `/fr/contact/`, `/en/contact/`, `/pt/contact/`
+Le projet Pages doit utiliser :
+- Répertoire racine : racine du dépôt (champ laissé vide).
+- Build command : `npm run build`.
+- Build output directory : `dist`.
 
-Le répertoire de sortie Cloudflare Pages est `dist`. Pour le projet Pages, utiliser la commande de build `npm run build` et le répertoire de sortie `dist`.
+Pages publie uniquement le contenu généré dans `dist/`. Les sources et scripts à la racine ne sont pas le site à publier.
 
-## Migration Cloudflare
+## Architecture et périmètre
 
-- Le fichier `wrangler.jsonc` existant est conservé sans modification dans cette première étape : il appartient à la configuration historique du Worker.
-- Le nouveau site Pages est construit séparément dans `dist/`; les sources, scripts et fichiers de configuration ne sont donc pas publiés comme fichiers statiques.
-- Le Worker historique doit rester actif jusqu'à la validation du nouveau site Pages.
-- Le projet Pages, le sous-domaine `pages.dev`, les liaisons D1/R2 et les règles Cloudflare Access doivent être configurés et vérifiés dans le tableau de bord avant toute bascule.
-- Aucun identifiant de base de données, identifiant R2, secret, adresse privée ou jeton n'est stocké dans le dépôt.
-- L'administration et l'API photo ne sont pas incluses dans le build public de cette étape. Elles seront ajoutées dans une étape distincte après configuration et validation de Cloudflare Access, D1 et R2.
+- Cloudflare Pages est l'unique cible d'hébergement du site public.
+- Le Worker historique `fsf-burundi` est abandonné pour ce projet et ne fait plus partie de l'architecture cible.
+- Aucune configuration Wrangler/Workers n'est conservée dans cette branche.
+- Le dépôt GitHub reste la source du code et de l'historique ; il n'est pas nécessaire de maintenir un Worker comme sauvegarde du code.
+- Le déploiement ou la suppression effective d'un service Worker déjà existant se gère dans le tableau de bord Cloudflare. Une modification du dépôt ne peut pas, à elle seule, arrêter ou supprimer un Worker déjà déployé.
+- L'administration photo et son API ne sont pas incluses dans le build public. Elles seront développées séparément après configuration et validation de Cloudflare Access, D1 et R2.
+
+Aucun identifiant de base de données, identifiant R2, secret, adresse privée ou jeton ne doit être stocké dans les fichiers publics.
 
 ## Protection des enfants et de leur vie privée
 
 Aucune photo identifiable ne doit être publiée sans le consentement préalable requis du responsable légal ou de l'encadreur autorisé. Ne pas publier de noms complets, d'adresses précises, de données médicales ou d'autres informations personnelles sensibles. Les images de la galerie devront être vérifiées et autorisées avant publication.
 
-Le numéro de téléphone et le WhatsApp ne sont pas affichés tant qu'ils ne sont pas confirmés officiellement. La page Contact reprend les deux adresses des pôles au Burundi publiées sur le site officiel de la FSF et recommande de confirmer le lieu de rendez-vous avant tout déplacement.
+Le numéro de téléphone et le WhatsApp ne sont pas affichés tant qu'ils ne sont pas confirmés officiellement. La page Contact reprend les deux adresses des pôles au Burundi et recommande de confirmer le lieu de rendez-vous avant tout déplacement.
 
 ## Vérifications éditoriales
 
