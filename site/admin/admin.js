@@ -258,7 +258,7 @@ async function loadAdmins() {
       meta.textContent = `${admin.role === "principal" ? "Administrateur principal" : (admin.role === "technique" ? "Administrateur technique" : "Éditeur")} · ${admin.active ? "Actif" : "Désactivé"}`;
       details.append(title, meta);
       card.append(details);
-      if (admin.role === "technique" && admin.active) {
+      if (["technique", "editeur"].includes(admin.role) && admin.active) {
         const disable = document.createElement("button");
         disable.className = "danger";
         disable.textContent = "Désactiver";
@@ -317,18 +317,6 @@ async function start() {
     } catch (statusError) { $("auth-status").textContent = statusError.message; }
   }
 }
-
-$("setup-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  message("auth-message", "Création du compte principal…");
-  try {
-    await api("/api/auth/setup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: $("setup-email").value, password: $("setup-password").value }) });
-    $("setup-password").value = "";
-    $("setup-form").hidden = true;
-    $("login-form").hidden = false;
-    message("auth-message", "Compte principal créé. Connectez-vous avec vos identifiants.", "success");
-  } catch (error) { message("auth-message", error.message, "error"); }
-});
 
 $("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
