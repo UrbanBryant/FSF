@@ -311,7 +311,7 @@ async function start() {
     $("auth-panel").hidden = false;
     try {
       const state = await api("/api/auth/status");
-      $("setup-form").hidden = !state.setup_required;
+      $("setup-help").hidden = !state.setup_required;
       $("login-form").hidden = state.setup_required;
       $("auth-status").textContent = state.setup_required ? "Aucun compte principal : créez le premier compte." : "Connectez-vous avec votre adresse e-mail et votre mot de passe.";
     } catch (statusError) { $("auth-status").textContent = statusError.message; }
