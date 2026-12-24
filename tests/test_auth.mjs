@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import {
+  createPasswordRecord,
+  verifyPassword,
+  cookieHeader,
+  clearCookieHeader,
+  rateLimitKey,
+  validEmail,
+  validPassword
+} from "../lib/pages-functions/auth.js";
+
+const password = "FSF-Strong-Password-2026!";
+const record = await createPasswordRecord(password);
+assert.equal(record.iterations, 310000);
+assert.ok(record.salt.length >= 20);
+assert.ok(record.hash.length >= 40);
+assert.equal(await verifyPassword(password, {
+  password_salt: record.salt,
+  password_hash: record.hash,
+  password_iterations: record.iterations
+}), true);
+assert.equal(await verifyPassword("wrong-password", {
+  password_salt: record.salt,
+  password_hash: record.hash,
+  password_iterations: record.iterations
+}), false);
+
+const second = await createPasswordRecord(password);
+assert.notEqual(record.salt, second.salt);
+assert.notEqual(record.hash, second.hash);
+assert.equal(validPassword(password), true);
+assert.equal(validPassword("short"), false);
+assert.equal(validEmail("admin@example.org"), true);
+assert.equal(validEmail("not-an-email"), false);
+
+const cookie = cookieHeader("random-session-token");
+for (const marker of ["__Host-fsf_admin_session=", "HttpOnly", "Secure", "SameSite=Strict", "Path=/", "Max-Age=43200"]) {
+  assert.ok(cookie.includes(marker), `Missing cookie security attribute: ${marker}`);
+}
+assert.ok(clearCookieHeader().includes("Max-Age=0"));
+
+const pepper = "local-test-pepper-value-at-least-32-characters";
+const keyA = await rateLimitKey("admin@example.org", "192.0.2.1", { AUTH_RATE_LIMIT_PEPPER: pepper });
+const keyB = await rateLimitKey("admin@example.org", "192.0.2.2", { AUTH_RATE_LIMIT_PEPPER: pepper });
+const keyC = await rateLimitKey("other@example.org", "192.0.2.1", { AUTH_RATE_LIMIT_PEPPER: pepper });
+assert.notEqual(keyA, keyB);
+assert.notEqual(keyA, keyC);
+await assert.rejects(() => rateLimitKey("admin@example.org", "192.0.2.1", { AUTH_RATE_LIMIT_PEPPER: "too-short" }));
+
+console.log("Authentication tests passed: PBKDF2, per-user salt, password validation, secure cookie and keyed login throttling.");
