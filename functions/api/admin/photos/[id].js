@@ -1,4 +1,4 @@
-import { json, newId, readAdmin, bytesFromD1Blob } from "../../../../lib/pages-functions/http.js";
+import { json, newId, readAdmin, bytesFromD1Blob, readJsonBody } from "../../../../lib/pages-functions/http.js";
 
 export async function onRequestGet(context) {
   const admin = readAdmin(context);
@@ -28,7 +28,14 @@ export async function onRequestPatch(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Authentification requise." }, 401);
   let body;
-  try { body = await context.request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
+  try { body = await readJsonBody(context.request, 4096); }
+  catch (error) {
+    return json(
+      { error: error.code === "REQUEST_TOO_LARGE" ? "Requête trop volumineuse." : "Requête invalide." },
+      error.code === "REQUEST_TOO_LARGE" ? 413 : 400
+    );
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Requête invalide." }, 400);
   const current = await context.env.DB.prepare("SELECT status FROM photos WHERE id = ? LIMIT 1").bind(context.params.id).first();
   if (!current) return json({ error: "Photo introuvable." }, 404);
   const caption = String(body.caption ?? "").trim().slice(0, 500);
