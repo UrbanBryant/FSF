@@ -1,11 +1,27 @@
-import { json, newId, readAdmin } from "../../../../lib/pages-functions/http.js";
+import { json, newId, readAdmin, bytesFromD1Blob } from "../../../../lib/pages-functions/http.js";
 
 export async function onRequestGet(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Authentification requise." }, 401);
-  const photo = await context.env.DB.prepare("SELECT image_blob, file_size_bytes FROM photos WHERE id = ? LIMIT 1").bind(context.params.id).first();
-  if (!photo?.image_blob) return json({ error: "Photo introuvable." }, 404);
-  return new Response(photo.image_blob, { headers: { "content-type": "image/jpeg", "content-length": String(photo.file_size_bytes), "cache-control": "private, no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY" } });
+  const photo = await context.env.DB.prepare(
+    "SELECT image_blob, file_size_bytes FROM photos WHERE id = ? LIMIT 1"
+  ).bind(context.params.id).first();
+
+  const bytes = bytesFromD1Blob(photo?.image_blob);
+  if (!bytes || bytes.byteLength < 1 || bytes.byteLength !== Number(photo.file_size_bytes)) {
+    return json({ error: "Photo introuvable ou fichier D1 invalide." }, 404);
+  }
+
+  return new Response(bytes, {
+    headers: {
+      "content-type": "image/jpeg",
+      "content-length": String(bytes.byteLength),
+      "cache-control": "private, no-store",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "no-referrer"
+    }
+  });
 }
 
 export async function onRequestPatch(context) {
