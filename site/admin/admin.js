@@ -297,12 +297,14 @@ async function loadAdmins() {
       card.className = "admin-card";
       const details = document.createElement("div");
       const title = document.createElement("h3");
-      title.textContent = admin.email;
+      title.textContent = admin.deleted ? "Compte supprimé" : admin.email;
       const meta = document.createElement("p");
-      meta.textContent = `${admin.role === "developer" ? "Développeur" : "Administrateur"} · ${admin.active ? "Actif" : "Désactivé"}`;
+      meta.textContent = admin.deleted
+        ? "Administrateur · Supprimé (historique conservé)"
+        : `${admin.role === "developer" ? "Développeur" : "Administrateur"} · ${admin.active ? "Actif" : "Désactivé"}`;
       details.append(title, meta);
       card.append(details);
-      if (currentRole === "developer" && admin.role === "admin") {
+      if (currentRole === "developer" && admin.role === "admin" && !admin.deleted) {
         if (admin.active) {
           const resetWrap = document.createElement("div");
           resetWrap.className = "actions";
@@ -363,6 +365,18 @@ async function loadAdmins() {
           });
           card.append(disable);
         }
+        const removeAccount = document.createElement("button");
+        removeAccount.className = "danger";
+        removeAccount.textContent = "Supprimer définitivement le compte";
+        removeAccount.addEventListener("click", async () => {
+          if (!confirm("Supprimer l’accès de " + admin.email + " ? Son e-mail et ses identifiants seront effacés, ses sessions révoquées. Les références historiques et le journal d’audit seront conservés. Cette action est irréversible.")) return;
+          try {
+            await api("/api/admin/admins/" + encodeURIComponent(admin.id) + "/permanent", { method: "DELETE" });
+            message("admin-message", "Compte supprimé : accès et identifiants effacés, historique conservé.", "success");
+            await loadAdmins();
+          } catch (error) { message("admin-message", error.message, "error"); }
+        });
+        card.append(removeAccount);
       }
       list.append(card);
     }
