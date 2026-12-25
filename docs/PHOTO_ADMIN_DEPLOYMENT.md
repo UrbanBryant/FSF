@@ -19,7 +19,7 @@ Appliquer `migrations/0001_initial.sql` uniquement à une base D1 neuve. Cette m
 Le propriétaire crée lui-même le premier compte développeur :
 
 1. Déployer la version validée sur un domaine HTTPS Pages relié à une base D1 de test ou attendre son déploiement après fusion.
-2. Ouvrir `/admin/hash-generator.html`.
+2. Télécharger `site/admin/hash-generator.html` depuis le dépôt GitHub et l'ouvrir localement dans le navigateur. Le générateur n'est pas inclus dans le build public.
 3. Saisir sa propre adresse e-mail et son mot de passe (12 caractères minimum).
 4. Cliquer sur « Générer la commande SQL ». PBKDF2-SHA-256 à 310 000 itérations est calculé localement dans le navigateur.
 5. Copier la commande SQL générée.
