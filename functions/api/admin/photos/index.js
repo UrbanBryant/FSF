@@ -1,4 +1,4 @@
-import { json, newId, readAdmin } from "../../../../lib/pages-functions/http.js";
+import { json, newId, readAdmin, isPrimary } from "../../../../lib/pages-functions/http.js";
 import { normalizeJpegOnServer } from "../../../../lib/pages-functions/jpeg-codec.mjs";
 
 const MAX_BYTES = 500_000;
@@ -9,21 +9,25 @@ export async function onRequestGet(context) {
   if (!admin) return json({ error: "Authentification requise." }, 401);
   const status = new URL(context.request.url).searchParams.get("status");
   const allowed = ["draft", "published"];
-  let query = "SELECT id, caption, alt_text, status, consent_confirmed, file_size_bytes, width_px, height_px, created_at, published_at FROM photos ORDER BY created_at DESC LIMIT 200";
-  let result;
+  const conditions = [];
+  const params = [];
+  if (!isPrimary(admin)) conditions.push("developer_only = 0");
   if (allowed.includes(status)) {
-    query = "SELECT id, caption, alt_text, status, consent_confirmed, file_size_bytes, width_px, height_px, created_at, published_at FROM photos WHERE status = ? ORDER BY created_at DESC LIMIT 200";
-    result = await context.env.DB.prepare(query).bind(status).all();
-  } else {
-    result = await context.env.DB.prepare(query).all();
+    conditions.push("status = ?");
+    params.push(status);
   }
+  const where = conditions.length ? " WHERE " + conditions.join(" AND ") : "";
+  const result = await context.env.DB.prepare(
+    "SELECT id, caption, alt_text, status, consent_confirmed, developer_only, file_size_bytes, width_px, height_px, created_at, published_at " +
+    "FROM photos" + where + " ORDER BY created_at DESC LIMIT 200"
+  ).bind(...params).all();
   return json({ photos: result.results || [] });
 }
 
 export async function onRequestPost(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Authentification requise." }, 401);
-  if (!context.env.PHOTOS) return json({ error: "Stockage photo non configuré." }, 503);
+  if (!context.env.DB) return json({ error: "Base de données photo non configurée." }, 503);
 
   const declaredLength = Number(context.request.headers.get("content-length") || 0);
   if (declaredLength > MAX_MULTIPART_BYTES) {
@@ -90,31 +94,27 @@ export async function onRequestPost(context) {
     return json({ error: message || "La photo JPEG n'a pas passé la validation complète." }, 400);
   }
 
-  // Seul le JPEG décodé et réencodé côté serveur est envoyé vers R2.
   const safeBytes = normalized.bytes;
+  const blob = safeBytes.buffer.slice(safeBytes.byteOffset, safeBytes.byteOffset + safeBytes.byteLength);
   const caption = String(form.get("caption") || "").trim().slice(0, 500);
   const altText = String(form.get("alt_text") || "").trim().slice(0, 300);
   const consentConfirmed = form.get("consent_confirmed") === "true" ? 1 : 0;
   const id = newId();
-  const objectKey = "gallery/" + id + ".jpg";
+  const objectKey = "d1/" + id + ".jpg";
   const now = new Date().toISOString();
 
   try {
-    await context.env.PHOTOS.put(objectKey, safeBytes, {
-      httpMetadata: { contentType: "image/jpeg", cacheControl: "private, no-store" },
-      customMetadata: { photoId: id }
-    });
     await context.env.DB.batch([
       context.env.DB.prepare(
-        "INSERT INTO photos (id, object_key, mime_type, file_size_bytes, width_px, height_px, caption, alt_text, status, consent_confirmed, created_by, updated_by, created_at, updated_at) VALUES (?, ?, 'image/jpeg', ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?)"
-      ).bind(id, objectKey, safeBytes.byteLength, normalized.width, normalized.height, caption, altText, consentConfirmed, admin.id, admin.id, now, now),
+        "INSERT INTO photos (id, object_key, mime_type, file_size_bytes, width_px, height_px, caption, alt_text, status, consent_confirmed, created_by, updated_by, created_at, updated_at, image_bytes, developer_only) " +
+        "VALUES (?, ?, 'image/jpeg', ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?, ?, 0)"
+      ).bind(id, objectKey, safeBytes.byteLength, normalized.width, normalized.height, caption, altText, consentConfirmed, admin.id, admin.id, now, now, blob),
       context.env.DB.prepare(
         "INSERT INTO audit_events (id, actor_id, action, photo_id) VALUES (?, ?, 'photo_uploaded', ?)"
       ).bind(newId(), admin.id, id)
     ]);
   } catch {
-    try { await context.env.PHOTOS.delete(objectKey); } catch {}
-    return json({ error: "La photo n'a pas pu être enregistrée. Aucun brouillon n'a été créé." }, 500);
+    return json({ error: "La photo n'a pas pu être enregistrée dans D1. Aucun brouillon n'a été créé." }, 500);
   }
 
   return json({
