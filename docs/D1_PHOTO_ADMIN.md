@@ -1,62 +1,84 @@
 # Fondation D1 — administration photo FSF Burundi
 
-Cette étape prépare uniquement le schéma de données. Elle ne crée aucune ressource Cloudflare et n'expose aucune API ou interface d'administration.
+Ce document décrit le schéma initial et son extension pour l'administration intégrée à Cloudflare Pages. Les instructions anciennes qui mentionnaient Access/JWT ou R2 sont remplacées par l'architecture de la migration 0002.
 
 ## Rôles
 
-- Un seul compte `primary_admin` : gestion complète des comptes et des paramètres.
-- Jusqu'à trois comptes `technical_admin` : gestion des photos uniquement.
-- Les limites sont également imposées par des triggers SQL, pas seulement par l'interface.
-- Le compte principal ne peut pas être désactivé ou rétrogradé par les opérations ordinaires ; toute récupération doit suivre une procédure distincte et contrôlée.
+Deux rôles sont utilisés :
+
+- Un compte Développeur : identifiant interne primary_admin, responsable du contrôle final et seul rôle autorisé à désactiver un Administrateur ou à supprimer définitivement une photo.
+- Jusqu'à trois comptes Administrateur : identifiant interne technical_admin. Ils peuvent gérer les photos, créer des comptes Administrateur et renouveler le code d'un autre Administrateur, mais ne peuvent désactiver aucun compte.
+- Le compte Développeur ne peut pas être désactivé ou rétrogradé par les opérations ordinaires.
 - Les comptes sont désactivés, jamais supprimés, afin de préserver l'attribution de l'historique.
-- Les comptes photo sont créés en brouillon uniquement. La publication est une action séparée, avec consentement, texte alternatif et date de publication.
-- Les identifiants des photos sont immuables et le journal d'audit est append-only : les corrections sont ajoutées comme de nouveaux événements.
-- Les administrateurs techniques peuvent gérer les photos, mais pas créer ou gérer des comptes, modifier les rôles, gérer les secrets ou changer les paramètres de sécurité.
-- Les relations des photos et du journal d'audit utilisent l'identifiant stable `admin_users.id`, jamais l'adresse e-mail, qui peut changer. L'index `admin_users_role_active` soutient les contrôles de rôle côté serveur.
-- Les événements `admin_created` et `admin_disabled` doivent identifier aussi le compte cible (`target_admin_id`), en plus de l'administrateur auteur (`actor_id`). Les comptes désactivés restent présents pour conserver cette attribution.
-- L'adresse du compte principal n'est volontairement pas inscrite dans le dépôt. Elle sera injectée lors de l'initialisation sécurisée de la base.
+- Les photos sont créées en brouillon. La publication exige un consentement confirmé et un texte alternatif descriptif.
+- Les identifiants des photos sont immuables et le journal d'audit est append-only.
+- Les relations des photos et du journal d'audit utilisent l'identifiant stable admin_users.id, jamais l'adresse e-mail, qui peut changer.
+- Les événements admin_created et admin_disabled identifient le compte cible (target_admin_id), en plus de l'administrateur auteur (actor_id).
+- L'adresse du Développeur et les codes d'accès ne sont jamais inscrits dans le dépôt.
+
+## Authentification et sessions
+
+Cloudflare Access / Zero Trust n'est pas requis.
+
+Le compte Développeur est initialisé à l'aide d'un secret temporaire FSF_BOOTSTRAP_TOKEN défini dans les secrets Cloudflare Pages. Le serveur génère ensuite un code d'accès aléatoire de 256 bits. Chaque compte Administrateur reçoit également un code aléatoire unique.
+
+D1 ne conserve que les empreintes SHA-256 des codes et des jetons de session ; les codes en clair sont présentés une seule fois lors de leur création ou renouvellement. Les sessions utilisent un cookie Secure, HttpOnly, SameSite=Strict, avec une durée maximale de 12 heures et une révocation serveur.
+
+Les formulaires de connexion et d'initialisation vérifient l'origine de la requête et appliquent une limite de taille. Les tentatives de connexion sont limitées par adresse IP, dont seule l'empreinte est conservée. La désactivation d'un compte révoque ses sessions.
 
 ## Photos et protection des enfants
 
-- Le bucket R2 devra rester privé.
+- Les photos optimisées sont stockées dans une colonne BLOB de la table D1 photos, pas dans Git et pas dans R2.
+- La ligne D1 demeure la seule source d'autorité sur le statut d'une photo.
 - Une photo est créée en brouillon.
-- La publication exige `consent_confirmed = 1` et un texte alternatif descriptif.
+- La publication exige consent_confirmed = 1 et un texte alternatif descriptif.
+- Les photos developer_only = 1 sont invisibles à la galerie publique et aux comptes Administrateur ; seul le Développeur peut les consulter.
+- Le retrait par un Administrateur marque la photo comme brouillon privé pour revue par le Développeur ; le BLOB est conservé.
+- Le Développeur décide de republier après nouvelle vérification du consentement ou de supprimer définitivement le BLOB et sa ligne courante.
 - Ne pas stocker de noms d'enfants, dossiers individuels, données médicales ou adresses précises.
 - Les légendes sont limitées à 500 caractères et les textes alternatifs à 300 caractères.
-- Les originaux et leurs dérivés seront identifiés par une clé R2 opaque, sans donnée personnelle.
-- Les métadonnées D1 n'acceptent que le JPEG optimisé : type MIME `image/jpeg`, taille strictement inférieure à 500 000 octets et largeur comprise entre 1 et 1 200 pixels et une surface maximale de 12 mégapixels.
-- Avant l'insertion D1, l'API devra vérifier le fichier réellement reçu et les métadonnées réelles de l'objet R2 ; elle ne doit pas faire confiance aux valeurs annoncées par le navigateur.
+- Le serveur n'accepte que le JPEG optimisé : taille strictement inférieure à 500 000 octets, largeur comprise entre 1 et 1 200 pixels et surface maximale de 12 mégapixels.
+- Le serveur décode et réencode le JPEG avant le stockage ; il ne fait pas confiance aux dimensions annoncées par le navigateur.
 
-La confirmation de consentement dans la base est une trace de contrôle, pas un remplacement du formulaire ou de la preuve de consentement conservée par l'organisation selon ses règles internes.
+La confirmation de consentement dans la base est une trace de contrôle, pas un remplacement de la preuve de consentement conservée par l'organisation selon ses règles internes.
 
-Le parcours de compression automatique et les critères de réception des images sont définis dans [PHOTO_UPLOAD_REQUIREMENTS.md](PHOTO_UPLOAD_REQUIREMENTS.md). Ils constituent des exigences de la future interface ; le schéma D1 de ce PR ne les implémente pas.
+Les exigences de compression et de réception sont définies dans PHOTO_UPLOAD_REQUIREMENTS.md. HEIC/HEIF reste refusé tant qu'une bibliothèque adaptée n'a pas été intégrée et testée sur de vrais appareils.
 
-## Suppression
+## Migrations
 
-D1 et R2 ne partagent pas de transaction atomique. L'API de suppression devra donc :
-1. vérifier le JWT Cloudflare Access et le rôle côté serveur ;
-2. récupérer la clé R2 liée à l'identifiant de photo ;
-3. supprimer l'objet R2 ;
-4. supprimer la ligne photo et enregistrer le résultat dans le journal ;
-5. si la suppression R2 échoue, conserver la ligne D1 et signaler explicitement l'échec.
+Appliquer dans l'ordre :
 
-Ne jamais supprimer la ligne D1 avant d'avoir confirmé la suppression de l'objet R2.
+1. migrations/0001_initial.sql
+2. migrations/0002_auth_sessions_and_d1_photo_blobs.sql
+
+La migration 0002 ajoute les colonnes d'empreinte de code et de connexion, la table des sessions, la table de limitation de connexion et la colonne image_bytes BLOB à photos. Elle étend les actions d'audit tout en conservant les événements existants.
+
+**Important :** la migration 0002 n'importe pas des images qui seraient déjà dans un bucket R2. Si des photos ont été téléversées dans une version antérieure, leurs BLOB doivent être copiés et vérifiés séparément avant la bascule. Ne pas considérer une ancienne object_key comme le fichier photo lui-même.
+
+## Limites de stockage
+
+D1 impose une limite de 2 Mo par valeur BLOB/ligne. Le plafond FSF de moins de 500 Ko par photo laisse une marge sous cette limite. Le quota gratuit D1 est limité et cette solution convient à une galerie d'organisation de taille modérée, pas à une photothèque de volume massif.
+
+Prévoir des exports et sauvegardes réguliers. La suppression d'une photo dans l'application la retire immédiatement de la table active et de la galerie publique. Les mécanismes de restauration et snapshots de D1 peuvent cependant conserver temporairement des versions antérieures : ne pas présenter la suppression de l'application comme une destruction instantanée des sauvegardes du fournisseur.
 
 ## Exécuter les tests
 
 Avec Python 3 :
 
-```sh
-python3 tests/test_d1_schema.py
-```
+- python3 tests/test_d1_schema.py : vérifie le schéma initial.
+- python3 tests/test_d1_migration.py : vérifie l'extension D1, les BLOB, les sessions et l'immutabilité du journal.
 
-Les tests utilisent SQLite localement, sans compte Cloudflare et sans données personnelles réelles. Ils couvrent aussi l'index de rôles, les références par identifiant stable et la modification d'une adresse e-mail sans rupture des relations historiques.
+Les tests utilisent SQLite localement, sans compte Cloudflare et sans données personnelles réelles.
 
-## À faire avant l'API
+## Avant production
 
-- Créer la base D1 de production et de prévisualisation.
-- Créer un bucket R2 privé.
-- Protéger `/admin/*` par Cloudflare Access avant même de servir le HTML, et protéger toutes les routes API d'administration, lecture comprise.
-- Vérifier chaque JWT Cloudflare Access côté serveur (signature, issuer, audience, expiration et claims attendus) sur chaque requête protégée.
-- Recontrôler le rôle D1 à chaque requête, y compris les lectures ; ne jamais se fier à un rôle envoyé par le navigateur. Un JWT bearer ne doit pas être considéré comme à usage unique ou anti-rejeu ; sa durée de validité et la révocation doivent être traitées explicitement.
-- Initialiser les comptes par procédure sécurisée, sans adresse e-mail ou secret dans Git.
+- Créer la base D1 et attacher le binding DB au projet Pages.
+- Déployer la migration 0001 puis 0002.
+- Ajouter temporairement FSF_BOOTSTRAP_TOKEN comme secret Pages, initialiser le Développeur puis supprimer ce secret.
+- Tester les connexions, les sessions révoquées, les autorisations des deux rôles et les limites de comptes.
+- Vérifier la galerie et confirmer que les brouillons et photos developer_only ne sont jamais accessibles publiquement.
+- Tester les photos Android, les orientations EXIF 6 et 8, un original de plus de 4 Mo, et les fichiers corrompus.
+- Vérifier le CPU réel des fonctions Pages sur le forfait déployé : les tests de compilation WASM ne remplacent pas les essais réels avec des images de grande résolution.
+- Ne pas activer l'administration en production avant cette recette.
+
+La confidentialité du dépôt Git ne protège pas à elle seule l'application déployée : le site public reste public, tandis que l'administration est protégée par ses propres sessions et contrôles D1.
