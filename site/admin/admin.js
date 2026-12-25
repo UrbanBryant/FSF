@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 let processedBlob = null;
 let previewUrl = null;
 let currentRole = null;
+let currentAdminId = null;
 let currentKey = "";
 
 async function api(url, options = {}) {
@@ -315,7 +316,7 @@ async function loadPhotos() {
 }
 
 async function loadAdmins() {
-  if (currentRole !== "primary_admin") return;
+  if (!currentRole) return;
   const list = $("admin-list");
   try {
     const data = await api("/api/admin/admins");
@@ -331,7 +332,7 @@ async function loadAdmins() {
       details.append(title, meta);
       card.append(details);
 
-      if (admin.role === "technical_admin" && admin.active) {
+      if (admin.role === "technical_admin" && admin.active && admin.id !== currentAdminId) {
         const rotate = document.createElement("button");
         rotate.className = "secondary";
         rotate.textContent = "Renouveler le code";
@@ -346,7 +347,9 @@ async function loadAdmins() {
           }
         });
         card.append(rotate);
+      }
 
+      if (currentRole === "primary_admin" && admin.role === "technical_admin" && admin.active) {
         const disable = document.createElement("button");
         disable.className = "danger";
         disable.textContent = "Désactiver";
@@ -397,10 +400,9 @@ async function start() {
     const session = await api("/api/admin/session");
     currentRole = session.role;
     $("session").textContent = "Connecté : " + session.email + " · " + roleLabel(session.role);
-    if (currentRole === "primary_admin") {
-      $("admin-management").hidden = false;
-      await loadAdmins();
-    }
+    currentAdminId = session.id;
+    $("admin-management").hidden = false;
+    await loadAdmins();
     await loadPhotos();
   } catch (error) {
     $("session").textContent = error.message;
