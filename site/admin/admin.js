@@ -352,14 +352,17 @@ async function loadAdmins() {
           resetWrap.append(revoke);
           card.append(resetWrap);
         }
-        const disable = document.createElement("button");
-        disable.className = "danger";
-        disable.textContent = "Désactiver";
-        disable.addEventListener("click", async () => {
-          try { await api(`/api/admin/admins/${encodeURIComponent(admin.id)}`, { method: "DELETE" }); await loadAdmins(); }
-          catch (error) { message("admin-message", error.message, "error"); }
-        });
-        card.append(disable);
+        if (admin.active) {
+          const disable = document.createElement("button");
+          disable.className = "danger";
+          disable.textContent = "Désactiver";
+          disable.addEventListener("click", async () => {
+            if (!confirm("Désactiver " + admin.email + " et révoquer toutes ses sessions ?")) return;
+            try { await api(`/api/admin/admins/${encodeURIComponent(admin.id)}`, { method: "DELETE" }); await loadAdmins(); }
+            catch (error) { message("admin-message", error.message, "error"); }
+          });
+          card.append(disable);
+        }
       }
       list.append(card);
     }
