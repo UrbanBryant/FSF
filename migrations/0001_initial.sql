@@ -28,24 +28,32 @@ BEGIN
   SELECT RAISE(ABORT, 'administrator IDs are immutable');
 END;
 
-CREATE TRIGGER IF NOT EXISTS developer_cannot_be_demoted_or_disabled
+-- Keep at least one active developer account. Other developer accounts may be
+-- deactivated only when another active developer remains.
+DROP TRIGGER IF EXISTS developer_cannot_be_demoted_or_disabled;
+CREATE TRIGGER IF NOT EXISTS developer_last_active_guard
 BEFORE UPDATE OF role, active ON admin_users
 WHEN OLD.role = 'developer'
+  AND OLD.active = 1
   AND (NEW.role <> 'developer' OR NEW.active <> 1)
+  AND (SELECT COUNT(*) FROM admin_users WHERE role = 'developer' AND active = 1) <= 1
 BEGIN
-  SELECT RAISE(ABORT, 'developer accounts cannot be demoted or disabled through admin management');
+  SELECT RAISE(ABORT, 'at least one active developer account must remain');
 END;
 
--- Role-based account creation and deactivation are enforced by Pages Functions.
--- Only the developer role can deactivate admin accounts; developer accounts are never
--- deactivated through the regular account-management endpoint.
-
--- Accounts are deactivated, never deleted, so audit history remains attributable.
-CREATE TRIGGER IF NOT EXISTS admin_users_no_delete
+CREATE TRIGGER IF NOT EXISTS developer_last_active_delete_guard
 BEFORE DELETE ON admin_users
+WHEN OLD.role = 'developer'
+  AND OLD.active = 1
+  AND (SELECT COUNT(*) FROM admin_users WHERE role = 'developer' AND active = 1) <= 1
 BEGIN
-  SELECT RAISE(ABORT, 'administrator accounts must be deactivated, not deleted');
+  SELECT RAISE(ABORT, 'the last active developer account cannot be deleted');
 END;
+
+-- Account deletion is authorized by the developer-only Pages Function endpoint.
+-- The endpoint anonymizes credentials and revokes sessions while retaining the row
+-- as an audit/photo foreign-key tombstone.
+DROP TRIGGER IF EXISTS admin_users_no_delete;
 
 CREATE TRIGGER IF NOT EXISTS admin_users_updated_at
 AFTER UPDATE ON admin_users
@@ -131,7 +139,7 @@ CREATE TABLE IF NOT EXISTS audit_events (
   id TEXT PRIMARY KEY NOT NULL,
   actor_id TEXT NOT NULL,
   action TEXT NOT NULL CHECK (action IN (
-    'admin_created', 'admin_disabled', 'admin_role_changed', 'admin_password_reset', 'admin_sessions_revoked',
+    'admin_created', 'admin_disabled', 'admin_deleted', 'admin_role_changed', 'admin_password_reset', 'admin_sessions_revoked',
     'photo_uploaded', 'photo_published', 'photo_unpublished', 'photo_sent_to_developer', 'photo_updated', 'photo_deleted',
     'photo_delete_failed'
   )),
