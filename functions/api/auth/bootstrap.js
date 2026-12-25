@@ -3,22 +3,32 @@ import {
   constantTimeEqual,
   createSession,
   generateSecret,
+  isSameOrigin,
+  readJsonBody,
   sha256Hex,
   sessionCookie
 } from "../../../lib/pages-functions/auth.js";
 
 export async function onRequestPost(context) {
+  const request = context.request;
+  if (!isSameOrigin(request)) return json({ error: "Origine de requête non autorisée." }, 403);
+
   const db = context.env.DB;
   const bootstrapToken = String(context.env.FSF_BOOTSTRAP_TOKEN || "");
   if (!db || bootstrapToken.length < 32) {
     return json({ error: "Initialisation désactivée : configurez le secret FSF_BOOTSTRAP_TOKEN dans Cloudflare Pages." }, 503);
   }
-  if (Number(context.request.headers.get("content-length") || 0) > 4096) {
-    return json({ error: "Requête trop volumineuse." }, 413);
-  }
 
   let body;
-  try { body = await context.request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
+  try {
+    body = await readJsonBody(request, 4096);
+  } catch (error) {
+    return json(
+      { error: error.code === "REQUEST_TOO_LARGE" ? "Requête trop volumineuse." : "Requête invalide." },
+      error.code === "REQUEST_TOO_LARGE" ? 413 : 400
+    );
+  }
+
   const email = String(body.email || "").trim().toLowerCase();
   const suppliedToken = String(body.bootstrap_token || "");
   if (!constantTimeEqual(suppliedToken, bootstrapToken)) {
