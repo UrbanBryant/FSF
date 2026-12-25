@@ -41,7 +41,10 @@ await rm(output, { recursive: true, force: true });
 await mkdir(path.join(output, "assets"), { recursive: true });
 await cp(path.join(source, "assets"), path.join(output, "assets"), { recursive: true });
 await cp(path.join(root, "logo.png"), path.join(output, "logo.png"));
-await cp(path.join(source, "admin"), path.join(output, "admin"), { recursive: true });
+await mkdir(path.join(output, "admin"), { recursive: true });
+for (const adminAsset of ["index.html", "admin.css", "admin.js"]) {
+  await cp(path.join(source, "admin", adminAsset), path.join(output, "admin", adminAsset));
+}
 await writeFile(path.join(output, "_headers"), "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'\n/admin/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n  Referrer-Policy: no-referrer\n");
 await writeFile(path.join(output, "_redirects"), "/ /fr/ 302\n");
 await writeFile(path.join(output, "_routes.json"), JSON.stringify({ version: 1, include: ["/admin", "/admin/*", "/api/auth", "/api/auth/*", "/api/admin", "/api/admin/*", "/api/gallery", "/api/gallery/*"], exclude: [] }, null, 2) + "\n");
