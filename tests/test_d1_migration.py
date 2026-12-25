@@ -38,7 +38,7 @@ connection.execute(
     ("audit-key-rotated", "developer-id", "admin_key_rotated", "developer-id"),
 )
 
-jpeg_bytes = b"\\xff\\xd8\\xff\\xd9"
+jpeg_bytes = b"\xff\xd8\xff\xd9"
 connection.execute(
     """
     INSERT INTO photos (
