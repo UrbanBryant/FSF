@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Générer le SQL du compte principal | FSF</title>
+<title>Générer le SQL du compte développeur | FSF</title>
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
 <main class="admin-main">
 <section class="panel">
-<h1>Initialiser le compte principal dans D1</h1>
+<h1>Initialiser le compte développeur dans D1</h1>
 <p>Le mot de passe est traité uniquement dans ce navigateur avec PBKDF2-SHA-256 (310 000 itérations). Il n'est envoyé à aucun serveur. Le résultat est une commande SQL à coller toi-même dans le tableau de bord D1.</p>
-<label class="field"><span>Adresse e-mail du compte principal</span><input id="email" type="email" maxlength="254" autocomplete="username" required></label>
+<label class="field"><span>Adresse e-mail du compte développeur</span><input id="email" type="email" maxlength="254" autocomplete="username" required></label>
 <label class="field"><span>Mot de passe (12 caractères minimum)</span><input id="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
 <button id="generate" type="button">Générer la commande SQL</button>
 <p id="status" class="message" role="status" aria-live="polite"></p>
