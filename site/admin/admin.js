@@ -142,7 +142,10 @@ function renderPhoto(photo) {
   meta.textContent = `${photo.width_px} × ${photo.height_px} px · ${formatBytes(photo.file_size_bytes)}`;
   const status = document.createElement("p");
   status.className = "status";
-  status.textContent = photo.status === "published" ? "Publiée" : "Brouillon";
+  status.textContent = photo.status === "published"
+    ? "Publiée"
+    : (photo.developer_review_required === 1 ? "Brouillon — vérification développeur" : "Brouillon");
+
   const editor = document.createElement("details");
   editor.className = "photo-editor";
   const summary = document.createElement("summary");
@@ -185,45 +188,83 @@ function renderPhoto(photo) {
       await loadPhotos();
     } catch (error) { alert(error.message); }
   });
-  if (currentRole === "technique" && photo.status !== "draft") editor.hidden = true;
   editor.append(summary, editForm);
 
   const actions = document.createElement("div");
   actions.className = "actions";
 
-  if (photo.status === "draft" && ["principal", "editeur"].includes(currentRole)) {
-    const publish = document.createElement("button");
-    publish.textContent = "Publier";
-    publish.disabled = !(photo.consent_confirmed === 1 && photo.alt_text?.trim());
-    publish.addEventListener("click", async () => {
-      try { await api(`/api/admin/photos/${encodeURIComponent(photo.id)}/publish`, { method: "POST" }); await loadPhotos(); }
-      catch (error) { alert(error.message); }
-    });
-    actions.append(publish);
-  } else if (photo.status === "published" && ["principal", "editeur"].includes(currentRole)) {
+  if (photo.status === "draft") {
+    if (photo.developer_review_required !== 1 || currentRole === "developer") {
+      const publish = document.createElement("button");
+      publish.textContent = photo.developer_review_required === 1 ? "Valider et republier" : "Publier";
+      publish.disabled = !(photo.consent_confirmed === 1 && photo.alt_text?.trim());
+      publish.addEventListener("click", async () => {
+        try {
+          await api(`/api/admin/photos/${encodeURIComponent(photo.id)}/publish`, { method: "POST" });
+          await loadPhotos();
+        } catch (error) { alert(error.message); }
+      });
+      actions.append(publish);
+    } else {
+      const waiting = document.createElement("p");
+      waiting.className = "help warning";
+      waiting.textContent = "Cette photo est conservée en brouillon et attend la décision du développeur.";
+      actions.append(waiting);
+    }
+
+    if (currentRole === "developer") {
+      const remove = document.createElement("button");
+      remove.className = "danger";
+      remove.textContent = "Supprimer définitivement";
+      remove.addEventListener("click", async () => {
+        if (!confirm("Supprimer définitivement cette photo et son fichier de la base D1 ? Cette action est irréversible.")) return;
+        try {
+          await api(`/api/admin/photos/${encodeURIComponent(photo.id)}/permanent`, { method: "DELETE" });
+          await loadPhotos();
+        } catch (error) { alert(error.message); }
+      });
+      actions.append(remove);
+    } else if (photo.developer_review_required !== 1) {
+      const sendToDeveloper = document.createElement("button");
+      sendToDeveloper.className = "danger";
+      sendToDeveloper.textContent = "Mettre en brouillon pour le développeur";
+      sendToDeveloper.addEventListener("click", async () => {
+        if (!confirm("Conserver la photo dans la base et la placer en brouillon pour vérification du développeur ?")) return;
+        try {
+          await api(`/api/admin/photos/${encodeURIComponent(photo.id)}`, { method: "DELETE" });
+          await loadPhotos();
+        } catch (error) { alert(error.message); }
+      });
+      actions.append(sendToDeveloper);
+    }
+  } else {
     const unpublish = document.createElement("button");
     unpublish.className = "secondary";
-    unpublish.textContent = "Retirer de la galerie";
+    unpublish.textContent = "Retirer la publication et conserver le brouillon";
     unpublish.addEventListener("click", async () => {
-      if (!confirm("Retirer cette photo de la galerie publique et demander une nouvelle confirmation de consentement ?")) return;
-      try { await api(`/api/admin/photos/${encodeURIComponent(photo.id)}/unpublish`, { method: "POST" }); await loadPhotos(); }
-      catch (error) { alert(error.message); }
+      if (!confirm("Retirer cette photo de la galerie publique ? Le fichier et ses informations seront conservés en brouillon pour le développeur.")) return;
+      try {
+        await api(`/api/admin/photos/${encodeURIComponent(photo.id)}/unpublish`, { method: "POST" });
+        await loadPhotos();
+      } catch (error) { alert(error.message); }
     });
     actions.append(unpublish);
+
+    if (currentRole === "developer") {
+      const remove = document.createElement("button");
+      remove.className = "danger";
+      remove.textContent = "Supprimer définitivement";
+      remove.addEventListener("click", async () => {
+        if (!confirm("Supprimer définitivement cette photo publiée et son fichier de la base D1 ? Cette action est irréversible.")) return;
+        try {
+          await api(`/api/admin/photos/${encodeURIComponent(photo.id)}/permanent`, { method: "DELETE" });
+          await loadPhotos();
+        } catch (error) { alert(error.message); }
+      });
+      actions.append(remove);
+    }
   }
 
-
-  if (currentRole === "principal" || (currentRole === "technique" && photo.status === "draft")) {
-  const remove = document.createElement("button");
-  remove.className = "danger";
-  remove.textContent = "Supprimer";
-  remove.addEventListener("click", async () => {
-    if (!confirm("Supprimer définitivement cette photo ?")) return;
-    try { await api(`/api/admin/photos/${encodeURIComponent(photo.id)}`, { method: "DELETE" }); await loadPhotos(); }
-    catch (error) { alert(error.message); }
-  });
-  actions.append(remove);
-  }
   details.append(heading, meta, status, editor, actions);
   card.append(image, details);
   return card;
@@ -246,7 +287,7 @@ async function loadPhotos() {
 }
 
 async function loadAdmins() {
-  if (currentRole !== "principal") return;
+  if (!["developer", "admin"].includes(currentRole)) return;
   const list = $("admin-list");
   try {
     const data = await api("/api/admin/admins");
@@ -258,10 +299,10 @@ async function loadAdmins() {
       const title = document.createElement("h3");
       title.textContent = admin.email;
       const meta = document.createElement("p");
-      meta.textContent = `${admin.role === "principal" ? "Administrateur principal" : (admin.role === "technique" ? "Administrateur technique" : "Éditeur")} · ${admin.active ? "Actif" : "Désactivé"}`;
+      meta.textContent = `${admin.role === "developer" ? "Développeur" : "Administrateur"} · ${admin.active ? "Actif" : "Désactivé"}`;
       details.append(title, meta);
       card.append(details);
-      if (["technique", "editeur"].includes(admin.role) && admin.active) {
+      if (currentRole === "developer" && admin.role === "admin" && admin.active) {
         const disable = document.createElement("button");
         disable.className = "danger";
         disable.textContent = "Désactiver";
@@ -285,7 +326,7 @@ $("admin-form").addEventListener("submit", async (event) => {
     await api("/api/admin/admins", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email: $("admin-email").value, role: $("admin-role").value, password: $("admin-password").value })
+      body: JSON.stringify({ email: $("admin-email").value, password: $("admin-password").value })
     });
     $("admin-email").value = ""; $("admin-password").value = "";
     message("admin-message", "Compte créé. Communiquez le mot de passe initial à son titulaire par un canal privé ; il pourra ensuite le modifier.", "success");
@@ -303,12 +344,11 @@ async function start() {
     currentRole = session.role;
     $("auth-panel").hidden = true;
     $("workspace").hidden = false;
-    $("session").textContent = "Connecté : " + session.email + " · " + (session.role === "principal" ? "Administrateur principal" : (session.role === "technique" ? "Administrateur technique" : "Éditeur"));
-    if (currentRole === "principal") {
+    $("session").textContent = "Connecté : " + session.email + " · " + (session.role === "developer" ? "Développeur" : "Administrateur");
+    if (["developer", "admin"].includes(currentRole)) {
       $("admin-management").hidden = false;
       await loadAdmins();
     }
-    if (currentRole === "editeur") $("upload-panel").hidden = true;
     await loadPhotos();
   } catch (error) {
     $("workspace").hidden = true;
@@ -317,7 +357,7 @@ async function start() {
       const state = await api("/api/auth/status");
       $("setup-help").hidden = !state.setup_required;
       $("login-form").hidden = state.setup_required;
-      $("auth-status").textContent = state.setup_required ? "Aucun compte principal : créez le premier compte." : "Connectez-vous avec votre adresse e-mail et votre mot de passe.";
+      $("auth-status").textContent = state.setup_required ? "Aucun compte développeur : créez le premier compte développeur dans D1." : "Connectez-vous avec votre adresse e-mail et votre mot de passe.";
     } catch (statusError) { $("auth-status").textContent = statusError.message; }
   }
 }
