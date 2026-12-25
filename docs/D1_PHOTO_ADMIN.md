@@ -79,7 +79,7 @@ Les tests vérifient les deux rôles, la protection du compte développeur, l'im
 ## Suppression des comptes administrateurs
 
 - Seul un compte `developer` peut supprimer un compte `admin`. Un compte `admin` ne peut ni supprimer ni désactiver d'autres comptes.
-- Un développeur ne peut pas supprimer son propre compte depuis cette interface. Le schéma protège également le dernier compte développeur actif contre la désactivation, la rétrogradation ou la suppression.
+- Un développeur ne peut pas supprimer son propre compte depuis cette interface. Le schéma maintient les comptes développeur actifs et protège le dernier compte développeur actif contre la rétrogradation ou la suppression.
 - La suppression d'un compte administrateur est une suppression logique irréversible : l'adresse e-mail est remplacée par une adresse technique `@invalid.invalid`, les données de mot de passe sont effacées, le compte est désactivé et toutes ses sessions sont révoquées.
 - La ligne du compte est conservée comme tombstone afin de préserver les clés étrangères des photos et l'attribution des événements d'audit. L'adresse personnelle n'est plus affichée ; l'interface indique « Compte supprimé ».
 - Chaque suppression ajoute un événement `admin_deleted` au journal append-only. La suppression ne détruit donc pas l'historique de responsabilité.
