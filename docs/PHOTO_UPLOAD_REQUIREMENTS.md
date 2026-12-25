@@ -1,6 +1,6 @@
 # Exigences de traitement des photos — FSF Burundi
 
-Ce document fixe les critères d'acceptation de la future administration photo. Il décrit un comportement attendu ; il ne signifie pas que l'interface d'administration ou le traitement d'images sont déjà disponibles.
+Ce document fixe les critères d'acceptation de l'administration photo FSF. Dans la PR #8, le traitement navigateur JPEG/PNG, l'aperçu et la validation/réencodage serveur du dérivé sont implémentés. La recette sur de vrais téléphones Android, la vérification du BLOB réellement enregistré dans D1 et la mesure CPU sur le forfait Cloudflare cible restent à effectuer avant activation.
 
 ## Compression obligatoire dans le navigateur
 
