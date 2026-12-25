@@ -9,7 +9,7 @@ export async function onRequestGet(context) {
   if (!admin) return json({ error: "Authentification requise." }, 401);
   const status = new URL(context.request.url).searchParams.get("status");
   const allowed = ["draft", "published"];
-  const base = "SELECT id, caption, alt_text, status, consent_confirmed, file_size_bytes, width_px, height_px, created_at, published_at FROM photos";
+  const base = "SELECT id, caption, alt_text, status, consent_confirmed, developer_review_required, file_size_bytes, width_px, height_px, created_at, published_at FROM photos";
   const result = allowed.includes(status)
     ? await context.env.DB.prepare(base + " WHERE status = ? ORDER BY created_at DESC LIMIT 200").bind(status).all()
     : await context.env.DB.prepare(base + " ORDER BY created_at DESC LIMIT 200").all();
@@ -19,7 +19,6 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Authentification requise." }, 401);
-  if (admin.role === "editeur") return json({ error: "Le rôle éditeur ne peut pas ajouter de nouvelles photos." }, 403);
   const declaredLength = Number(context.request.headers.get("content-length") || 0);
   if (declaredLength > MAX_MULTIPART_BYTES) return json({ error: "Le formulaire dépasse la taille autorisée." }, 413);
   let rawBody;
