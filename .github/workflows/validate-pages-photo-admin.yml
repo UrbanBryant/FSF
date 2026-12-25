@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, feat/cloudflare-pages-migration, feat/fsf-d1-photo-schema, feat/fsf-photo-admin-pages-functions, fix/fsf-server-jpeg-reencode]
   push:
-    branches: [fix/fsf-d1-additive-0002-developer-protection]
+    branches: [fix/fsf-d1-additive-0002-developer-protection, fix/fsf-session-revocation-atomic-audit]
 
 permissions:
   contents: read
