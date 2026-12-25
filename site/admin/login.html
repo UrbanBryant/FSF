@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Connexion | Administration FSF Burundi</title>
+<link rel="stylesheet" href="/admin/admin.css">
+<script src="/admin/login.js" defer></script>
+</head>
+<body>
+<header class="admin-header">
+  <a href="/fr/" class="brand">Fraternité sans Frontières Burundi</a>
+  <span class="private-label">Espace privé</span>
+</header>
+<main class="admin-main auth-main">
+  <section class="intro">
+    <p class="eyebrow">Administration sécurisée</p>
+    <h1>Connexion</h1>
+    <p>Utilisez votre adresse e-mail et votre code d'accès personnel.</p>
+  </section>
+  <section class="panel">
+    <form id="login-form">
+      <label class="field"><span>Adresse e-mail</span><input id="email" type="email" maxlength="254" autocomplete="username" required></label>
+      <label class="field"><span>Code d'accès personnel</span><input id="access-key" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required></label>
+      <button id="login-button" type="submit">Se connecter</button>
+      <p id="login-message" class="message" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <p class="help">Première configuration du compte développeur : <a href="/admin/bootstrap.html">initialiser l'administration</a>.</p>
+</main>
+<footer class="admin-footer">Fraternité sans Frontières Burundi · Administration privée</footer>
+</body>
+</html>
