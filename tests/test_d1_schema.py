@@ -56,6 +56,18 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
         ("dev2", "developer2@example.org", "developer"),
     )
     assert db.execute("SELECT COUNT(*) FROM admin_users WHERE role='developer' AND active=1").fetchone()[0] == 2
+    expect_integrity_error(
+        db,
+        "UPDATE admin_users SET role='admin' WHERE id='dev1'",
+        (),
+        "developer unexpectedly demoted while another developer was active",
+    )
+    expect_integrity_error(
+        db,
+        "UPDATE admin_users SET active=0 WHERE id='dev1'",
+        (),
+        "developer unexpectedly disabled while another developer was active",
+    )
     db.execute("DELETE FROM admin_users WHERE id='dev2'")
     assert db.execute("SELECT COUNT(*) FROM admin_users WHERE role='developer' AND active=1").fetchone()[0] == 1
 
