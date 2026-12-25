@@ -40,7 +40,7 @@ document.getElementById("generate").addEventListener("click", async () => {
     const safeEmail = email.replace(/'/g, "''");
     sqlOutput.value =
       "INSERT INTO admin_users (id, email, role, active, password_salt, password_hash, password_iterations)\n" +
-      "VALUES (lower(hex(randomblob(16))), lower(trim('" + safeEmail + "')), 'principal', 1, '" + saltText + "', '" + hashText + "', 310000);";
+      "VALUES (lower(hex(randomblob(16))), lower(trim('" + safeEmail + "')), 'developer', 1, '" + saltText + "', '" + hashText + "', 310000);";
     passwordInput.value = "";
     copyButton.disabled = false;
     status.textContent = "Commande générée localement. Le mot de passe a été effacé du champ.";
