@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { isDeveloper, isAdmin, canManageAdmins } from "../lib/pages-functions/http.js";
 import {
   createPasswordRecord,
@@ -56,4 +57,8 @@ assert.notEqual(keyA, keyB);
 assert.notEqual(keyA, keyC);
 await assert.rejects(() => rateLimitKey("admin@example.org", "192.0.2.1", { AUTH_RATE_LIMIT_PEPPER: "too-short" }));
 
-console.log("Authentication tests passed: PBKDF2, per-user salt, password validation, secure cookie and keyed login throttling.");
+const authSource = await readFile(new URL("../lib/pages-functions/auth.js", import.meta.url), "utf8");
+assert.ok(authSource.includes("LIMIT -1 OFFSET 3"), "Session cleanup must leave at most three existing sessions before creating the fourth");
+assert.ok(!authSource.includes("LIMIT -1 OFFSET 4"), "Session cleanup must not allow a fifth session");
+
+console.log("Authentication tests passed: PBKDF2, per-user salt, password validation, secure cookie, keyed login throttling and four-session cap.");
