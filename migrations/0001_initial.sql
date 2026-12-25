@@ -131,7 +131,7 @@ CREATE TABLE IF NOT EXISTS audit_events (
   id TEXT PRIMARY KEY NOT NULL,
   actor_id TEXT NOT NULL,
   action TEXT NOT NULL CHECK (action IN (
-    'admin_created', 'admin_disabled', 'admin_role_changed',
+    'admin_created', 'admin_disabled', 'admin_role_changed', 'admin_password_reset', 'admin_sessions_revoked',
     'photo_uploaded', 'photo_published', 'photo_unpublished', 'photo_sent_to_developer', 'photo_updated', 'photo_deleted',
     'photo_delete_failed'
   )),
