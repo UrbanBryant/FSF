@@ -3,6 +3,8 @@ import {
   accessKeyHash,
   constantTimeEqual,
   createSession,
+  isSameOrigin,
+  readJsonBody,
   sha256Hex,
   sessionCookie
 } from "../../../lib/pages-functions/auth.js";
@@ -27,13 +29,19 @@ async function registerFailure(db, ipHash, now) {
 
 export async function onRequestPost(context) {
   const request = context.request;
+  if (!isSameOrigin(request)) return json({ error: "Origine de requête non autorisée." }, 403);
   if (!context.env.DB) return json({ error: "Service d'administration indisponible." }, 503);
-  if (Number(request.headers.get("content-length") || 0) > 4096) {
-    return json({ error: "Requête trop volumineuse." }, 413);
-  }
 
   let body;
-  try { body = await request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
+  try {
+    body = await readJsonBody(request, 4096);
+  } catch (error) {
+    return json(
+      { error: error.code === "REQUEST_TOO_LARGE" ? "Requête trop volumineuse." : "Requête invalide." },
+      error.code === "REQUEST_TOO_LARGE" ? 413 : 400
+    );
+  }
+
   const email = String(body.email || "").trim().toLowerCase();
   const accessKey = String(body.access_key || "");
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
@@ -47,6 +55,7 @@ export async function onRequestPost(context) {
   const attempt = await context.env.DB.prepare(
     "SELECT failures, window_started_at FROM auth_login_attempts WHERE ip_hash = ? LIMIT 1"
   ).bind(ipHash).first();
+
   if (attempt) {
     const started = Date.parse(attempt.window_started_at);
     if (Number.isFinite(started) && now.getTime() - started < WINDOW_MS &&
@@ -58,6 +67,7 @@ export async function onRequestPost(context) {
   const admin = await context.env.DB.prepare(
     "SELECT id, email, role, active, access_key_hash FROM admin_users WHERE email = ? COLLATE NOCASE LIMIT 1"
   ).bind(email).first();
+
   const candidateHash = await accessKeyHash(accessKey);
   const storedHash = admin && admin.access_key_hash ? admin.access_key_hash : "0".repeat(64);
   const validKey = constantTimeEqual(candidateHash, storedHash);
@@ -69,6 +79,8 @@ export async function onRequestPost(context) {
 
   await context.env.DB.batch([
     context.env.DB.prepare("DELETE FROM auth_login_attempts WHERE ip_hash = ?").bind(ipHash),
+    context.env.DB.prepare("DELETE FROM auth_login_attempts WHERE updated_at <= ?")
+      .bind(new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()),
     context.env.DB.prepare("DELETE FROM auth_sessions WHERE expires_at <= ? OR revoked_at IS NOT NULL")
       .bind(now.toISOString()),
     context.env.DB.prepare("UPDATE admin_users SET last_login_at = ? WHERE id = ?")
