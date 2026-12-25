@@ -13,55 +13,11 @@
     "footer": "Ensemble, au-delà des frontières, pour la solidarité, l'éducation et l'espoir.",
     "pages": {
       "home": {
-        "title": "MISSÃO BURUNDI",
-        "description": "Accueil, protection et accompagnement des enfants vulnérables déplacés de l'Est de la RDC au Burundi.",
-        "lead": "Ensemble, au-delà des frontières, pour la solidarité, l'éducation et l'espoir.",
-        "intro": "La Fraternité sans Frontières Burundi contribue à l'accueil et à l'accompagnement d'enfants orphelins ou vulnérables déplacés par les violences dans l'Est de la République démocratique du Congo.",
-        "sections": [
-          {
-            "title": "Une urgence humaine à Bujumbura",
-            "text": [
-              "Plus de 300 enfants orphelins ou vulnérables, déplacés par les violences dans l'Est de la RDC, sont accueillis à Bujumbura avec leurs encadreurs.",
-              "Les besoins essentiels comprennent la protection, l'alimentation, les soins de santé, l'éducation et l'accompagnement psychosocial."
-            ]
-          },
-          {
-            "title": "Nos priorités",
-            "cards": [
-              [
-                "Protection de l'enfance",
-                "Un environnement d'accueil sûr et un accompagnement adapté."
-              ],
-              [
-                "Éducation",
-                "Scolarisation, apprentissage et soutien éducatif."
-              ],
-              [
-                "Santé et alimentation",
-                "Accès aux soins et réponse aux besoins nutritionnels."
-              ],
-              [
-                "Accompagnement psychosocial",
-                "Écoute et soutien respectueux du vécu de chaque enfant."
-              ],
-              [
-                "Réinsertion",
-                "Accompagnement vers des solutions durables et adaptées à chaque situation."
-              ],
-              [
-                "Bénévolat",
-                "Mobilisation de volontaires et de bénévoles aux côtés des équipes."
-              ]
-            ]
-          },
-          {
-            "title": "La solidarité au-delà des frontières",
-            "text": [
-              "Fraternidade sem Fronteiras est née à Campo Grande, au Brésil. Son action solidaire s'étend à plusieurs programmes en Afrique et au Brésil.",
-              "Parmi les programmes présentés par le réseau figurent Accueil Mozambique, Ação Madagascar, Nação Ubuntu au Malawi et Chemin du Futur au Sénégal."
-            ]
-          }
-        ],
+        "title": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO",
+        "description": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO — accueil, protection et avenir pour les enfants déplacés de l'Est de la RDC au Burundi.",
+        "lead": "Ensemble, au-delà des frontières, pour la solidarité, l'éducation et l'espérance.",
+        "intro": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO est une initiative humanitaire de Fraternidade sem Fronteiras (FSF), organisation brésilienne. Le projet accompagne au Burundi des enfants orphelins ou vulnérables déplacés par les conflits armés dans l'Est de la République démocratique du Congo.",
+        "sections": [],
         "cta": [
           "Découvrir les activités",
           "Nous contacter"
@@ -70,37 +26,37 @@
       "activities": {
         "title": "Nos activités",
         "description": "Les domaines d'action de la Fraternité sans Frontières Burundi.",
-        "lead": "Protéger, accompagner et soutenir chaque enfant avec dignité.",
-        "intro": "Les actions sont organisées autour des besoins fondamentaux des enfants accueillis et de leur accompagnement dans la durée.",
+        "lead": "De l’évacuation d’urgence à un centre d’accueil durable.",
+        "intro": "327 enfants ont été évacués de la RDC vers le Burundi en février 2025. Le centre d’accueil construit à Bujumbura est désormais achevé et accueille les enfants.",
         "sections": [
           {
-            "title": "Protection et accueil",
+            "title": "Accueil, logement et protection",
             "text": [
-              "Offrir un cadre d'accueil protecteur, attentif à la sécurité, à la dignité et aux besoins individuels."
+              "L’accompagnement s’articule autour de la protection et de l’hébergement, de l’alimentation, de l’éducation, de l’accès aux soins et du soutien psychosocial. Les activités doivent respecter la dignité et la vie privée de chaque enfant."
             ]
           },
           {
-            "title": "Éducation",
+            "title": "Infrastructures du centre",
             "text": [
-              "Favoriser l'accès à l'école, l'apprentissage et le soutien éducatif en fonction de la situation de chaque enfant."
+              "Le centre est organisé comme un village d’accueil : deux villages de maisons, un réfectoire, une boulangerie, une école, une blanchisserie, un puits artésien et des espaces de loisirs et de convivialité."
+            ],
+            "links": [
+              {
+                "label": "Voir la présentation officielle du centre",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/09/21/fraternidade-sem-fronteiras-resgata-30-jovens-da-republica-democratica-do-congo/"
+              }
             ]
           },
           {
-            "title": "Santé et alimentation",
+            "title": "Volontariat et caravanes",
             "text": [
-              "Contribuer à l'accès aux soins et à une alimentation adaptée, en lien avec les encadreurs et les partenaires compétents."
-            ]
-          },
-          {
-            "title": "Accompagnement psychosocial",
-            "text": [
-              "Créer des espaces d'écoute et d'accompagnement respectueux, sans exposer publiquement l'histoire personnelle des enfants."
-            ]
-          },
-          {
-            "title": "Réinsertion et bénévolat",
-            "text": [
-              "Préparer des perspectives durables et mobiliser les volontaires, bénévoles et partenaires autour des besoins identifiés."
+              "Les bénévoles et volontaires peuvent manifester leur intérêt auprès de la FSF. Les caravanes au Burundi sont organisées par l’ONG ; les conditions, dates, places et modalités sont publiées sur sa page officielle et peuvent évoluer."
+            ],
+            "links": [
+              {
+                "label": "Consulter la page officielle Caravana Burundi",
+                "url": "https://www.fraternidadesemfronteiras.org.br/caravanas/caravana-burundi/"
+              }
             ]
           }
         ],
@@ -134,25 +90,42 @@
       "about": {
         "title": "À propos",
         "description": "Mission et engagement de la Fraternité sans Frontières Burundi.",
-        "lead": "Une fraternité humaine qui dépasse les frontières.",
-        "intro": "La Fraternité sans Frontières Burundi s'inscrit dans une dynamique de solidarité internationale au service des personnes en situation de vulnérabilité.",
+        "lead": "Une mission humanitaire portée par Fraternidade sem Fronteiras",
+        "intro": "Créé en 2021, le projet Órfãos do Congo vise à protéger et accompagner des enfants touchés par les conflits armés en RDC. En février 2025, la FSF a transféré 327 enfants et des dizaines de collaborateurs au Burundi. Au total, 366 personnes ont quitté la RDC lors de cette opération.",
         "sections": [
           {
-            "title": "Notre engagement au Burundi",
+            "title": "Un centre d’accueil désormais achevé",
             "text": [
-              "À Bujumbura, l'action vise l'accueil et l'accompagnement de plus de 300 enfants orphelins ou vulnérables déplacés par les violences dans l'Est de la RDC, avec leurs encadreurs."
+              "Le centre d’accueil de Bujumbura a été construit sur un terrain de cinq hectares. La FSF a annoncé l’achèvement des travaux en juillet 2026 ; une publication officielle du 21 septembre 2026 confirme l’achèvement du centre et le déménagement des enfants.",
+              "Le site comprend deux villages de maisons, un réfectoire, une boulangerie, une école, une blanchisserie, un puits artésien ainsi que des espaces de loisirs et de vie collective. L’objectif est d’assurer un cadre de vie, d’apprentissage, d’alimentation et de protection."
+            ],
+            "links": [
+              {
+                "label": "Lire l’annonce officielle des travaux achevés (29 juillet 2026)",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/07/29/novo-orfanato-da-fraternidade-sem-fronteiras-no-burundi-fica-pronto-e-campanha-busca-doacoes-para-equipar-espaco/"
+              },
+              {
+                "label": "Lire la confirmation officielle du déménagement (21 septembre 2026)",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/09/21/fraternidade-sem-fronteiras-resgata-30-jovens-da-republica-democratica-do-congo/"
+              }
+            ]
+          },
+          {
+            "title": "Une mission portée par une ONG internationale",
+            "text": [
+              "La mission s’inscrit dans l’action de Fraternidade sem Fronteiras, ONG humanitaire née à Campo Grande, au Brésil. Son engagement porte notamment sur l’accueil, l’éducation, la santé, la dignité et la protection des personnes vulnérables."
+            ],
+            "links": [
+              {
+                "label": "Site officiel de Fraternidade sem Fronteiras",
+                "url": "https://www.fraternidadesemfronteiras.org.br/"
+              }
             ]
           },
           {
             "title": "Un réseau de solidarité internationale",
             "text": [
               "Fraternidade sem Fronteiras est née à Campo Grande, au Brésil. Le réseau présente notamment des actions au Mozambique, à Madagascar, au Malawi avec Nação Ubuntu et au Sénégal avec Chemin du Futur."
-            ]
-          },
-          {
-            "title": "Nos principes",
-            "text": [
-              "Dignité, protection de l'enfance, respect de la vie privée, solidarité et accompagnement adapté aux besoins."
             ]
           }
         ]
@@ -249,31 +222,35 @@
       "support": {
         "title": "Soutenir notre action",
         "description": "Découvrez comment contribuer à l'action de Fraternité sans Frontières Burundi.",
-        "lead": "Chaque engagement responsable peut renforcer la solidarité.",
-        "intro": "Les personnes, associations et organisations qui souhaitent soutenir le projet peuvent prendre contact avec l'équipe pour définir une contribution adaptée aux besoins confirmés.",
+        "lead": "Contribuer par les canaux officiels et selon les besoins actuels.",
+        "intro": "La Fraternidade sem Fronteiras publie les informations relatives aux campagnes et aux besoins de la MISSÃO BURUNDI / ÓRFÃOS DO CONGO. Consultez sa communication officielle pour connaître les modalités et les besoins actualisés.",
         "sections": [
           {
-            "title": "Faire un don ou une contribution",
+            "title": "Collecte dédiée à MISSÃO BURUNDI / ÓRFÃOS DO CONGO",
             "text": [
-              "Les contributions financières ou matérielles doivent être organisées en coordination avec les responsables du projet. Demandez toujours les coordonnées officielles et les modalités actualisées directement à l'organisation avant tout transfert."
+              "Pour obtenir les informations à jour sur les besoins du projet et les modalités de soutien, consultez directement la page officielle de la Fraternidade sem Fronteiras."
+            ],
+            "links": [
+              {
+                "label": "Consulter les dons officiels de la FSF",
+                "url": "https://www.fraternidadesemfronteiras.org.br/apadrinhe-ou-doe/"
+              },
+              {
+                "label": "Lire l’annonce de la collecte Burundi",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/07/29/novo-orfanato-da-fraternidade-sem-fronteiras-no-burundi-fica-pronto-e-campanha-busca-doacoes-para-equipar-espaco/"
+              }
             ]
           },
           {
-            "title": "Devenir bénévole",
+            "title": "Volontariat et caravanes",
             "text": [
-              "Vous pouvez proposer du temps, des compétences ou un accompagnement dans les domaines utiles au projet. Les missions sont définies avec l'équipe, selon les besoins, les compétences et les règles de protection des enfants."
-            ]
-          },
-          {
-            "title": "Créer un partenariat",
-            "text": [
-              "Les établissements scolaires, structures de santé, entreprises, associations et institutions peuvent contacter FSF Burundi pour étudier une collaboration ou un appui adapté."
-            ]
-          },
-          {
-            "title": "Un engagement respectueux",
-            "text": [
-              "La protection et la dignité des enfants restent prioritaires. Toute visite, collecte de fonds, prise de photos ou diffusion de témoignages doit être autorisée et encadrée par l'organisation."
+              "Les personnes intéressées par une mission de volontariat peuvent consulter la page officielle Caravana Burundi. L’éligibilité, les dates, les frais et les places disponibles doivent être vérifiés directement auprès de la FSF."
+            ],
+            "links": [
+              {
+                "label": "Caravana Burundi — informations officielles",
+                "url": "https://www.fraternidadesemfronteiras.org.br/caravanas/caravana-burundi/"
+              }
             ]
           }
         ],
@@ -300,55 +277,11 @@
     "footer": "Together, beyond borders, for solidarity, education and hope.",
     "pages": {
       "home": {
-        "title": "MISSÃO BURUNDI",
-        "description": "Welcoming and supporting vulnerable children displaced from eastern DRC in Burundi.",
+        "title": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO",
+        "description": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO — welcoming, protection and a future for children displaced from eastern DRC to Burundi.",
         "lead": "Together, beyond borders, for solidarity, education and hope.",
-        "intro": "Fraternity Without Borders Burundi contributes to the care and support of orphaned and vulnerable children displaced by violence in the eastern Democratic Republic of the Congo.",
-        "sections": [
-          {
-            "title": "A humanitarian emergency in Bujumbura",
-            "text": [
-              "More than 300 orphaned or vulnerable children displaced by violence in eastern DRC are being welcomed in Bujumbura together with their caregivers.",
-              "Essential needs include protection, food, healthcare, education and psychosocial support."
-            ]
-          },
-          {
-            "title": "Our priorities",
-            "cards": [
-              [
-                "Child protection",
-                "A safe and supportive environment adapted to each child."
-              ],
-              [
-                "Education",
-                "School access, learning and educational support."
-              ],
-              [
-                "Health and nutrition",
-                "Access to healthcare and response to nutritional needs."
-              ],
-              [
-                "Psychosocial support",
-                "Listening and support that respect each child's experience."
-              ],
-              [
-                "Reintegration",
-                "Support towards sustainable solutions suited to each situation."
-              ],
-              [
-                "Volunteering",
-                "Mobilising volunteers alongside the teams."
-              ]
-            ]
-          },
-          {
-            "title": "Solidarity beyond borders",
-            "text": [
-              "Fraternidade sem Fronteiras was founded in Campo Grande, Brazil. Its solidarity work extends to programmes in Africa and Brazil.",
-              "Programmes presented by the network include Acolher Moçambique, Ação Madagascar, Nação Ubuntu in Malawi and Chemin du Futur in Senegal."
-            ]
-          }
-        ],
+        "intro": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO is a humanitarian initiative of Fraternidade sem Fronteiras (FSF), a Brazilian organisation. The project supports orphaned and vulnerable children displaced by armed conflict in eastern Democratic Republic of the Congo and welcomed in Burundi.",
+        "sections": [],
         "cta": [
           "Explore activities",
           "Contact us"
@@ -356,38 +289,38 @@
       },
       "activities": {
         "title": "Our activities",
-        "description": "The areas of work of Fraternity Without Borders Burundi.",
-        "lead": "Protect, support and stand with every child with dignity.",
-        "intro": "Our work focuses on the fundamental needs of children welcomed and on support over time.",
+        "description": "The areas of work of Fraternité sans Frontières Burundi.",
+        "lead": "From emergency evacuation to a permanent reception centre.",
+        "intro": "In February 2025, 327 children were evacuated from the DRC to Burundi. The reception centre built in Bujumbura is now complete and the children have moved there.",
         "sections": [
           {
-            "title": "Protection and care",
+            "title": "Care, accommodation and protection",
             "text": [
-              "Provide a protective environment attentive to safety, dignity and individual needs."
+              "Support focuses on child protection and accommodation, food, education, access to healthcare and psychosocial support. Activities must respect every child's dignity and privacy."
             ]
           },
           {
-            "title": "Education",
+            "title": "Centre facilities",
             "text": [
-              "Promote access to school, learning and educational support according to each child's circumstances."
+              "The centre is organised as a residential village with two housing villages, a dining hall, bakery, school, laundry, borehole well, and recreation and community spaces."
+            ],
+            "links": [
+              {
+                "label": "See FSF’s official centre update",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/09/21/fraternidade-sem-fronteiras-resgata-30-jovens-da-republica-democratica-do-congo/"
+              }
             ]
           },
           {
-            "title": "Health and nutrition",
+            "title": "Volunteering and humanitarian caravans",
             "text": [
-              "Contribute to access to healthcare and adequate food in coordination with caregivers and qualified partners."
-            ]
-          },
-          {
-            "title": "Psychosocial support",
-            "text": [
-              "Create respectful spaces for listening and support without publicly exposing children's personal histories."
-            ]
-          },
-          {
-            "title": "Reintegration and volunteering",
-            "text": [
-              "Prepare sustainable pathways and mobilise volunteers and partners around identified needs."
+              "People interested in volunteering can contact FSF. Humanitarian caravans to Burundi are organised by the organisation; eligibility, dates, availability and arrangements are published on its official page and may change."
+            ],
+            "links": [
+              {
+                "label": "Visit the official Caravana Burundi page",
+                "url": "https://www.fraternidadesemfronteiras.org.br/caravanas/caravana-burundi/"
+              }
             ]
           }
         ],
@@ -398,7 +331,7 @@
       },
       "gallery": {
         "title": "Gallery",
-        "description": "Images of Fraternity Without Borders Burundi activities, published with the required permissions.",
+        "description": "Images of Fraternité sans Frontières Burundi activities, published with the required permissions.",
         "lead": "Moments of solidarity, shared with respect.",
         "intro": "The gallery will grow as images are reviewed and the necessary publication permissions are obtained.",
         "sections": [
@@ -420,26 +353,43 @@
       },
       "about": {
         "title": "About us",
-        "description": "Mission and commitment of Fraternity Without Borders Burundi.",
-        "lead": "A human fraternity that goes beyond borders.",
-        "intro": "Fraternity Without Borders Burundi is part of an international solidarity movement serving people in vulnerable situations.",
+        "description": "Mission and commitment of Fraternité sans Frontières Burundi.",
+        "lead": "A humanitarian mission led by Fraternidade sem Fronteiras",
+        "intro": "Launched in 2021, the Órfãos do Congo project supports children affected by armed conflict in the DRC. In February 2025, FSF transferred 327 children and dozens of staff members to Burundi. A total of 366 people left the DRC during the operation.",
         "sections": [
           {
-            "title": "Our commitment in Burundi",
+            "title": "A completed reception centre",
             "text": [
-              "In Bujumbura, the work focuses on welcoming and supporting more than 300 orphaned or vulnerable children displaced by violence in eastern DRC, together with their caregivers."
+              "The Bujumbura reception centre was built on a five-hectare site. FSF announced completion of construction in July 2026; an official update dated 21 September 2026 confirms the centre was completed and the children moved there.",
+              "The site includes two residential villages, a dining hall, bakery, school, laundry, borehole well, and recreation and community areas. It is intended to provide accommodation, learning, food and protection in a safe environment."
+            ],
+            "links": [
+              {
+                "label": "Read FSF’s construction-completion announcement (29 July 2026)",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/07/29/novo-orfanato-da-fraternidade-sem-fronteiras-no-burundi-fica-pronto-e-campanha-busca-doacoes-para-equipar-espaco/"
+              },
+              {
+                "label": "Read the official confirmation of the move (21 September 2026)",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/09/21/fraternidade-sem-fronteiras-resgata-30-jovens-da-republica-democratica-do-congo/"
+              }
+            ]
+          },
+          {
+            "title": "A mission led by an international NGO",
+            "text": [
+              "The mission forms part of the work of Fraternidade sem Fronteiras, a humanitarian organisation founded in Campo Grande, Brazil, whose work includes care, education, health, dignity and protection for vulnerable people."
+            ],
+            "links": [
+              {
+                "label": "Fraternidade sem Fronteiras official website",
+                "url": "https://www.fraternidadesemfronteiras.org.br/"
+              }
             ]
           },
           {
             "title": "An international solidarity network",
             "text": [
               "Fraternidade sem Fronteiras was founded in Campo Grande, Brazil. The network presents initiatives in Mozambique, Madagascar, Malawi through Nação Ubuntu, and Senegal through Chemin du Futur."
-            ]
-          },
-          {
-            "title": "Our principles",
-            "text": [
-              "Dignity, child protection, privacy, solidarity and support adapted to needs."
             ]
           }
         ]
@@ -486,7 +436,7 @@
         "title": "Our project in Burundi",
         "description": "Discover the project welcoming, protecting and supporting children displaced from eastern DRC in Burundi.",
         "lead": "Welcoming with dignity and supporting children over time.",
-        "intro": "In Bujumbura, Fraternity Without Borders Burundi continues the Órfãos do Congo project, supporting more than 300 orphaned or vulnerable children displaced by violence in the eastern Democratic Republic of the Congo, together with their caregivers.",
+        "intro": "In Bujumbura, Fraternité sans Frontières Burundi continues the Órfãos do Congo project, supporting more than 300 orphaned or vulnerable children displaced by violence in the eastern Democratic Republic of the Congo, together with their caregivers.",
         "sections": [
           {
             "title": "Holistic support",
@@ -535,32 +485,36 @@
       },
       "support": {
         "title": "Support our work",
-        "description": "Find out how to support the work of Fraternity Without Borders Burundi.",
-        "lead": "Every responsible contribution can strengthen solidarity.",
-        "intro": "Individuals, associations and organisations wishing to support the project can contact the team to discuss a contribution that matches confirmed needs.",
+        "description": "Find out how to support the work of Fraternité sans Frontières Burundi.",
+        "lead": "Support through official channels and according to current needs.",
+        "intro": "Fraternidade sem Fronteiras publishes information about campaigns and the needs of MISSÃO BURUNDI / ÓRFÃOS DO CONGO. Visit its official communications for current needs and ways to help.",
         "sections": [
           {
-            "title": "Make a donation or contribution",
+            "title": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO dedicated fundraising",
             "text": [
-              "Financial or material contributions must be coordinated with the project managers. Always request the official payment details and current procedures directly from the organisation before making a transfer."
+              "For up-to-date information about the project's needs and ways to support it, please consult Fraternidade sem Fronteiras' official page directly."
+            ],
+            "links": [
+              {
+                "label": "Visit FSF’s official donation page",
+                "url": "https://www.fraternidadesemfronteiras.org.br/apadrinhe-ou-doe/"
+              },
+              {
+                "label": "Read the Burundi fundraising announcement",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/07/29/novo-orfanato-da-fraternidade-sem-fronteiras-no-burundi-fica-pronto-e-campanha-busca-doacoes-para-equipar-espaco/"
+              }
             ]
           },
           {
-            "title": "Become a volunteer",
+            "title": "Volunteering and caravans",
             "text": [
-              "You can offer time, skills or support in areas that are useful to the project. Roles are agreed with the team according to needs, skills and child-protection requirements."
-            ]
-          },
-          {
-            "title": "Build a partnership",
-            "text": [
-              "Schools, healthcare providers, businesses, associations and institutions can contact FSF Burundi to explore a collaboration or suitable form of support."
-            ]
-          },
-          {
-            "title": "A respectful commitment",
-            "text": [
-              "Children's protection and dignity come first. Any visit, fundraising activity, photography or sharing of personal stories must be authorised and supervised by the organisation."
+              "People interested in volunteering can consult the official Caravana Burundi page. Eligibility, dates, costs and availability must be confirmed directly with FSF."
+            ],
+            "links": [
+              {
+                "label": "Caravana Burundi — official information",
+                "url": "https://www.fraternidadesemfronteiras.org.br/caravanas/caravana-burundi/"
+              }
             ]
           }
         ],
@@ -587,55 +541,11 @@
     "footer": "Juntos, além das fronteiras, pela solidariedade, educação e esperança.",
     "pages": {
       "home": {
-        "title": "MISSÃO BURUNDI",
-        "description": "Acolhimento e acompanhamento de crianças vulneráveis deslocadas do leste da RDC no Burundi.",
+        "title": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO",
+        "description": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO — acolhimento, proteção e futuro para crianças deslocadas do leste da RDC para o Burundi.",
         "lead": "Juntos, além das fronteiras, pela solidariedade, educação e esperança.",
-        "intro": "A Fraternidade sem Fronteiras Burundi contribui para o acolhimento e acompanhamento de crianças órfãs ou vulneráveis deslocadas pela violência no leste da República Democrática do Congo.",
-        "sections": [
-          {
-            "title": "Uma emergência humanitária em Bujumbura",
-            "text": [
-              "Mais de 300 crianças órfãs ou vulneráveis, deslocadas pela violência no leste da RDC, são acolhidas em Bujumbura junto com seus cuidadores.",
-              "As necessidades essenciais incluem proteção, alimentação, saúde, educação e apoio psicossocial."
-            ]
-          },
-          {
-            "title": "Nossas prioridades",
-            "cards": [
-              [
-                "Proteção da infância",
-                "Um ambiente seguro e acolhedor, adaptado a cada criança."
-              ],
-              [
-                "Educação",
-                "Acesso à escola, aprendizagem e apoio educacional."
-              ],
-              [
-                "Saúde e alimentação",
-                "Acesso aos cuidados de saúde e resposta às necessidades nutricionais."
-              ],
-              [
-                "Apoio psicossocial",
-                "Escuta e apoio que respeitam a experiência de cada criança."
-              ],
-              [
-                "Reintegração",
-                "Acompanhamento para soluções duradouras e adequadas a cada situação."
-              ],
-              [
-                "Voluntariado",
-                "Mobilização de voluntários junto às equipes."
-              ]
-            ]
-          },
-          {
-            "title": "Solidariedade além das fronteiras",
-            "text": [
-              "A Fraternidade sem Fronteiras nasceu em Campo Grande, no Brasil. Sua ação solidária se estende a programas na África e no Brasil.",
-              "Entre os programas apresentados pela rede estão Acolher Moçambique, Ação Madagascar, Nação Ubuntu no Malawi e Chemin du Futur no Senegal."
-            ]
-          }
-        ],
+        "intro": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO é uma iniciativa humanitária da Fraternidade sem Fronteiras (FSF), organização brasileira. O projeto acompanha no Burundi crianças órfãs ou vulneráveis deslocadas pelos conflitos armados no leste da República Democrática do Congo.",
+        "sections": [],
         "cta": [
           "Conheça as atividades",
           "Entre em contato"
@@ -643,38 +553,38 @@
       },
       "activities": {
         "title": "Nossas atividades",
-        "description": "Áreas de atuação da Fraternidade sem Fronteiras Burundi.",
-        "lead": "Proteger, acompanhar e apoiar cada criança com dignidade.",
-        "intro": "As ações são organizadas em torno das necessidades fundamentais das crianças acolhidas e do acompanhamento ao longo do tempo.",
+        "description": "Áreas de atuação da Fraternité sans Frontières Burundi.",
+        "lead": "Da evacuação de emergência a um centro de acolhimento permanente.",
+        "intro": "Em fevereiro de 2025, 327 crianças foram retiradas da RDC e transferidas para o Burundi. O centro de acolhimento construído em Bujumbura está concluído e as crianças já se mudaram para o local.",
         "sections": [
           {
-            "title": "Proteção e acolhimento",
+            "title": "Acolhimento, moradia e proteção",
             "text": [
-              "Oferecer um ambiente protetor, atento à segurança, à dignidade e às necessidades individuais."
+              "O acompanhamento reúne proteção e moradia, alimentação, educação, acesso à saúde e apoio psicossocial. Todas as atividades devem respeitar a dignidade e a privacidade de cada criança."
             ]
           },
           {
-            "title": "Educação",
+            "title": "Infraestrutura do centro",
             "text": [
-              "Promover o acesso à escola, à aprendizagem e ao apoio educacional conforme a situação de cada criança."
+              "O centro funciona como uma vila de acolhimento: duas vilas de casas, refeitório, padaria, escola, lavanderia, poço artesiano e espaços de lazer e convivência."
+            ],
+            "links": [
+              {
+                "label": "Veja a apresentação oficial do centro",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/09/21/fraternidade-sem-fronteiras-resgata-30-jovens-da-republica-democratica-do-congo/"
+              }
             ]
           },
           {
-            "title": "Saúde e alimentação",
+            "title": "Voluntariado e caravanas humanitárias",
             "text": [
-              "Contribuir para o acesso aos cuidados de saúde e à alimentação adequada, em colaboração com cuidadores e parceiros qualificados."
-            ]
-          },
-          {
-            "title": "Apoio psicossocial",
-            "text": [
-              "Criar espaços respeitosos de escuta e apoio, sem expor publicamente a história pessoal das crianças."
-            ]
-          },
-          {
-            "title": "Reintegração e voluntariado",
-            "text": [
-              "Preparar caminhos sustentáveis e mobilizar voluntários e parceiros em torno das necessidades identificadas."
+              "Pessoas interessadas em voluntariado podem manifestar interesse junto à FSF. As caravanas humanitárias para o Burundi são organizadas pela instituição; requisitos, datas, vagas e condições devem ser consultados na página oficial e podem mudar."
+            ],
+            "links": [
+              {
+                "label": "Consultar a página oficial Caravana Burundi",
+                "url": "https://www.fraternidadesemfronteiras.org.br/caravanas/caravana-burundi/"
+              }
             ]
           }
         ],
@@ -685,7 +595,7 @@
       },
       "gallery": {
         "title": "Galeria",
-        "description": "Imagens das atividades da Fraternidade sem Fronteiras Burundi, publicadas com as autorizações necessárias.",
+        "description": "Imagens das atividades da Fraternité sans Frontières Burundi, publicadas com as autorizações necessárias.",
         "lead": "Momentos de solidariedade, compartilhados com respeito.",
         "intro": "A galeria será ampliada à medida que as imagens forem verificadas e as autorizações necessárias para publicação forem obtidas.",
         "sections": [
@@ -707,26 +617,43 @@
       },
       "about": {
         "title": "Sobre nós",
-        "description": "Missão e compromisso da Fraternidade sem Fronteiras Burundi.",
-        "lead": "Uma fraternidade humana que ultrapassa fronteiras.",
-        "intro": "A Fraternidade sem Fronteiras Burundi integra uma dinâmica de solidariedade internacional em benefício de pessoas em situação de vulnerabilidade.",
+        "description": "Missão e compromisso da Fraternité sans Frontières Burundi.",
+        "lead": "Uma missão humanitária conduzida pela Fraternidade sem Fronteiras",
+        "intro": "Criado em 2021, o projeto Órfãos do Congo acolhe crianças afetadas pelos conflitos armados na RDC. Em fevereiro de 2025, a FSF transferiu 327 crianças e dezenas de colaboradores para o Burundi. Ao todo, 366 pessoas deixaram a RDC durante a operação.",
         "sections": [
           {
-            "title": "Nosso compromisso no Burundi",
+            "title": "Um centro de acolhimento concluído",
             "text": [
-              "Em Bujumbura, o trabalho se concentra no acolhimento e acompanhamento de mais de 300 crianças órfãs ou vulneráveis deslocadas pela violência no leste da RDC, junto com seus cuidadores."
+              "O centro de acolhimento em Bujumbura foi construído em um terreno de cinco hectares. A FSF anunciou a conclusão das obras em julho de 2026; uma atualização oficial de 21 de setembro de 2026 confirma a conclusão do centro e a mudança das crianças.",
+              "O espaço inclui duas vilas residenciais, refeitório, padaria, escola, lavanderia, poço artesiano e áreas de lazer e convivência. A estrutura busca oferecer moradia, aprendizagem, alimentação e proteção em ambiente seguro."
+            ],
+            "links": [
+              {
+                "label": "Leia o anúncio oficial da conclusão das obras (29 de julho de 2026)",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/07/29/novo-orfanato-da-fraternidade-sem-fronteiras-no-burundi-fica-pronto-e-campanha-busca-doacoes-para-equipar-espaco/"
+              },
+              {
+                "label": "Leia a confirmação oficial da mudança (21 de setembro de 2026)",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/09/21/fraternidade-sem-fronteiras-resgata-30-jovens-da-republica-democratica-do-congo/"
+              }
+            ]
+          },
+          {
+            "title": "Uma missão conduzida por uma ONG internacional",
+            "text": [
+              "A missão integra o trabalho da Fraternidade sem Fronteiras, organização humanitária fundada em Campo Grande, Brasil, com atuação em acolhimento, educação, saúde, dignidade e proteção de pessoas vulneráveis."
+            ],
+            "links": [
+              {
+                "label": "Site oficial da Fraternidade sem Fronteiras",
+                "url": "https://www.fraternidadesemfronteiras.org.br/"
+              }
             ]
           },
           {
             "title": "Uma rede internacional de solidariedade",
             "text": [
               "A Fraternidade sem Fronteiras nasceu em Campo Grande, no Brasil. A rede apresenta iniciativas em Moçambique, Madagascar, Malawi por meio da Nação Ubuntu e Senegal por meio do Chemin du Futur."
-            ]
-          },
-          {
-            "title": "Nossos princípios",
-            "text": [
-              "Dignidade, proteção da infância, privacidade, solidariedade e acompanhamento adaptado às necessidades."
             ]
           }
         ]
@@ -773,7 +700,7 @@
         "title": "Nosso projeto no Burundi",
         "description": "Conheça o projeto de acolhimento, proteção e acompanhamento de crianças deslocadas do leste da RDC no Burundi.",
         "lead": "Acolher com dignidade e acompanhar ao longo do tempo.",
-        "intro": "Em Bujumbura, a Fraternidade sem Fronteiras Burundi dá continuidade ao projeto Órfãos do Congo, acompanhando mais de 300 crianças órfãs ou vulneráveis deslocadas pela violência no leste da República Democrática do Congo, junto com seus cuidadores.",
+        "intro": "Em Bujumbura, a Fraternité sans Frontières Burundi dá continuidade ao projeto Órfãos do Congo, acompanhando mais de 300 crianças órfãs ou vulneráveis deslocadas pela violência no leste da República Democrática do Congo, junto com seus cuidadores.",
         "sections": [
           {
             "title": "Acompanhamento integral",
@@ -822,32 +749,36 @@
       },
       "support": {
         "title": "Apoie nossa ação",
-        "description": "Saiba como contribuir com o trabalho da Fraternidade sem Fronteiras Burundi.",
-        "lead": "Cada compromisso responsável pode fortalecer a solidariedade.",
-        "intro": "Pessoas, associações e organizações que desejam apoiar o projeto podem entrar em contato com a equipe para definir uma contribuição adequada às necessidades confirmadas.",
+        "description": "Saiba como contribuir com o trabalho da Fraternité sans Frontières Burundi.",
+        "lead": "Contribua pelos canais oficiais e conforme as necessidades atuais.",
+        "intro": "A Fraternidade sem Fronteiras publica informações sobre as campanhas e as necessidades da MISSÃO BURUNDI / ÓRFÃOS DO CONGO. Consulte os canais oficiais para conhecer as necessidades atualizadas e as formas de ajudar.",
         "sections": [
           {
-            "title": "Fazer uma doação ou contribuição",
+            "title": "Arrecadação dedicada à MISSÃO BURUNDI / ÓRFÃOS DO CONGO",
             "text": [
-              "As contribuições financeiras ou materiais devem ser organizadas em coordenação com os responsáveis pelo projeto. Solicite sempre os dados oficiais e as modalidades atualizadas diretamente à organização antes de qualquer transferência."
+              "Para obter informações atualizadas sobre as necessidades do projeto e as formas de contribuir, consulte diretamente a página oficial da Fraternidade sem Fronteiras."
+            ],
+            "links": [
+              {
+                "label": "Acesse a página oficial de doações da FSF",
+                "url": "https://www.fraternidadesemfronteiras.org.br/apadrinhe-ou-doe/"
+              },
+              {
+                "label": "Leia o anúncio da campanha Burundi",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2026/07/29/novo-orfanato-da-fraternidade-sem-fronteiras-no-burundi-fica-pronto-e-campanha-busca-doacoes-para-equipar-espaco/"
+              }
             ]
           },
           {
-            "title": "Ser voluntário",
+            "title": "Voluntariado e caravanas",
             "text": [
-              "Você pode oferecer tempo, competências ou apoio em áreas úteis ao projeto. As atividades são definidas com a equipe, conforme as necessidades, competências e regras de proteção das crianças."
-            ]
-          },
-          {
-            "title": "Criar uma parceria",
-            "text": [
-              "Escolas, estruturas de saúde, empresas, associações e instituições podem entrar em contato com a FSF Burundi para estudar uma colaboração ou apoio adequado."
-            ]
-          },
-          {
-            "title": "Um compromisso respeitoso",
-            "text": [
-              "A proteção e a dignidade das crianças são prioritárias. Qualquer visita, campanha de arrecadação, fotografia ou divulgação de testemunhos deve ser autorizada e acompanhada pela organização."
+              "Quem deseja participar como voluntário pode consultar a página oficial Caravana Burundi. Requisitos, datas, custos e disponibilidade devem ser confirmados diretamente com a FSF."
+            ],
+            "links": [
+              {
+                "label": "Caravana Burundi — informações oficiais",
+                "url": "https://www.fraternidadesemfronteiras.org.br/caravanas/caravana-burundi/"
+              }
             ]
           }
         ],
