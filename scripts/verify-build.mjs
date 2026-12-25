@@ -117,6 +117,14 @@ if (!adminsCollectionApi.includes("canManageAdmins") || !adminsCollectionApi.inc
 if (!accountApi.includes('target.role !== "admin"')) throw new Error("A developer account must not be deactivated through admin management");
 const photoApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "photos", "[id].js"), "utf8");
 if (!photoApi.includes("developer_review_required = 1")) throw new Error("Ordinary photo removal must preserve a draft for developer review");
+const passwordResetApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "admins", "[id]", "password.js"), "utf8");
+if (!passwordResetApi.includes("isDeveloper") || !passwordResetApi.includes("DELETE FROM admin_sessions") || !passwordResetApi.includes("admin_password_reset")) {
+  throw new Error("Developer password reset must be role-restricted, revoke sessions and be audited");
+}
+const sessionManagementApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "admins", "[id]", "sessions.js"), "utf8");
+if (!sessionManagementApi.includes("isDeveloper") || !sessionManagementApi.includes("admin_sessions_revoked")) {
+  throw new Error("Session listing and revocation must be developer-only and audited");
+}
 const permanentDeleteApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "photos", "[id]", "permanent.js"), "utf8");
 if (!permanentDeleteApi.includes("isDeveloper")) throw new Error("Permanent photo deletion must require the developer role");
 const publishApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "photos", "[id]", "publish.js"), "utf8");
