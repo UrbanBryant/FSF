@@ -5,6 +5,7 @@ const reset = await readFile(new URL("../functions/api/admin/admins/[id]/passwor
 const sessions = await readFile(new URL("../functions/api/admin/admins/[id]/sessions.js", import.meta.url), "utf8");
 const migration = await readFile(new URL("../migrations/0001_initial.sql", import.meta.url), "utf8");
 const ui = await readFile(new URL("../site/admin/admin.js", import.meta.url), "utf8");
+const html = await readFile(new URL("../site/admin/index.html", import.meta.url), "utf8");
 
 assert.ok(reset.includes("isDeveloper"), "Only the developer can reset an administrator password");
 assert.ok(reset.includes("validPassword"), "Reset password must be validated");
@@ -24,6 +25,6 @@ assert.ok(ui.includes("/password`"), "UI must expose developer password reset ro
 assert.ok(ui.includes("/sessions`"), "UI must expose session revocation route");
 assert.ok(ui.includes("Réinitialiser le mot de passe"), "UI must show reset control");
 assert.ok(ui.includes("Révoquer toutes les sessions"), "UI must show revoke control");
-assert.ok(ui.includes("Changer mon mot de passe"), "Voluntary self-service password change remains available");
+assert.ok(html.includes("Changer mon mot de passe"), "Voluntary self-service password change remains available");
 
 console.log("Admin security tests passed: developer-only password reset, session revocation, audit logging and UI controls.");
