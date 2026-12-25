@@ -81,6 +81,22 @@ const middleware = await readFile(path.join(process.cwd(), "functions", "_middle
 const authModule = await readFile(path.join(process.cwd(), "lib", "pages-functions", "auth.js"), "utf8");
 if (!middleware.includes("findSession")) throw new Error("Admin middleware must require a database session");
 if (!middleware.includes("/admin/login.html")) throw new Error("Protected admin pages must redirect to the login page");
+for (const asset of ["/admin/admin.css", "/admin/login.js", "/admin/bootstrap.js"]) {
+  if (!middleware.includes(asset)) throw new Error("Public login asset must bypass session middleware: " + asset);
+}
+for (const file of ["login.js", "bootstrap.js", "admin.css"]) {
+  await access(path.join(root, "admin", file));
+}
+const photoRoutes = [
+  "functions/api/admin/photos/index.js",
+  "functions/api/admin/photos/[id].js",
+  "functions/api/gallery/[id]/image.js"
+];
+for (const route of photoRoutes) {
+  const source = await readFile(path.join(process.cwd(), route), "utf8");
+  if (source.includes("context.env.PHOTOS")) throw new Error("R2 binding remains in photo route: " + route);
+}
+
 if (!authModule.includes("HttpOnly; SameSite=Strict")) throw new Error("Session cookie must be HttpOnly and SameSite=Strict");
 if (!authModule.includes("Secure")) throw new Error("Session cookie must require HTTPS");
 for (const obsolete of ["Cf-Access-Jwt-Assertion", "ACCESS_ISSUER", "ACCESS_AUD", "context.env.PHOTOS"]) {
