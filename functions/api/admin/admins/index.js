@@ -5,7 +5,7 @@ export async function onRequestGet(context) {
   const actor = context.data?.admin;
   if (!canManageAdmins(actor)) return json({ error: "Accès réservé aux développeurs et administrateurs." }, 403);
   const result = await context.env.DB.prepare(
-    "SELECT id, email, role, active, created_at FROM admin_users ORDER BY role, created_at"
+    "SELECT id, email, role, active, created_at, CASE WHEN email LIKE 'deleted+%@invalid.invalid' THEN 1 ELSE 0 END AS deleted FROM admin_users ORDER BY role, created_at"
   ).all();
   return json({ admins: result.results || [] });
 }
