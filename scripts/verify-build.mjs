@@ -23,6 +23,23 @@ if (JSON.stringify(sourceContent.en).includes(localizedNames.fr)) throw new Erro
 if (JSON.stringify(sourceContent.pt).includes(localizedNames.fr)) throw new Error("French institution name remains in Portuguese content");
 
 const serializedContent = JSON.stringify(sourceContent);
+for (const locale of locales) {
+  if (sourceContent[locale].pages.home.title !== "MISSÃO BURUNDI / ÓRFÃOS DO CONGO") {
+    throw new Error(`Project identity must always pair MISSÃO BURUNDI with ÓRFÃOS DO CONGO: ${locale}`);
+  }
+}
+if (sourceContent.fr.pages.home.lead !== "Ensemble, au-delà des frontières, pour la solidarité, l'éducation et l'espérance.") {
+  throw new Error("French homepage solidarity statement does not match the approved wording");
+}
+if (/MISSÃO BURUNDI(?! \/ ÓRFÃOS DO CONGO)/.test(serializedContent)) {
+  throw new Error("MISSÃO BURUNDI appears without its paired ÓRFÃOS DO CONGO project name");
+}
+for (const locale of locales) {
+  const network = sourceContent[locale].pages.about.sections.find(section => /réseau de solidarité|solidarity network|rede internacional/i.test(section.title));
+  if (!network || !Array.isArray(network.links) || network.links.length !== 4 || network.links.some(link => !/^https:\/\//.test(link.url))) {
+    throw new Error(`Official network project links are incomplete: ${locale}`);
+  }
+}
 const requiredAddresses = [
   "Récemment — Kinindo : Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
   "Auparavant — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
@@ -155,4 +172,4 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-console.log("Build verification passed: 21 pages, localized organization names, corrected historical locations, Google location links in all languages, responsive layout, accessible navigation and no public admin page.");
+console.log("Build verification passed: 21 localized pages, paired project identity, restored official links, corrected locations, responsive institution header, accessible navigation, secure admin assets and private hash utility.");
