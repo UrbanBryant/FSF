@@ -44,6 +44,7 @@ BEGIN
 END;
 """
 
+migration_0001 = Path("migrations/0001_initial.sql").read_text(encoding="utf-8")
 migration = Path("migrations/0002_add_photo_admin.sql").read_text(encoding="utf-8")
 with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
     db = sqlite3.connect(tmp.name)
@@ -58,6 +59,9 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
         )
     }
 
+    # Exercise the exact CLI sequence: 0001 followed by 0002. Both files must
+    # be safe on this inspected legacy schema, while preserving existing objects.
+    db.executescript(migration_0001)
     db.executescript(migration)
 
     after = {
@@ -144,4 +148,20 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
     )
     db.close()
 
-print("D1 additive migration 0002 tests passed: existing objects preserved, strict developer protection retained, four tables and security constraints created.")
+
+# Fresh-install path: applying both tracked migrations in order must also work.
+with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
+    fresh = sqlite3.connect(tmp.name)
+    fresh.execute("PRAGMA foreign_keys = ON")
+    fresh.executescript(migration_0001)
+    fresh.executescript(migration)
+    fresh_tables = {
+        row[0]
+        for row in fresh.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+        )
+    }
+    assert {"admin_users", "photos", "audit_events", "admin_sessions", "auth_attempts"} <= fresh_tables
+    fresh.close()
+
+print("D1 migrations 0001 + 0002 tests passed: existing objects preserved, strict developer protection retained, four tables and security constraints created.")
