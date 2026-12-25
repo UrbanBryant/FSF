@@ -84,3 +84,7 @@ Les tests vérifient les deux rôles, la protection du compte développeur, l'im
 - La ligne du compte est conservée comme tombstone afin de préserver les clés étrangères des photos et l'attribution des événements d'audit. L'adresse personnelle n'est plus affichée ; l'interface indique « Compte supprimé ».
 - Chaque suppression ajoute un événement `admin_deleted` au journal append-only. La suppression ne détruit donc pas l'historique de responsabilité.
 - La vérification du rôle est effectuée dans Pages Functions, pas seulement dans l'interface. La base protège séparément le dernier développeur actif.
+
+## Migration additive 0002 — validation
+
+La migration `0002_add_photo_admin.sql` est destinée exclusivement au schéma existant inspecté et fait l'objet d'un test SQLite distinct qui vérifie la conservation des objets `admin_users` et de la protection stricte des développeurs. Elle ne doit pas être exécutée sur D1 avant revue, CI verte et nouvelle vérification de l'inventaire.
