@@ -42,6 +42,7 @@ export async function onRequestPost(context) {
     );
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Requête invalide." }, 400);
   const email = String(body.email || "").trim().toLowerCase();
   const accessKey = String(body.access_key || "");
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
