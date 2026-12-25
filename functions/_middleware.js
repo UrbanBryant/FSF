@@ -3,11 +3,12 @@ import { findSession } from "../lib/pages-functions/auth.js";
 
 const PUBLIC_ADMIN_PAGES = new Set(["/admin/login.html", "/admin/bootstrap.html"]);
 const PUBLIC_AUTH_APIS = new Set(["/api/auth/login", "/api/auth/bootstrap"]);
+const PUBLIC_ADMIN_ASSETS = new Set(["/admin/admin.css", "/admin/login.js", "/admin/bootstrap.js"]);
 
 export async function onRequest(context) {
   const requestUrl = new URL(context.request.url);
   const pathname = requestUrl.pathname;
-  if (PUBLIC_ADMIN_PAGES.has(pathname) || PUBLIC_AUTH_APIS.has(pathname)) return context.next();
+  if (PUBLIC_ADMIN_PAGES.has(pathname) || PUBLIC_ADMIN_ASSETS.has(pathname) || PUBLIC_AUTH_APIS.has(pathname)) return context.next();
 
   const protectedPage = pathname === "/admin" || pathname.startsWith("/admin/");
   const protectedApi = pathname === "/api/admin" || pathname.startsWith("/api/admin/") ||
