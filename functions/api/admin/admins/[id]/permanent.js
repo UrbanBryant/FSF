@@ -31,5 +31,5 @@ export async function onRequestDelete(context) {
   } catch {
     return json({ error: "Suppression impossible. Le compte et son historique ont été conservés." }, 500);
   }
-  return json({ success: true, permanently_deleted: true, audit_history_preserved: true });
+  return json({ success: true, account_access_removed: true, account_record_retained: true, audit_history_preserved: true });
 }
