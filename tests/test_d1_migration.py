@@ -64,6 +64,21 @@ try:
         INSERT INTO photos (
           id, object_key, mime_type, file_size_bytes, width_px, height_px,
           status, consent_confirmed, created_by, updated_by, image_bytes
+        ) VALUES (?, ?, 'image/jpeg', 5, 1, 1, 'draft', 0, ?, ?, ?)
+        """,
+        ("size-mismatch", "d1/size-mismatch.jpg", "developer-id", "developer-id", sqlite3.Binary(jpeg_bytes)),
+    )
+except sqlite3.IntegrityError:
+    pass
+else:
+    raise AssertionError("D1 photo trigger must reject file_size_bytes different from BLOB length")
+
+try:
+    connection.execute(
+        """
+        INSERT INTO photos (
+          id, object_key, mime_type, file_size_bytes, width_px, height_px,
+          status, consent_confirmed, created_by, updated_by, image_bytes
         ) VALUES (?, ?, 'image/jpeg', 500000, 1, 1, 'draft', 0, ?, ?, ?)
         """,
         ("bad-photo", "d1/bad.jpg", "developer-id", "developer-id", sqlite3.Binary(b"x" * 500000)),
