@@ -1,5 +1,5 @@
 import { json, newId, readAdmin } from "../../../../lib/pages-functions/http.js";
-import { generateSecret, sha256Hex } from "../../../../lib/pages-functions/auth.js";
+import { generateSecret, sha256Hex, readJsonBody } from "../../../../lib/pages-functions/auth.js";
 
 export async function onRequestGet(context) {
   const admin = readAdmin(context);
@@ -14,7 +14,13 @@ export async function onRequestPost(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Authentification requise." }, 401);
   let body;
-  try { body = await context.request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
+  try { body = await readJsonBody(context.request, 4096); }
+  catch (error) {
+    return json(
+      { error: error.code === "REQUEST_TOO_LARGE" ? "Requête trop volumineuse." : "Requête invalide." },
+      error.code === "REQUEST_TOO_LARGE" ? 413 : 400
+    );
+  }
   if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Requête invalide." }, 400);
   const email = String(body.email || "").trim().toLowerCase();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
