@@ -5,7 +5,7 @@
   "description": "Site public de la Fraternité sans Frontières Burundi",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node scripts/verify-build.mjs && node tests/test_jpeg_validation.mjs"
+    "test": "npm run build && node scripts/verify-build.mjs && node tests/test_jpeg_validation.mjs && node tests/test_auth.mjs && python3 tests/test_d1_migration.py"
   },
   "engines": {
     "node": ">=20"
