@@ -25,7 +25,7 @@ Deux rôles seulement sont utilisés :
 | Rôle affiché | Valeur interne | Autorisations |
 |---|---|---|
 | Développeur | primary_admin | Gérer les photos, gérer les comptes administrateurs, renouveler leurs codes, republier les photos retirées, supprimer définitivement |
-| Administrateur | technical_admin | Gérer les photos, créer des comptes Administrateur et renouveler le code d'un autre Administrateur ; ne peut pas désactiver un compte |
+| Administrateur | technical_admin | Gérer les photos, créer des comptes Administrateur et renouveler son code ou celui d'un autre Administrateur ; ne peut pas désactiver un compte |
 
 Le Développeur ne peut pas être désactivé par les opérations ordinaires de l'application. Trois comptes Administrateur au maximum peuvent être créés.
 
@@ -90,7 +90,7 @@ Le Développeur et les Administrateurs peuvent créer des comptes dans l'adminis
 
 Le code est un secret de connexion, pas un mot de passe choisi par l'utilisateur. Il doit être stocké dans un gestionnaire de mots de passe. Ne pas le publier dans GitHub, dans les issues, dans les journaux ou dans les conversations.
 
-Si un Administrateur perd son code, le Développeur ou un autre Administrateur peut le renouveler. Un Administrateur ne peut pas renouveler son propre code. L'ancien code cesse alors de fonctionner et toutes les sessions du compte cible sont révoquées. Seul le Développeur peut désactiver un compte Administrateur.
+Si un Administrateur perd son code, le Développeur ou un autre Administrateur peut le renouveler. Un Administrateur peut aussi renouveler son propre code depuis sa session active ; cette session reste active sur l'appareil utilisé, tandis que les autres sessions sont révoquées. Seul le Développeur peut désactiver un compte Administrateur.
 
 La connexion est limitée à dix essais incorrects par adresse IP dans une fenêtre de quinze minutes. Les empreintes d'IP sont conservées temporairement pour le contrôle des tentatives.
 
