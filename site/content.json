@@ -159,21 +159,27 @@
             "text": [
               "Fraternité sans Frontières Burundi",
               "Bujumbura, Burundi",
-              "Les adresses des deux pôles ci-dessous sont celles publiées par la FSF. Veuillez confirmer le point de rendez-vous auprès de l'organisation avant tout déplacement."
+              "Veuillez confirmer le point de rendez-vous auprès de l'organisation avant tout déplacement."
             ]
           },
           {
-            "title": "Localisations du projet",
+            "title": "Adresse actuelle",
             "text": [
-              "Récemment — Kinindo : Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
-              "Auparavant — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
-              "Le projet est désormais relocalisé à sa nouvelle adresse. Consultez sa localisation actuelle sur Google."
+              "Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi."
             ],
             "links": [
               {
-                "label": "Voir la nouvelle localisation sur Google",
-                "url": "https://www.google.com/searchviewer/10?client=ms-android-samsung-ss&hs=ENuB&sca_esv=1f243556e8b9ed25&output=search&svid=CCYSESoPCg0vZy8xMW52OXRiMDcyGAo&sa=X&ved=2ahUKEwiWkcu3jOyYAxXNxQIHHcqnOtIQ1t4PegQIexAE"
+                "label": "Ouvrir la localisation sur Google Maps",
+                "url": "https://www.google.com/searchviewer/10?client=ms-android-samsung-ss&hs=ENuB&sca_esv=1f243556e8b9ed25&output=search&svid=CCYSESoPCg0vZy8xMW52OXRiMDcyGAo&sa=X&ved=2ahUKEwiWkcu3jOyYAxXNxQIHHcqnOtIQ1t4PegQIexAE",
+                "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Google_Maps_icon_%282026%29.svg/500px-Google_Maps_icon_%282026%29.svg.png",
+                "alt": "Google Maps"
               }
+            ]
+          },
+          {
+            "title": "Ancienne adresse",
+            "text": [
+              "Ancienne adresse — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
             ]
           },
           {
@@ -437,25 +443,31 @@
         "intro": "Would you like to support children, volunteer or establish a partnership? We welcome your interest.",
         "sections": [
           {
-            "title": "Location",
+            "title": "Find us",
             "text": [
               "Fraternity Without Borders Burundi",
               "Bujumbura, Burundi",
-              "The two site addresses below are those published by FSF. Please confirm the meeting location with the organisation before travelling."
+              "Please confirm the meeting point with the organisation before travelling."
             ]
           },
           {
-            "title": "Project locations",
+            "title": "Current address",
             "text": [
-              "Recently — Kinindo: Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
-              "Previously — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
-              "The project has now relocated to its new site. View its current location on Google."
+              "Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi."
             ],
             "links": [
               {
-                "label": "View the new location on Google",
-                "url": "https://www.google.com/searchviewer/10?client=ms-android-samsung-ss&hs=ENuB&sca_esv=1f243556e8b9ed25&output=search&svid=CCYSESoPCg0vZy8xMW52OXRiMDcyGAo&sa=X&ved=2ahUKEwiWkcu3jOyYAxXNxQIHHcqnOtIQ1t4PegQIexAE"
+                "label": "Open the location in Google Maps",
+                "url": "https://www.google.com/searchviewer/10?client=ms-android-samsung-ss&hs=ENuB&sca_esv=1f243556e8b9ed25&output=search&svid=CCYSESoPCg0vZy8xMW52OXRiMDcyGAo&sa=X&ved=2ahUKEwiWkcu3jOyYAxXNxQIHHcqnOtIQ1t4PegQIexAE",
+                "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Google_Maps_icon_%282026%29.svg/500px-Google_Maps_icon_%282026%29.svg.png",
+                "alt": "Google Maps"
               }
+            ]
+          },
+          {
+            "title": "Former address",
+            "text": [
+              "Former address — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
             ]
           },
           {
@@ -719,25 +731,31 @@
         "intro": "Deseja apoiar as crianças, ser voluntário ou estabelecer uma parceria? Sua iniciativa é bem-vinda.",
         "sections": [
           {
-            "title": "Localização",
+            "title": "Onde estamos",
             "text": [
               "Fraternidade sem Fronteiras Burundi",
               "Bujumbura, Burundi",
-              "Os dois endereços abaixo são os locais publicados pela FSF. Confirme o local de encontro com a organização antes de se deslocar."
+              "Confirme o local de encontro com a organização antes de se deslocar."
             ]
           },
           {
-            "title": "Localizações do projeto",
+            "title": "Endereço atual",
             "text": [
-              "Recentemente — Kinindo: Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
-              "Anteriormente — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
-              "O projeto foi transferido para o seu novo local. Consulte a localização atual no Google."
+              "Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi."
             ],
             "links": [
               {
-                "label": "Ver a nova localização no Google",
-                "url": "https://www.google.com/searchviewer/10?client=ms-android-samsung-ss&hs=ENuB&sca_esv=1f243556e8b9ed25&output=search&svid=CCYSESoPCg0vZy8xMW52OXRiMDcyGAo&sa=X&ved=2ahUKEwiWkcu3jOyYAxXNxQIHHcqnOtIQ1t4PegQIexAE"
+                "label": "Abrir a localização no Google Maps",
+                "url": "https://www.google.com/searchviewer/10?client=ms-android-samsung-ss&hs=ENuB&sca_esv=1f243556e8b9ed25&output=search&svid=CCYSESoPCg0vZy8xMW52OXRiMDcyGAo&sa=X&ved=2ahUKEwiWkcu3jOyYAxXNxQIHHcqnOtIQ1t4PegQIexAE",
+                "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Google_Maps_icon_%282026%29.svg/500px-Google_Maps_icon_%282026%29.svg.png",
+                "alt": "Google Maps"
               }
+            ]
+          },
+          {
+            "title": "Endereço anterior",
+            "text": [
+              "Endereço anterior — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
             ]
           },
           {
