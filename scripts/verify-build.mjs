@@ -16,6 +16,8 @@ const stylesheet = await readFile(path.join(process.cwd(), "site", "assets", "si
 if (!stylesheet.includes("@media(max-width:760px)")) throw new Error("Missing mobile responsive layout breakpoint");
 if (!stylesheet.includes(":focus-visible")) throw new Error("Missing visible keyboard focus styles");
 if (!stylesheet.includes(".brand span{font-size:clamp(2rem,5vw,3.2rem)")) throw new Error("Institution header must match the homepage title scale");
+if (!stylesheet.includes(".brand img{width:88px;height:88px")) throw new Error("FSF header logo must be enlarged on desktop");
+if (!stylesheet.includes(".brand img{width:72px;height:72px")) throw new Error("FSF header logo must remain prominent on mobile");
 
 for (const locale of locales) {
   if (sourceContent[locale]?.site !== localizedNames[locale]) throw new Error(`Institution name is not localized correctly: ${locale}`);
@@ -33,7 +35,7 @@ for (const locale of locales) {
     throw new Error(`Project identity must always pair MISSÃO BURUNDI with ÓRFÃOS DO CONGO: ${locale}`);
   }
 }
-if (sourceContent.fr.pages.home.lead !== "Ensemble, au-delà des frontières, pour la solidarité, l'éducation et l'espérance.") {
+if (sourceContent.fr.pages.home.lead !== "Ensemble, au-delà des frontières, pour la fraternité, l'éducation et l'espoir.") {
   throw new Error("French homepage solidarity statement does not match the approved wording");
 }
 if (/MISSÃO BURUNDI(?! \/ ÓRFÃOS DO CONGO)/.test(serializedContent)) {
@@ -46,18 +48,15 @@ for (const locale of locales) {
   }
 }
 const requiredAddresses = [
-  "Kinindo — Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
-  "Ancienne adresse — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
-  "Former address — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
-  "Endereço anterior — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
+  "RN5, Route Bujumbura–Cibitoke, Bujumbura, Burundi.",
+  "RN5, Bujumbura–Cibitoke Road, Bujumbura, Burundi.",
+  "RN5, Estrada Bujumbura–Cibitoke, Bujumbura, Burundi."
 ];
 for (const address of requiredAddresses) {
   if (!serializedContent.includes(address)) throw new Error(`Missing corrected project location: ${address}`);
 }
 const forbiddenAddressFragments = [
-  "Pôle 1 — Kinindo", "Pôle 2 — Kigobe", "Site 1 — Kinindo", "Site 2 — Kigobe",
-  "Polo 1 — Kinindo", "Polo 2 — Kigobe", "Claver Karakura, Avenue du Cinquantenaire",
-  "Kigobe, Bujumbura, Burundi"
+  "Kinindo — Avenue Buragane", "Kigobe, Avenue du Cinquantenaire", "Claver Karakura"
 ];
 for (const oldAddress of forbiddenAddressFragments) {
   if (serializedContent.includes(oldAddress)) throw new Error(`Obsolete project location remains: ${oldAddress}`);
@@ -89,7 +88,8 @@ for (const locale of locales) {
   const escapedGoogleLocationUrl = googleLocationUrl.replaceAll("&", "&amp;");
   if (!contactHtml.includes(escapedGoogleLocationUrl)) throw new Error(`Missing Google location link in ${locale} contact page`);
   if (!contactHtml.includes(googleMapsLogo) || !contactHtml.includes('class="with-logo"')) throw new Error(`Missing Google Maps logo below the current address in ${locale}`);
-  if (!contactHtml.includes("Kinindo — Avenue Buragane")) throw new Error(`Current Kinindo address is missing in ${locale}`);
+  if (!contactHtml.includes(locale === "fr" ? "RN5, Route Bujumbura–Cibitoke" : locale === "en" ? "RN5, Bujumbura–Cibitoke Road" : "RN5, Estrada Bujumbura–Cibitoke")) throw new Error(`New RN5 address is missing in ${locale}`);
+  if (contactHtml.includes("Kinindo") || contactHtml.includes("Kigobe") || contactHtml.includes("Avenue Buragane") || contactHtml.includes("Avenue du Cinquantenaire")) throw new Error(`Former address remains on public contact page in ${locale}`);
   if (!contactHtml.includes('target="_blank"') || !contactHtml.includes('rel="noopener noreferrer"')) {
     throw new Error(`Google location link is missing safe external-link attributes in ${locale}`);
   }
@@ -181,4 +181,4 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-console.log("Build verification passed: 21 localized pages, paired project identity, restored official links, corrected locations, responsive institution header, accessible navigation, noindex browser-side PBKDF2 bootstrap and protected admin API.");
+console.log("Build verification passed: 21 localized pages, paired project identity, fraternity slogan, restored official links, RN5 location, enlarged FSF logo, accessible navigation, noindex browser-side PBKDF2 bootstrap and protected admin API.");
