@@ -332,16 +332,16 @@ async function loadAdmins() {
       details.append(title, meta);
       card.append(details);
 
-      if (admin.role === "technical_admin" && admin.active && admin.id !== currentAdminId) {
+      if (admin.role === "technical_admin" && admin.active) {
         const rotate = document.createElement("button");
         rotate.className = "secondary";
-        rotate.textContent = "Renouveler le code";
+        rotate.textContent = admin.id === currentAdminId ? "Renouveler mon code" : "Renouveler le code";
         rotate.addEventListener("click", async () => {
-          if (!confirm("Renouveler le code de " + admin.email + " ? Son ancien code cessera immédiatement de fonctionner.")) return;
+          if (!confirm((admin.id === currentAdminId ? "Renouveler votre code" : "Renouveler le code de " + admin.email) + " ? Son ancien code cessera immédiatement de fonctionner.")) return;
           try {
             const result = await api("/api/admin/admins/" + encodeURIComponent(admin.id), { method: "POST" });
             showAccessKey(result.access_key, result.warning);
-            message("admin-message", "Nouveau code créé. Transmettez-le à la personne par un canal privé.", "success");
+            message("admin-message", admin.id === currentAdminId ? "Votre nouveau code est prêt. Copiez-le et conservez-le dans un gestionnaire de mots de passe." : "Nouveau code créé. Transmettez-le à la personne par un canal privé.", "success");
           } catch (error) {
             message("admin-message", error.message, "error");
           }
