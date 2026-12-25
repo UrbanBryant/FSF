@@ -83,6 +83,27 @@ for (const marker of ["PBKDF2", "SameSite=Strict", "AUTH_RATE_LIMIT_PEPPER", "ad
 }
 const galleryPage = await readFile(path.join(root, "fr", "galerie", "index.html"), "utf8");
 if (!galleryPage.includes('data-gallery-grid')) throw new Error("Missing public gallery data mount point");
+const httpHelpers = await readFile(path.join(process.cwd(), "lib", "pages-functions", "http.js"), "utf8");
+if (!httpHelpers.includes("bytesFromD1Blob") || !httpHelpers.includes("Array.isArray(value)")) {
+  throw new Error("D1 BLOB response values must be converted from byte arrays");
+}
+for (const route of [
+  "functions/api/admin/photos/[id].js",
+  "functions/api/gallery/[id]/image.js"
+]) {
+  const source = await readFile(path.join(process.cwd(), route), "utf8");
+  if (!source.includes("bytesFromD1Blob")) throw new Error("D1 image route must convert BLOBs to Uint8Array: " + route);
+}
+for (const route of [
+  "functions/api/auth/login.js",
+  "functions/api/admin/admins/index.js",
+  "functions/api/admin/password.js",
+  "functions/api/admin/photos/[id].js"
+]) {
+  const source = await readFile(path.join(process.cwd(), route), "utf8");
+  if (!source.includes("readJsonBody")) throw new Error("JSON mutation route must enforce a streamed body limit: " + route);
+}
+
 const roleHelper = await readFile(path.join(process.cwd(), "lib", "pages-functions", "http.js"), "utf8");
 for (const marker of ["isDeveloper", "isAdmin", "canManageAdmins"]) {
   if (!roleHelper.includes(marker)) throw new Error(`Missing two-role authorization helper: ${marker}`);
