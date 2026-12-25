@@ -89,6 +89,11 @@ for (const marker of ["isDeveloper", "isAdmin", "canManageAdmins"]) {
 }
 const accountApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "admins", "[id].js"), "utf8");
 if (!accountApi.includes("isDeveloper")) throw new Error("Administrator deactivation must require the developer role");
+const adminsCollectionApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "admins", "index.js"), "utf8");
+if (!adminsCollectionApi.includes("canManageAdmins") || !adminsCollectionApi.includes("'admin'")) {
+  throw new Error("Both roles must be able to create administrator accounts only");
+}
+if (!accountApi.includes('target.role !== "admin"')) throw new Error("A developer account must not be deactivated through admin management");
 const photoApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "photos", "[id].js"), "utf8");
 if (!photoApi.includes("developer_review_required = 1")) throw new Error("Ordinary photo removal must preserve a draft for developer review");
 const permanentDeleteApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "photos", "[id]", "permanent.js"), "utf8");
