@@ -15,7 +15,7 @@ function esc(value) {
 function renderSections(sections) {
   return (sections ?? []).map(section => {
     const paragraphs = (section.text ?? []).map(t => `<p>${esc(t)}</p>`).join("");
-    const links = section.links ? `<div class="location-links">${section.links.map(({label,url,logo,alt}) => { if (!/^https:\/\//.test(url)) throw new Error("External links must use HTTPS"); const image = logo ? `<img src="${esc(logo)}" alt="${esc(alt || "")}" loading="lazy" width="48" height="48">` : ""; return `<a${logo ? ' class="with-logo"' : ""} href="${esc(url)}" target="_blank" rel="noopener noreferrer">${image}<span>${esc(label)}</span></a>`; }).join("")}</div>` : "";
+    const links = section.links ? `<div class="location-links">${section.links.map(({label,url,logo,alt}) => { if (!/^https:\/\//.test(url)) throw new Error("External links must use HTTPS"); if (logo && !/^https:\/\//.test(logo)) throw new Error("External logos must use HTTPS"); const image = logo ? `<img src="${esc(logo)}" alt="${esc(alt || "")}" loading="lazy" width="48" height="48">` : ""; return `<a${logo ? ' class="with-logo"' : ""} href="${esc(url)}" target="_blank" rel="noopener noreferrer">${image}<span>${esc(label)}</span></a>`; }).join("")}</div>` : "";
     const cards = section.cards ? `<div class="cards">${section.cards.map(([title,body]) => `<article class="card"><h3>${esc(title)}</h3><p>${esc(body)}</p></article>`).join("")}</div>` : "";
     return `<section class="content"><h2>${esc(section.title)}</h2>${paragraphs}${links}${cards}</section>`;
   }).join("");
