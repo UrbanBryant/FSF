@@ -11,7 +11,10 @@
 <body>
 <header class="admin-header">
   <a href="/fr/" class="brand">Fraternité sans Frontières Burundi</a>
-  <span class="private-label">Espace privé</span>
+  <div class="header-actions">
+    <span class="private-label">Espace privé</span>
+    <button id="logout" class="secondary" type="button">Se déconnecter</button>
+  </div>
 </header>
 <main class="admin-main">
   <section class="intro">
@@ -52,7 +55,7 @@
 
   <section class="panel">
     <div class="section-heading">
-      <div><h2>Photographies</h2><p class="help">Les brouillons ne sont pas visibles sur le site public.</p></div>
+      <div><h2>Photographies</h2><p class="help">Les brouillons de revue développeur ne sont visibles que par le Développeur.</p></div>
       <button id="refresh" class="secondary" type="button">Actualiser</button>
     </div>
     <div id="photo-list" class="photo-list"><p>Chargement…</p></div>
@@ -60,11 +63,17 @@
 
   <section id="admin-management" class="panel" hidden>
     <h2>Comptes administrateurs</h2>
-    <p class="help">Un compte principal et trois comptes techniques au maximum. Les comptes techniques gèrent uniquement les photos.</p>
+    <p class="help">Un compte Développeur et trois comptes Administrateur au maximum. Les administrateurs gèrent les photos, mais ne peuvent pas désactiver de comptes.</p>
     <form id="admin-form" class="admin-form">
-      <label class="field"><span>Adresse e-mail du nouvel administrateur technique</span><input id="admin-email" type="email" maxlength="254" required></label>
-      <button type="submit">Ajouter le compte technique</button>
+      <label class="field"><span>Adresse e-mail du nouvel administrateur</span><input id="admin-email" type="email" maxlength="254" required></label>
+      <button type="submit">Créer le compte administrateur</button>
     </form>
+    <div id="admin-key-result" class="one-time-key" hidden>
+      <h3>Code d'accès à transmettre</h3>
+      <p id="admin-key-warning" class="help"></p>
+      <code id="admin-key"></code>
+      <button id="copy-admin-key" type="button">Copier le code</button>
+    </div>
     <div id="admin-list" class="admin-list"></div>
     <p id="admin-message" class="message" role="status" aria-live="polite"></p>
   </section>
