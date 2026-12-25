@@ -42,12 +42,10 @@ for (const locale of locales) {
   }
 }
 const requiredAddresses = [
-  "Récemment — Kinindo : Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
-  "Auparavant — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
-  "Recently — Kinindo: Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
-  "Previously — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
-  "Recentemente — Kinindo: Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
-  "Anteriormente — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
+  "Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
+  "Ancienne adresse — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
+  "Former address — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
+  "Endereço anterior — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
 ];
 for (const address of requiredAddresses) {
   if (!serializedContent.includes(address)) throw new Error(`Missing corrected project location: ${address}`);
