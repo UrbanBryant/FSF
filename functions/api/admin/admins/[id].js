@@ -24,7 +24,7 @@ export async function onRequestPost(context) {
       "UPDATE auth_sessions SET revoked_at = ? WHERE admin_id = ? AND revoked_at IS NULL"
     ).bind(now, target.id),
     context.env.DB.prepare(
-      "INSERT INTO audit_events (id, actor_id, action, target_admin_id) VALUES (?, ?, 'admin_role_changed', ?)"
+      "INSERT INTO audit_events (id, actor_id, action, target_admin_id) VALUES (?, ?, 'admin_key_rotated', ?)"
     ).bind(newId(), admin.id, target.id)
   ]);
   return json({
