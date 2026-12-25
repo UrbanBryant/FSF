@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Initialisation | Administration FSF Burundi</title>
+<link rel="stylesheet" href="/admin/admin.css">
+<script src="/admin/bootstrap.js" defer></script>
+</head>
+<body>
+<header class="admin-header">
+  <a href="/fr/" class="brand">Fraternité sans Frontières Burundi</a>
+  <span class="private-label">Configuration initiale</span>
+</header>
+<main class="admin-main auth-main">
+  <section class="intro">
+    <p class="eyebrow">Accès développeur</p>
+    <h1>Initialiser l'administration</h1>
+    <p>Cette opération ne fonctionne que lors de la première installation ou pour l'initialisation unique du compte développeur existant.</p>
+  </section>
+  <section class="panel">
+    <form id="bootstrap-form">
+      <label class="field"><span>Adresse e-mail du développeur</span><input id="email" type="email" maxlength="254" autocomplete="username" required></label>
+      <label class="field"><span>Secret FSF_BOOTSTRAP_TOKEN configuré dans Cloudflare Pages</span><input id="bootstrap-token" type="password" autocomplete="off" required></label>
+      <button id="bootstrap-button" type="submit">Créer le compte développeur</button>
+      <p id="bootstrap-message" class="message" role="status" aria-live="polite"></p>
+    </form>
+    <div id="key-result" class="one-time-key" hidden>
+      <h2>Code d'accès à conserver</h2>
+      <p>Copiez ce code et conservez-le dans un gestionnaire de mots de passe. Il ne sera plus affiché.</p>
+      <code id="access-key-result"></code>
+      <button id="copy-key" type="button">Copier le code</button>
+      <a class="button auth-button" href="/admin/">Ouvrir l'administration</a>
+    </div>
+  </section>
+</main>
+<footer class="admin-footer">Fraternité sans Frontières Burundi · Administration privée</footer>
+</body>
+</html>
