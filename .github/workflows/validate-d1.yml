@@ -18,4 +18,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate D1 schema and role constraints
-        run: python3 tests/test_d1_schema.py
+        run: |
+          python3 tests/test_d1_schema.py
+          python3 tests/test_d1_migration_0002.py
