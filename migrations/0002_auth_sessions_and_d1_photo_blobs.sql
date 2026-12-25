@@ -33,7 +33,7 @@ ALTER TABLE photos ADD COLUMN developer_only INTEGER NOT NULL DEFAULT 0
 -- D1's per-row limit is 2 MB, leaving room for the metadata columns.
 CREATE TRIGGER IF NOT EXISTS photos_require_image_blob_insert
 BEFORE INSERT ON photos
-WHEN NEW.image_bytes IS NULL OR length(NEW.image_bytes) < 1 OR length(NEW.image_bytes) >= 500000
+WHEN NEW.image_bytes IS NULL OR length(NEW.image_bytes) < 1 OR length(NEW.image_bytes) >= 500000 OR NEW.file_size_bytes <> length(NEW.image_bytes)
 BEGIN
   SELECT RAISE(ABORT, 'photo image_bytes must contain a JPEG smaller than 500000 bytes');
 END;
