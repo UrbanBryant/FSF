@@ -50,6 +50,14 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
         "developer unexpectedly disabled",
     )
 
+    # Multiple developers are supported; one may be deactivated while another remains active.
+    db.execute(
+        "INSERT INTO admin_users(id,email,role) VALUES(?,?,?)",
+        ("dev2", "developer2@example.org", "developer"),
+    )
+    db.execute("UPDATE admin_users SET active=0 WHERE id='dev2'")
+    assert db.execute("SELECT active FROM admin_users WHERE id='dev2'").fetchone()[0] == 0
+
     indexes = {row[1] for row in db.execute("PRAGMA index_list('admin_users')")}
     assert "admin_users_role_active" in indexes
 
@@ -177,6 +185,13 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
     assert db.execute(
         "SELECT target_admin_id FROM audit_events WHERE id='event-admin-created'"
     ).fetchone()[0] == "admin1"
+    db.execute(
+        "INSERT INTO audit_events(id,actor_id,action,target_admin_id) VALUES(?,?,?,?)",
+        ("event-admin-deleted", "dev1", "admin_deleted", "admin1"),
+    )
+    assert db.execute(
+        "SELECT action,target_admin_id FROM audit_events WHERE id='event-admin-deleted'"
+    ).fetchone() == ("admin_deleted", "admin1")
 
     # New photo rows must begin as drafts.
     expect_integrity_error(
