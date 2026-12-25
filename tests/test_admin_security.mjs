@@ -42,7 +42,9 @@ assert.ok(adminList.includes("AS deleted"), "Admin list must identify anonymized
 assert.ok(ui.includes("/permanent"), "UI must expose developer-only account removal");
 assert.ok(ui.includes("Supprimer définitivement le compte"), "UI must show account removal control");
 assert.ok(migration.includes("admin_deleted"), "D1 audit enum must accept account deletion events");
-assert.ok(migration.includes("developer_last_active_guard"), "D1 must protect the last active developer");
-assert.ok(migration.includes("DROP TRIGGER IF EXISTS admin_users_no_delete"), "D1 must remove the blanket account deletion block");
+assert.ok(migration.includes("developer_cannot_be_demoted_or_disabled"), "D1 must strictly prevent developer demotion or disabling");
+assert.ok(migration.includes("developer_last_active_delete_guard"), "D1 must protect the last active developer from deletion");
+assert.ok(!migration.includes("DROP TRIGGER IF EXISTS developer_cannot_be_demoted_or_disabled"), "Fresh installs must not weaken strict developer protection");
+assert.ok(!migration.includes("DROP TRIGGER IF EXISTS admin_users_no_delete"), "Fresh-install migration must not drop unrelated legacy triggers");
 
 console.log("Admin security tests passed: developer-only password reset, session revocation, audit logging and UI controls.");
