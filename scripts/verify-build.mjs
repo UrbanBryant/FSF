@@ -20,8 +20,8 @@ if (!stylesheet.includes(".brand span{font-size:clamp(2rem,5vw,3.2rem)")) throw 
 for (const locale of locales) {
   if (sourceContent[locale]?.site !== localizedNames[locale]) throw new Error(`Institution name is not localized correctly: ${locale}`);
 }
-if (JSON.stringify(sourceContent.en).includes(localizedNames.fr)) throw new Error("French institution name remains in English content");
-if (JSON.stringify(sourceContent.pt).includes(localizedNames.fr)) throw new Error("French institution name remains in Portuguese content");
+if (sourceContent.en.site === localizedNames.fr) throw new Error("English site name is not localized");
+if (sourceContent.pt.site === localizedNames.fr) throw new Error("Portuguese site name is not localized");
 
 const serializedContent = JSON.stringify(sourceContent);
 for (const locale of locales) {

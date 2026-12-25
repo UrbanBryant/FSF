@@ -3,6 +3,8 @@ name: Validate FSF D1 schema
 on:
   pull_request:
     branches: [main, feat/fsf-photo-admin-pages-functions]
+  push:
+    branches: [fix/fsf-d1-additive-0002-developer-protection]
 
 permissions:
   contents: read
@@ -18,4 +20,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate D1 schema and role constraints
-        run: python3 tests/test_d1_schema.py
+        run: |
+          python3 tests/test_d1_schema.py
+          python3 tests/test_d1_migration_0002.py

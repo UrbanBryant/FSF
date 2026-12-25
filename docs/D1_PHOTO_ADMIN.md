@@ -4,7 +4,7 @@
 
 La première version utilise exactement deux rôles :
 
-- `developer` (Développeur) : rôle du propriétaire et des personnes de confiance chargées de la supervision technique. Il peut tout faire, désactiver des comptes administrateurs, republier les photos mises en vérification et supprimer définitivement des photos.
+- `developer` (Développeur) : rôle du propriétaire et des personnes de confiance chargées de la supervision technique. Il peut tout faire, désactiver des comptes administrateurs, republier les photos mises en vérification et supprimer définitivement des photos. Un compte développeur ne peut jamais être rétrogradé ni désactivé par une mise à jour, même si plusieurs développeurs actifs existent.
 - `admin` (Administrateur) : peut gérer les photos, ajouter, modifier, publier, retirer de la galerie et envoyer une photo en brouillon à la file de vérification développeur. Il peut créer d'autres comptes administrateurs, mais ne peut ni désactiver ni supprimer un compte.
 
 Les comptes développeur sont créés manuellement dans D1 par le propriétaire. L'interface de gestion crée uniquement des comptes `admin`. Les routes de gestion vérifient le rôle `developer` côté serveur.
@@ -62,7 +62,7 @@ Les tests vérifient les deux rôles, la protection du compte développeur, l'im
 - D1 lié à Pages avec le binding `DB`.
 - Aucun binding R2 n'est requis dans la version Plan B.
 - Configurer `AUTH_RATE_LIMIT_PEPPER` comme secret Pages d'au moins 32 caractères aléatoires.
-- Appliquer `migrations/0001_initial.sql` à une base D1 neuve. Ne pas rejouer cette migration sur une base existante issue de l'ancien schéma PR2 ; préparer une migration `0002` après inspection.
+- Appliquer `migrations/0001_initial.sql` uniquement à une base D1 neuve. Pour le schéma existant inspecté (`admin_users`, son index et ses deux triggers), utiliser `migrations/0002_add_photo_admin.sql` après validation des tests de mise à niveau. Ne jamais rejouer `0001` sur cette base. `0002` préserve les objets `admin_users` existants et conserve la protection stricte des développeurs.
 - Cloudflare Access / Zero Trust pourra être ajouté plus tard comme couche complémentaire sans remplacer l'authentification D1.
 
 
@@ -84,3 +84,7 @@ Les tests vérifient les deux rôles, la protection du compte développeur, l'im
 - La ligne du compte est conservée comme tombstone afin de préserver les clés étrangères des photos et l'attribution des événements d'audit. L'adresse personnelle n'est plus affichée ; l'interface indique « Compte supprimé ».
 - Chaque suppression ajoute un événement `admin_deleted` au journal append-only. La suppression ne détruit donc pas l'historique de responsabilité.
 - La vérification du rôle est effectuée dans Pages Functions, pas seulement dans l'interface. La base protège séparément le dernier développeur actif.
+
+## Migration additive 0002 — validation
+
+La migration `0002_add_photo_admin.sql` est destinée exclusivement au schéma existant inspecté et fait l'objet d'un test SQLite distinct qui vérifie la conservation des objets `admin_users` et de la protection stricte des développeurs. Elle ne doit pas être exécutée sur D1 avant revue, CI verte et nouvelle vérification de l'inventaire.
