@@ -15,6 +15,7 @@ export async function onRequestPost(context) {
   if (!admin) return json({ error: "Authentification requise." }, 401);
   let body;
   try { body = await context.request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Requête invalide." }, 400);
   const email = String(body.email || "").trim().toLowerCase();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return json({ error: "Adresse e-mail invalide." }, 400);
