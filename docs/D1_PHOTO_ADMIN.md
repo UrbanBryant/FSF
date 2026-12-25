@@ -7,7 +7,7 @@ Ce document décrit le schéma initial et son extension pour l'administration in
 Deux rôles sont utilisés :
 
 - Un compte Développeur : identifiant interne primary_admin, responsable du contrôle final et seul rôle autorisé à désactiver un Administrateur ou à supprimer définitivement une photo.
-- Jusqu'à trois comptes Administrateur : identifiant interne technical_admin. Ils peuvent gérer les photos, créer des comptes Administrateur et renouveler le code d'un autre Administrateur, mais ne peuvent désactiver aucun compte.
+- Jusqu'à trois comptes Administrateur : identifiant interne technical_admin. Ils peuvent gérer les photos, créer des comptes Administrateur et renouveler le code d'un autre Administrateur ou leur propre code, mais ne peuvent désactiver aucun compte.
 - Le compte Développeur ne peut pas être désactivé ou rétrogradé par les opérations ordinaires.
 - Les comptes sont désactivés, jamais supprimés, afin de préserver l'attribution de l'historique.
 - Les photos sont créées en brouillon. La publication exige un consentement confirmé et un texte alternatif descriptif.
