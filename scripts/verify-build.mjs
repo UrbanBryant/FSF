@@ -14,6 +14,7 @@ const sourceContent = JSON.parse(await readFile(path.join(process.cwd(), "site",
 const stylesheet = await readFile(path.join(process.cwd(), "site", "assets", "site.css"), "utf8");
 if (!stylesheet.includes("@media(max-width:760px)")) throw new Error("Missing mobile responsive layout breakpoint");
 if (!stylesheet.includes(":focus-visible")) throw new Error("Missing visible keyboard focus styles");
+if (!stylesheet.includes(".brand span{font-size:clamp(2rem,5vw,3.2rem)")) throw new Error("Institution header must match the homepage title scale");
 
 for (const locale of locales) {
   if (sourceContent[locale]?.site !== localizedNames[locale]) throw new Error(`Institution name is not localized correctly: ${locale}`);
@@ -141,6 +142,13 @@ if (routes.include.includes("/*")) throw new Error("Pages Functions must not run
 
 const redirect = await readFile(path.join(root, "_redirects"), "utf8");
 if (!redirect.includes("/ /fr/ 302")) throw new Error("Missing French default redirect");
+await access(path.join(root, "admin", "index.html"));
+try {
+  await access(path.join(root, "admin", "hash-generator.html"));
+  throw new Error("Local password hash utility must not be published");
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 try {
   await access(path.join(root, "admin.html"));
   throw new Error("Admin page must not be in public build");
