@@ -11,9 +11,6 @@ export async function onRequestPost(context) {
   if (target.role !== "technical_admin") {
     return json({ error: "Le code du Développeur nécessite une procédure de récupération dédiée." }, 403);
   }
-  if (target.id === admin.id) {
-    return json({ error: "Pour renouveler votre propre code, demandez au Développeur ou utilisez la procédure de récupération." }, 409);
-  }
   if (target.active !== 1) return json({ error: "Le compte doit être actif pour renouveler son code." }, 409);
 
   const accessKey = generateSecret();
@@ -24,8 +21,8 @@ export async function onRequestPost(context) {
       "UPDATE admin_users SET access_key_hash = ?, access_key_rotated_at = ?, updated_at = ? WHERE id = ?"
     ).bind(keyHash, now, now, target.id),
     context.env.DB.prepare(
-      "UPDATE auth_sessions SET revoked_at = ? WHERE admin_id = ? AND revoked_at IS NULL"
-    ).bind(now, target.id),
+      "UPDATE auth_sessions SET revoked_at = ? WHERE admin_id = ? AND revoked_at IS NULL AND id <> ?"
+    ).bind(now, target.id, context.data.sessionId),
     context.env.DB.prepare(
       "INSERT INTO audit_events (id, actor_id, action, target_admin_id) VALUES (?, ?, 'admin_key_rotated', ?)"
     ).bind(newId(), admin.id, target.id)
