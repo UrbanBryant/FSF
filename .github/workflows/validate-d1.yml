@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, feat/fsf-photo-admin-pages-functions]
   push:
-    branches: [fix/fsf-d1-additive-0002-developer-protection]
+    branches: [fix/fsf-d1-additive-0002-developer-protection, fix/fsf-session-revocation-atomic-audit]
 
 permissions:
   contents: read
