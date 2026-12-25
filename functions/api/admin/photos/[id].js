@@ -33,7 +33,7 @@ export async function onRequestPatch(context) {
 export async function onRequestDelete(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Authentification requise." }, 401);
-  const photo = await context.env.DB.prepare("SELECT id, status FROM photos WHERE id = ? LIMIT 1").bind(context.params.id).first();
+  const photo = await context.env.DB.prepare("SELECT id, status, developer_review_required FROM photos WHERE id = ? LIMIT 1").bind(context.params.id).first();
   if (!photo) return json({ error: "Photo introuvable." }, 404);
   if (photo.developer_review_required === 1) return json({ error: "Cette photo est déjà dans la file de vérification du développeur." }, 409);
   const now = new Date().toISOString();
