@@ -50,13 +50,14 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
         "developer unexpectedly disabled",
     )
 
-    # Multiple developers are supported; one may be deactivated while another remains active.
+    # Multiple developer accounts are supported; deleting one must leave another active.
     db.execute(
         "INSERT INTO admin_users(id,email,role) VALUES(?,?,?)",
         ("dev2", "developer2@example.org", "developer"),
     )
-    db.execute("UPDATE admin_users SET active=0 WHERE id='dev2'")
-    assert db.execute("SELECT active FROM admin_users WHERE id='dev2'").fetchone()[0] == 0
+    assert db.execute("SELECT COUNT(*) FROM admin_users WHERE role='developer' AND active=1").fetchone()[0] == 2
+    db.execute("DELETE FROM admin_users WHERE id='dev2'")
+    assert db.execute("SELECT COUNT(*) FROM admin_users WHERE role='developer' AND active=1").fetchone()[0] == 1
 
     indexes = {row[1] for row in db.execute("PRAGMA index_list('admin_users')")}
     assert "admin_users_role_active" in indexes
