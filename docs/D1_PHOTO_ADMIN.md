@@ -5,9 +5,9 @@
 La première version utilise exactement deux rôles :
 
 - `developer` (Développeur) : rôle du propriétaire et des personnes de confiance chargées de la supervision technique. Il peut tout faire, désactiver des comptes administrateurs, republier les photos mises en vérification et supprimer définitivement des photos.
-- `admin` (Administrateur) : peut gérer les photos, ajouter, modifier, publier, retirer de la galerie et envoyer une photo en brouillon à la file de vérification développeur. Il peut créer d'autres comptes administrateurs, mais ne peut désactiver aucun compte administrateur.
+- `admin` (Administrateur) : peut gérer les photos, ajouter, modifier, publier, retirer de la galerie et envoyer une photo en brouillon à la file de vérification développeur. Il peut créer d'autres comptes administrateurs, mais ne peut ni désactiver ni supprimer un compte.
 
-Les comptes développeur sont créés manuellement dans D1 par le propriétaire. L'interface de gestion crée uniquement des comptes `admin`. La route de désactivation refuse systématiquement un acteur qui n'est pas développeur, et refuse la désactivation d'un compte développeur.
+Les comptes développeur sont créés manuellement dans D1 par le propriétaire. L'interface de gestion crée uniquement des comptes `admin`. Les routes de gestion vérifient le rôle `developer` côté serveur.
 
 ## Authentification
 
@@ -18,7 +18,7 @@ Les comptes développeur sont créés manuellement dans D1 par le propriétaire.
 - Cookie de session `HttpOnly; Secure; SameSite=Strict; Path=/`, expiration de 12 heures.
 - Cinq échecs sur 15 minutes déclenchent une limitation temporaire.
 - Les mutations contrôlent Origin et refusent les requêtes cross-site.
-- Désactiver un administrateur révoque toutes ses sessions.
+- Désactiver ou supprimer un administrateur révoque toutes ses sessions.
 
 ## Premier compte développeur
 
@@ -75,3 +75,12 @@ Les tests vérifient les deux rôles, la protection du compte développeur, l'im
 - Le développeur peut également révoquer toutes les sessions d'un administrateur sans changer son mot de passe.
 - Les opérations de réinitialisation et de révocation sont contrôlées côté Pages Functions : un compte administrateur ne peut pas les appeler, même en modifiant l'interface.
 - La désactivation d'un compte administrateur par le développeur révoque également toutes ses sessions.
+
+## Suppression des comptes administrateurs
+
+- Seul un compte `developer` peut supprimer un compte `admin`. Un compte `admin` ne peut ni supprimer ni désactiver d'autres comptes.
+- Un développeur ne peut pas supprimer son propre compte depuis cette interface. Le schéma protège également le dernier compte développeur actif contre la désactivation, la rétrogradation ou la suppression.
+- La suppression d'un compte administrateur est une suppression logique irréversible : l'adresse e-mail est remplacée par une adresse technique `@invalid.invalid`, les données de mot de passe sont effacées, le compte est désactivé et toutes ses sessions sont révoquées.
+- La ligne du compte est conservée comme tombstone afin de préserver les clés étrangères des photos et l'attribution des événements d'audit. L'adresse personnelle n'est plus affichée ; l'interface indique « Compte supprimé ».
+- Chaque suppression ajoute un événement `admin_deleted` au journal append-only. La suppression ne détruit donc pas l'historique de responsabilité.
+- La vérification du rôle est effectuée dans Pages Functions, pas seulement dans l'interface. La base protège séparément le dernier développeur actif.
