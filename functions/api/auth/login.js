@@ -13,6 +13,8 @@ const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILURES = 10;
 
 async function registerFailure(db, ipHash, now) {
+  await db.prepare("DELETE FROM auth_login_attempts WHERE updated_at <= ?")
+    .bind(new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()).run();
   const current = await db.prepare(
     "SELECT failures, window_started_at FROM auth_login_attempts WHERE ip_hash = ? LIMIT 1"
   ).bind(ipHash).first();
