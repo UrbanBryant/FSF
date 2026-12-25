@@ -17,10 +17,11 @@ export async function onRequestGet(context) {
     params.push(status);
   }
   const where = conditions.length ? " WHERE " + conditions.join(" AND ") : "";
-  const result = await context.env.DB.prepare(
+  const statement = context.env.DB.prepare(
     "SELECT id, caption, alt_text, status, consent_confirmed, developer_only, file_size_bytes, width_px, height_px, created_at, published_at " +
     "FROM photos" + where + " ORDER BY created_at DESC LIMIT 200"
-  ).bind(...params).all();
+  );
+  const result = params.length ? await statement.bind(...params).all() : await statement.all();
   return json({ photos: result.results || [] });
 }
 
