@@ -151,19 +151,32 @@ with tempfile.NamedTemporaryFile(suffix=".sqlite") as tmp:
         "photo flagged for developer review unexpectedly remained publicly published",
     )
 
-    # Accounts are deactivated, never deleted; developer account is protected.
+    # The last active developer cannot be deactivated or deleted.
+    expect_integrity_error(
+        db,
+        "UPDATE admin_users SET active=0 WHERE id='dev1'",
+        (),
+        "the last active developer unexpectedly became inactive",
+    )
     expect_integrity_error(
         db,
         "DELETE FROM admin_users WHERE id='dev1'",
         (),
-        "developer account row unexpectedly deleted",
+        "the last active developer unexpectedly was deleted",
     )
-    expect_integrity_error(
-        db,
-        "DELETE FROM admin_users WHERE id='admin1'",
-        (),
-        "admin account row unexpectedly deleted",
+
+    # Account removal through the developer-only API is logical: credentials are erased
+    # while the row remains to preserve immutable audit/photo foreign-key references.
+    db.execute(
+        "UPDATE admin_users SET email=?,active=0,password_salt='',password_hash='' WHERE id=?",
+        ("deleted+admin1@invalid.invalid", "admin1"),
     )
+    assert db.execute(
+        "SELECT active,email,password_hash FROM admin_users WHERE id='admin1'"
+    ).fetchone() == (0, "deleted+admin1@invalid.invalid", "")
+    assert db.execute(
+        "SELECT target_admin_id FROM audit_events WHERE id='event-admin-created'"
+    ).fetchone()[0] == "admin1"
 
     # New photo rows must begin as drafts.
     expect_integrity_error(
