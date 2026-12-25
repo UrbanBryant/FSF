@@ -19,7 +19,7 @@
     <h1>Connexion à l'administration</h1>
     <p id="auth-status" class="session" role="status">Vérification de l'initialisation…</p>
     <div id="setup-help" hidden>
-      <h2>Créer le premier compte principal</h2>
+      <h2>Créer le premier compte développeur</h2>
       <p class="help">L'initialisation publique est volontairement désactivée. Utilisez le générateur local, puis exécutez la commande SQL vous-même dans la Console D1.</p>
       <p><a href="/admin/hash-generator.html">Ouvrir le générateur PBKDF2 pour D1</a></p>
     </div>
@@ -65,7 +65,7 @@
       <p class="help">Seul le principal crée et désactive les comptes. Chaque compte dispose de son propre mot de passe. Trois comptes techniques au maximum ; les comptes éditeurs ne sont pas soumis à cette limite.</p>
       <form id="admin-form" class="admin-form">
         <label class="field"><span>Adresse e-mail</span><input id="admin-email" type="email" maxlength="254" required></label>
-        <label class="field"><span>Rôle</span><select id="admin-role"><option value="technique">Technique</option><option value="editeur">Éditeur</option></select></label>
+        
         <label class="field"><span>Mot de passe initial (12 caractères minimum)</span><input id="admin-password" type="password" minlength="12" maxlength="256" required></label>
         <button type="submit">Créer le compte</button>
       </form>
