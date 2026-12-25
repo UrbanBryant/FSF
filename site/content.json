@@ -1,6 +1,6 @@
 {
   "fr": {
-    "site": "FRATERNITÉ SANS FRONTIÈRES BURUNDI",
+    "site": "Fraternité sans Frontières Burundi",
     "nav": {
       "home": "Accueil",
       "project": "Le projet",
@@ -126,6 +126,24 @@
             "title": "Un réseau de solidarité internationale",
             "text": [
               "Fraternidade sem Fronteiras est née à Campo Grande, au Brésil. Le réseau présente notamment des actions au Mozambique, à Madagascar, au Malawi avec Nação Ubuntu et au Sénégal avec Chemin du Futur."
+            ],
+            "links": [
+              {
+                "label": "Acolher Moçambique",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acolher-mocambique/"
+              },
+              {
+                "label": "Ação Madagascar",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acao-madagascar/"
+              },
+              {
+                "label": "Nação Ubuntu — Malawi",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/nacao-ubuntu/"
+              },
+              {
+                "label": "Chemin du Futur — Sénégal",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2016/08/19/chemin-du-futur-caminho-do-futuro/"
+              }
             ]
           }
         ]
@@ -264,7 +282,7 @@
     }
   },
   "en": {
-    "site": "FRATERNITÉ SANS FRONTIÈRES BURUNDI",
+    "site": "Fraternity Without Borders Burundi",
     "nav": {
       "home": "Home",
       "project": "The project",
@@ -390,6 +408,24 @@
             "title": "An international solidarity network",
             "text": [
               "Fraternidade sem Fronteiras was founded in Campo Grande, Brazil. The network presents initiatives in Mozambique, Madagascar, Malawi through Nação Ubuntu, and Senegal through Chemin du Futur."
+            ],
+            "links": [
+              {
+                "label": "Acolher Moçambique",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acolher-mocambique/"
+              },
+              {
+                "label": "Ação Madagascar",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acao-madagascar/"
+              },
+              {
+                "label": "Nação Ubuntu — Malawi",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/nacao-ubuntu/"
+              },
+              {
+                "label": "Chemin du Futur — Senegal",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2016/08/19/chemin-du-futur-caminho-do-futuro/"
+              }
             ]
           }
         ]
@@ -528,7 +564,7 @@
     }
   },
   "pt": {
-    "site": "FRATERNITÉ SANS FRONTIÈRES BURUNDI",
+    "site": "Fraternidade sem Fronteiras Burundi",
     "nav": {
       "home": "Início",
       "project": "O projeto",
@@ -654,6 +690,24 @@
             "title": "Uma rede internacional de solidariedade",
             "text": [
               "A Fraternidade sem Fronteiras nasceu em Campo Grande, no Brasil. A rede apresenta iniciativas em Moçambique, Madagascar, Malawi por meio da Nação Ubuntu e Senegal por meio do Chemin du Futur."
+            ],
+            "links": [
+              {
+                "label": "Acolher Moçambique",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acolher-mocambique/"
+              },
+              {
+                "label": "Ação Madagascar",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acao-madagascar/"
+              },
+              {
+                "label": "Nação Ubuntu — Malawi",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/nacao-ubuntu/"
+              },
+              {
+                "label": "Chemin du Futur — Senegal",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2016/08/19/chemin-du-futur-caminho-do-futuro/"
+              }
             ]
           }
         ]
