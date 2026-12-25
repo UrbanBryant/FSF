@@ -28,8 +28,8 @@ BEGIN
   SELECT RAISE(ABORT, 'administrator IDs are immutable');
 END;
 
--- Keep at least one active developer account. Other developer accounts may be
--- deactivated only when another active developer remains.
+-- Developer accounts are required to remain active by the table CHECK constraint.
+-- This guard also protects the last active developer if that constraint is relaxed later.
 DROP TRIGGER IF EXISTS developer_cannot_be_demoted_or_disabled;
 CREATE TRIGGER IF NOT EXISTS developer_last_active_guard
 BEFORE UPDATE OF role, active ON admin_users
