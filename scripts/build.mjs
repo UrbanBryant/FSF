@@ -15,8 +15,9 @@ function esc(value) {
 function renderSections(sections) {
   return (sections ?? []).map(section => {
     const paragraphs = (section.text ?? []).map(t => `<p>${esc(t)}</p>`).join("");
+    const links = (section.links ?? []).map(link => `<p class="source-link"><a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a></p>`).join("");
     const cards = section.cards ? `<div class="cards">${section.cards.map(([title,body]) => `<article class="card"><h3>${esc(title)}</h3><p>${esc(body)}</p></article>`).join("")}</div>` : "";
-    return `<section class="content"><h2>${esc(section.title)}</h2>${paragraphs}${cards}</section>`;
+    return `<section class="content"><h2>${esc(section.title)}</h2>${paragraphs}${links}${cards}</section>`;
   }).join("");
 }
 function renderNav(locale, current, data) {
