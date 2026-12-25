@@ -25,7 +25,7 @@ Deux rôles seulement sont utilisés :
 | Rôle affiché | Valeur interne | Autorisations |
 |---|---|---|
 | Développeur | primary_admin | Gérer les photos, gérer les comptes administrateurs, renouveler leurs codes, republier les photos retirées, supprimer définitivement |
-| Administrateur | technical_admin | Ajouter, modifier, publier et retirer les photos ; ne peut ni créer, ni désactiver, ni renouveler les comptes |
+| Administrateur | technical_admin | Gérer les photos, créer des comptes Administrateur et renouveler le code d'un autre Administrateur ; ne peut pas désactiver un compte |
 
 Le Développeur ne peut pas être désactivé par les opérations ordinaires de l'application. Trois comptes Administrateur au maximum peuvent être créés.
 
