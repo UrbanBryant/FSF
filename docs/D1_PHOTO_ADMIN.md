@@ -1,58 +1,66 @@
-# Schéma D1 — administration photo FSF Burundi
+# Administration photo FSF Burundi — schéma D1
 
-Cette migration prépare la base Cloudflare D1 utilisée par le site Pages. Elle ne crée pas automatiquement la base ni le binding Cloudflare.
+## Rôles
 
-## Comptes et rôles
+La première version utilise exactement deux rôles :
 
-- `principal` : un seul compte, seul habilité à créer et désactiver les autres comptes.
-- `technique` : au maximum trois comptes ; peut ajouter des photos et gérer les brouillons, mais ne peut pas publier ni retirer une publication.
-- `editeur` : peut modifier les métadonnées et publier/retirer les photos, mais ne peut pas créer ni désactiver des administrateurs et ne peut pas supprimer les photos.
-- Les comptes désactivés sont conservés pour préserver l'historique d'audit.
-- Les mots de passe sont stockés sous forme de hash PBKDF2-SHA-256 avec sel aléatoire individuel et nombre d'itérations. Aucun mot de passe en clair ne doit être stocké dans D1.
+- `developer` (Développeur) : rôle du propriétaire et des personnes de confiance chargées de la supervision technique. Il peut tout faire, désactiver des comptes administrateurs, republier les photos mises en vérification et supprimer définitivement des photos.
+- `admin` (Administrateur) : peut gérer les photos, ajouter, modifier, publier, retirer de la galerie et envoyer une photo en brouillon à la file de vérification développeur. Il peut créer d'autres comptes administrateurs, mais ne peut désactiver aucun compte administrateur.
 
-## Tables d'authentification
+Les comptes développeur sont créés manuellement dans D1 par le propriétaire. L'interface de gestion crée uniquement des comptes `admin`. La route de désactivation refuse systématiquement un acteur qui n'est pas développeur, et refuse la désactivation d'un compte développeur.
 
-- `admin_users` : identité, rôle, statut actif et hash du mot de passe.
-- `admin_sessions` : empreinte SHA-256 des jetons de session aléatoires, date d'expiration et identifiant du compte.
-- `auth_attempts` : fingerprint HMAC e-mail/IP et compteurs de tentatives ; aucune adresse IP brute n'est stockée.
-- Le cookie de session est HttpOnly, Secure, SameSite=Strict, Path=/ et expire après 12 heures.
-- Les sessions expirées et celles d'un compte désactivé sont refusées. La désactivation d'un compte révoque ses sessions.
-- Les mutations sont protégées par contrôle Origin et refus des requêtes cross-site.
+## Authentification
 
-## Création du premier principal
+- `admin_users` contient l'identité, le rôle, le statut actif et le hash PBKDF2-SHA-256 avec sel individuel.
+- Aucun mot de passe en clair n'est enregistré dans D1.
+- `admin_sessions` stocke uniquement l'empreinte SHA-256 des jetons de session aléatoires.
+- `auth_attempts` conserve un fingerprint HMAC e-mail/IP et le compteur d'échecs ; aucune adresse IP brute n'est stockée.
+- Cookie de session `HttpOnly; Secure; SameSite=Strict; Path=/`, expiration de 12 heures.
+- Cinq échecs sur 15 minutes déclenchent une limitation temporaire.
+- Les mutations contrôlent Origin et refusent les requêtes cross-site.
+- Désactiver un administrateur révoque toutes ses sessions.
 
-Ne pas créer de formulaire public ouvert qui permettrait au premier visiteur de s'approprier le compte principal.
+## Premier compte développeur
 
-Le propriétaire génère le sel et le hash PBKDF2 localement dans son navigateur via `/admin/hash-generator.html`, copie la commande SQL générée, puis l'exécute lui-même dans Workers & Pages > D1 > base FSF > Console. Le mot de passe n'est pas transmis au serveur et l'assistant ne le reçoit pas.
+Ne pas laisser un formulaire public créer le premier développeur. Le propriétaire génère le sel et le hash PBKDF2 localement dans son navigateur via `/admin/hash-generator.html`, copie la commande SQL produite et l'exécute lui-même dans Workers & Pages > D1 > base FSF > Console.
 
-La migration limite la base à un seul rôle `principal`. La création manuelle SQL est donc à usage unique.
+Le mot de passe ne quitte pas le navigateur. Le générateur insère le rôle `developer`. Ne jamais partager la commande SQL générée, car elle contient le hash d'authentification.
 
-## Photos et stockage D1-BLOB
+## Suppression et conservation des photos
 
-- Les images sont des JPEG optimisés, stockés dans `photos.image_blob` avec leurs métadonnées.
-- Les nouveaux éléments sont toujours des brouillons.
-- La publication exige `consent_confirmed = 1`, un texte alternatif descriptif et une date de publication.
-- Les photos publiques sont délivrées uniquement après interrogation D1 vérifiant le statut publié et le consentement.
-- Les identifiants sont immuables ; les événements d'audit sont append-only.
-- Les colonnes de métadonnées n'acceptent pas de noms d'enfants, de dossiers individuels, de données médicales ou d'adresses précises.
+Il existe trois actions distinctes :
 
-D1 impose une limite maximale de 2 000 000 octets par BLOB ou ligne. Les fichiers photo produits par l'API doivent rester sous 500 000 octets. Cette solution est temporaire et adaptée à une petite galerie ; D1 n'est pas un stockage objet. Les quotas de lecture/écriture du niveau gratuit s'appliquent aux téléchargements d'images.
+1. **Retirer une publication** : la photo quitte la galerie publique, son statut devient `draft`, son BLOB, ses métadonnées et sa confirmation de consentement sont conservés, et `developer_review_required` passe à 1.
+2. **Envoyer une photo en brouillon au développeur** : même conservation, même drapeau de vérification. Un administrateur ne détruit jamais le fichier.
+3. **Supprimer définitivement** : seule une personne ayant le rôle `developer` peut appeler l'endpoint dédié. Cette opération supprime le BLOB et la fiche D1, et ajoute un événement d'audit.
 
-## Exécution des tests
+Une photo avec `developer_review_required = 1` ne peut pas être republiée par un administrateur. Un développeur peut la contrôler, la republier si le retrait était une erreur, ou la supprimer définitivement.
 
-Avec Python 3 :
+La publication exige toujours une confirmation de consentement, un texte alternatif descriptif et une date de publication. Le retrait conserve la preuve de consentement afin de permettre la républication après vérification. Si le consentement est invalide ou retiré, le développeur doit modifier explicitement son état avant toute publication.
+
+## Stockage provisoire D1-BLOB
+
+- Les JPEG optimisés sont stockés dans `photos.image_blob`.
+- Les nouveaux uploads sont toujours créés en brouillon.
+- Les routes publiques servent uniquement les photos `published` avec consentement confirmé et texte alternatif.
+- Les fichiers ne doivent pas contenir d'informations personnelles identifiantes sur les enfants.
+- L'identifiant photo est immuable et le journal d'audit est append-only.
+
+D1 limite la taille d'un BLOB/ligne à 2 000 000 octets. Le pipeline limite les dérivés à moins de 500 000 octets. D1 est une solution temporaire de petite galerie, pas un stockage objet. Une migration vers R2 sera préférable à plus grande échelle.
+
+## Tests
 
 ```sh
 python3 tests/test_d1_schema.py
+npm test
 ```
 
-Les tests utilisent SQLite localement. Ils vérifient les limites de rôles, les comptes principaux protégés, les identifiants stables, les événements d'audit immuables, les règles de publication, les limites des photos et les relations par identifiant.
+Les tests vérifient les deux rôles, la protection du compte développeur, l'immutabilité des identifiants, la conservation des photos retirées en brouillon, les prérequis de publication, les limites d'image et l'audit append-only.
 
 ## Déploiement
 
-- Base D1 liée à Pages sous le nom exact `DB`.
-- Aucun binding R2 n'est requis.
-- Configurer `AUTH_RATE_LIMIT_PEPPER` comme variable secrète Pages, d'au moins 32 caractères aléatoires.
-- Appliquer `migrations/0001_initial.sql` une seule fois.
-- Les Pages Functions ne doivent être invoquées que pour `/admin/*`, `/api/auth/*`, `/api/admin/*` et `/api/gallery/*`.
-- Cloudflare Access / Zero Trust pourra être ajouté plus tard comme couche supplémentaire devant cette authentification, sans remplacer les rôles D1 ni les sessions.
+- D1 lié à Pages avec le binding `DB`.
+- Aucun binding R2 n'est requis dans la version Plan B.
+- Configurer `AUTH_RATE_LIMIT_PEPPER` comme secret Pages d'au moins 32 caractères aléatoires.
+- Appliquer `migrations/0001_initial.sql` à une base D1 neuve. Ne pas rejouer cette migration sur une base existante issue de l'ancien schéma PR2 ; préparer une migration `0002` après inspection.
+- Cloudflare Access / Zero Trust pourra être ajouté plus tard comme couche complémentaire sans remplacer l'authentification D1.
