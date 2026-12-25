@@ -28,17 +28,13 @@ BEGIN
   SELECT RAISE(ABORT, 'administrator IDs are immutable');
 END;
 
--- Developer accounts are required to remain active by the table CHECK constraint.
--- This guard also protects the last active developer if that constraint is relaxed later.
-DROP TRIGGER IF EXISTS developer_cannot_be_demoted_or_disabled;
-CREATE TRIGGER IF NOT EXISTS developer_last_active_guard
+-- Strict developer protection: no developer can be demoted or disabled,
+-- even when multiple active developer accounts exist.
+CREATE TRIGGER IF NOT EXISTS developer_cannot_be_demoted_or_disabled
 BEFORE UPDATE OF role, active ON admin_users
-WHEN OLD.role = 'developer'
-  AND OLD.active = 1
-  AND (NEW.role <> 'developer' OR NEW.active <> 1)
-  AND (SELECT COUNT(*) FROM admin_users WHERE role = 'developer' AND active = 1) <= 1
+WHEN OLD.role = 'developer' AND (NEW.role <> 'developer' OR NEW.active <> 1)
 BEGIN
-  SELECT RAISE(ABORT, 'at least one active developer account must remain');
+  SELECT RAISE(ABORT, 'developer accounts cannot be demoted or disabled through admin management');
 END;
 
 CREATE TRIGGER IF NOT EXISTS developer_last_active_delete_guard
@@ -49,11 +45,6 @@ WHEN OLD.role = 'developer'
 BEGIN
   SELECT RAISE(ABORT, 'the last active developer account cannot be deleted');
 END;
-
--- Account deletion is authorized by the developer-only Pages Function endpoint.
--- The endpoint anonymizes credentials and revokes sessions while retaining the row
--- as an audit/photo foreign-key tombstone.
-DROP TRIGGER IF EXISTS admin_users_no_delete;
 
 CREATE TRIGGER IF NOT EXISTS admin_users_updated_at
 AFTER UPDATE ON admin_users
