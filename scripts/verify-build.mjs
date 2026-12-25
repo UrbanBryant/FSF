@@ -55,11 +55,12 @@ const requiredAddresses = [
 for (const address of requiredAddresses) {
   if (!serializedContent.includes(address)) throw new Error(`Missing corrected project location: ${address}`);
 }
-const forbiddenAddressFragments = [
-  "Kinindo — Avenue Buragane", "Kigobe, Avenue du Cinquantenaire", "Claver Karakura"
+const formerAddresses = [
+  "Kinindo — Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
+  "Kigobe — Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
 ];
-for (const oldAddress of forbiddenAddressFragments) {
-  if (serializedContent.includes(oldAddress)) throw new Error(`Obsolete project location remains: ${oldAddress}`);
+for (const address of formerAddresses) {
+  if (!serializedContent.includes(address)) throw new Error(`Missing complete former address: ${address}`);
 }
 
 for (const locale of locales) {
@@ -89,7 +90,9 @@ for (const locale of locales) {
   if (!contactHtml.includes(escapedGoogleLocationUrl)) throw new Error(`Missing Google location link in ${locale} contact page`);
   if (!contactHtml.includes(googleMapsLogo) || !contactHtml.includes('class="with-logo"')) throw new Error(`Missing Google Maps logo below the current address in ${locale}`);
   if (!contactHtml.includes(locale === "fr" ? "RN5, Route Bujumbura–Cibitoke" : locale === "en" ? "RN5, Bujumbura–Cibitoke Road" : "RN5, Estrada Bujumbura–Cibitoke")) throw new Error(`New RN5 address is missing in ${locale}`);
-  if (contactHtml.includes("Kinindo") || contactHtml.includes("Kigobe") || contactHtml.includes("Avenue Buragane") || contactHtml.includes("Avenue du Cinquantenaire")) throw new Error(`Former address remains on public contact page in ${locale}`);
+  for (const formerAddress of ["Kinindo", "Kigobe", "Avenue Buragane", "Avenue du Cinquantenaire"]) {
+    if (!contactHtml.includes(formerAddress)) throw new Error(`Former address is missing from public contact page in ${locale}: ${formerAddress}`);
+  }
   if (!contactHtml.includes('target="_blank"') || !contactHtml.includes('rel="noopener noreferrer"')) {
     throw new Error(`Google location link is missing safe external-link attributes in ${locale}`);
   }
