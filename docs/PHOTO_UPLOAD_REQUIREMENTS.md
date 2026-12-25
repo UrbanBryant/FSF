@@ -1,6 +1,6 @@
 # Exigences de traitement des photos — FSF Burundi
 
-Ce document fixe les critères d'acceptation de la future administration photo. Il décrit un comportement attendu ; il ne signifie pas que l'interface d'administration ou le traitement d'images sont déjà disponibles.
+Ce document fixe les critères d'acceptation de l'administration photo FSF. Dans la PR #8, le traitement navigateur JPEG/PNG, l'aperçu et la validation/réencodage serveur du dérivé sont implémentés. La recette sur de vrais téléphones Android, la vérification du BLOB réellement enregistré dans D1 et la mesure CPU sur le forfait Cloudflare cible restent à effectuer avant activation.
 
 ## Compression obligatoire dans le navigateur
 
@@ -45,4 +45,4 @@ Le test doit vérifier le fichier réellement reçu côté stockage, et non uniq
 
 La conversion HEIC/HEIF nécessite une dépendance fiable, explicitement intégrée au projet et couverte par des tests sur appareils mobiles. Tant que ce support n'est pas validé, le format doit être refusé avec un message clair plutôt que transmis sans conversion.
 
-**État à la date de ce PR : exigences documentées uniquement.** L'interface, la bibliothèque de traitement, les contrôles serveur et les tests mobiles restent à développer avant toute publication de photos.
+**État dans la PR #8 :** le traitement navigateur JPEG/PNG, l'aperçu et le contrôle serveur du JPEG traité sont implémentés. Le serveur reçoit uniquement le dérivé compressé, jamais le fichier original ; il effectue un décodage complet, réencode les pixels, puis vérifie les dimensions, la structure et la taille du résultat. HEIC/HEIF reste refusé. Les essais sur vrais appareils Android (original de plus de 4 Mo, orientations EXIF 6/8), la vérification du fichier final réellement enregistré dans D1 et la mesure CPU en environnement Pages restent obligatoires avant activation.

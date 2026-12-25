@@ -2,9 +2,9 @@ name: Validate Cloudflare Pages build
 
 on:
   pull_request:
-    branches: [main]
+    branches: [fix/fsf-password-auth-d1-photo-storage, main, feat/fsf-photo-admin-pages-functions]
   push:
-    branches: [feat/cloudflare-pages-migration]
+    branches: [fix/fsf-d1-migration-legacy-idempotency, feat/cloudflare-pages-migration, fix/fsf-d1-additive-0002-developer-protection]
 
 permissions:
   contents: read
@@ -19,5 +19,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Build and verify static site
+      - name: Install pinned runtime and test dependencies
+        run: npm install --no-package-lock --ignore-scripts --no-audit --no-fund
+      - name: Build and verify static site and JPEG codec
         run: npm test

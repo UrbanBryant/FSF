@@ -12,7 +12,7 @@ Prérequis : Node.js 20 ou supérieur.
 npm test
 ```
 
-La commande génère 21 pages statiques dans `dist/` (7 pages × 3 langues), puis vérifie les chemins, les métadonnées de langue, le nom institutionnel officiel dans les trois langues, les adresses de contact, la redirection par défaut et l'absence d'une page d'administration publique.
+La commande génère 21 pages statiques dans `dist/` (7 pages × 3 langues), puis vérifie les chemins, les métadonnées de langue, le nom institutionnel officiel dans les trois langues, les adresses de contact, la redirection par défaut, la page de connexion et le générateur PBKDF2 `noindex` qui calcule exclusivement dans le navigateur.
 
 ## Configuration Cloudflare Pages
 
@@ -30,7 +30,7 @@ Pages publie uniquement le contenu généré dans `dist/`. Les sources et script
 - Aucune configuration Wrangler/Workers n'est conservée dans cette branche.
 - Le dépôt GitHub reste la source du code et de l'historique ; il n'est pas nécessaire de maintenir un Worker comme sauvegarde du code.
 - Le déploiement ou la suppression effective d'un service Worker déjà existant se gère dans le tableau de bord Cloudflare. Une modification du dépôt ne peut pas, à elle seule, arrêter ou supprimer un Worker déjà déployé.
-- L'administration photo et son API ne sont pas incluses dans le build public. Elles seront développées séparément après configuration et validation de Cloudflare Access, D1 et R2.
+- L'administration photo et son API sont fournies par des Pages Functions séparées du build statique public. La version Plan B utilise D1 et l'authentification locale par rôles ; Cloudflare Access / Zero Trust et R2 ne sont pas requis pour son démarrage. Voir `docs/PHOTO_ADMIN_DEPLOYMENT.md` pour la configuration, les limites et les vérifications restant à effectuer.
 
 Aucun identifiant de base de données, identifiant R2, secret, adresse privée ou jeton ne doit être stocké dans les fichiers publics.
 

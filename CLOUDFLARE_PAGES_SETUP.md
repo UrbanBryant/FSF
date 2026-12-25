@@ -32,19 +32,22 @@ Une Preview réussie d'une branche de PR ne signifie pas que la production `main
 - La suppression ou la désactivation d'un Worker déjà déployé doit être effectuée dans le tableau de bord Cloudflare. GitHub ne peut pas garantir cette opération et retirer les fichiers du dépôt ne désactive pas automatiquement un service déjà publié.
 - Après la fusion, vérifier dans Cloudflare que le service `fsf-burundi` est bien arrêté/supprimé et que le projet Pages est le seul hébergement public utilisé.
 
-## Administration photo — étape distincte
+## Administration photo — Plan B sans carte bancaire
 
-Avant de livrer l'administration photo :
+L'administration utilise Pages Functions + D1, sans Cloudflare Access / Zero Trust ni R2 pour cette première version.
 
-- Créer une base D1 distincte pour les métadonnées et les rôles.
-- Créer un bucket R2 privé pour les originaux et dérivés d'images.
-- Configurer Cloudflare Access pour la route d'administration et les API d'écriture.
-- Autoriser un administrateur principal et au maximum trois administrateurs techniques, avec vérification de rôle côté serveur.
-- Définir les identifiants des bindings D1/R2 dans l'environnement approprié sans les inscrire dans les fichiers publics.
-- Ajouter les migrations SQL et les fonctions API dans des PR distinctes, après validation de l'architecture et des ressources.
-- Tester la publication et la suppression avec une photo non identifiable, puis vérifier la galerie et la suppression effective du fichier R2.
+- Créer une base D1 gratuite et lier le projet Pages avec un binding nommé exactement `DB`.
+- Appliquer `migrations/0001_initial.sql` uniquement sur une base neuve. Si l'ancien schéma PR2 a déjà été appliqué, ne pas exécuter ce fichier par-dessus.
+- Définir `AUTH_RATE_LIMIT_PEPPER` comme variable secrète Pages (au moins 32 caractères aléatoires), sans l'inscrire dans Git.
+- Deux rôles seulement : `developer` et `admin`.
+- Le premier compte `developer` est créé manuellement dans D1 via `/admin/hash-generator.html` sur le site HTTPS. Le générateur calcule PBKDF2 dans le navigateur ; le mot de passe n'est envoyé à aucun serveur. La page est `noindex` et ne crée aucun compte côté serveur : seul le propriétaire peut exécuter le SQL dans la Console D1.
+- Les développeurs et administrateurs peuvent créer des comptes administrateurs. Seul un développeur peut les désactiver.
+- Les administrateurs peuvent gérer les photos et retirer une publication ; le fichier et le brouillon sont conservés pour vérification développeur. Seul le développeur peut supprimer définitivement ou republier un brouillon marqué pour vérification.
+- Les sessions sont stockées sous forme de hash en D1 et transmises par cookie HttpOnly, Secure, SameSite=Strict avec expiration de 12 heures.
+- Les photos sont temporairement conservées en BLOB D1. Aucun binding R2/PHOTOS n'est requis.
+- Cloudflare Access / Zero Trust et R2 pourront être ajoutés ultérieurement comme améliorations, sans remplacer l'authentification ni les rôles D1.
 
-Ne jamais publier la page d'administration avant que le contrôle d'accès soit actif et testé.
+D1 Free a des limites de stockage et de lecture/écriture ; le stockage BLOB est provisoire pour une petite galerie. Vérifier les quotas avant toute publication de volume important. Le pipeline de traitement côté serveur des originaux photo et les tests réels sur téléphone restent des prérequis distincts avant la production.
 
 ## Limites
 

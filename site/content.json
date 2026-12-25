@@ -10,58 +10,14 @@
       "support": "Soutenir",
       "contact": "Contact"
     },
-    "footer": "Ensemble, au-delà des frontières, pour la solidarité, l'éducation et l'espoir.",
+    "footer": "Ensemble, au-delà des frontières, pour la fraternité, l'éducation et l'espoir.",
     "pages": {
       "home": {
-        "title": "MISSÃO BURUNDI",
-        "description": "MISSÃO BURUNDI — accueil, protection et avenir pour les enfants déplacés de l'Est de la RDC au Burundi.",
-        "lead": "MISSÃO BURUNDI",
-        "intro": "MISSÃO BURUNDI est une initiative humanitaire de Fraternidade sem Fronteiras (FSF), organisation brésilienne. Le projet Órfãos do Congo accompagne au Burundi des enfants orphelins déplacés par les conflits armés dans l'Est de la République démocratique du Congo.",
-        "sections": [
-          {
-            "title": "Une urgence humaine à Bujumbura",
-            "text": [
-              "Plus de 300 enfants orphelins ou vulnérables, déplacés par les violences dans l'Est de la RDC, sont accueillis à Bujumbura avec leurs encadreurs.",
-              "Les besoins essentiels comprennent la protection, l'alimentation, les soins de santé, l'éducation et l'accompagnement psychosocial."
-            ]
-          },
-          {
-            "title": "Nos priorités",
-            "cards": [
-              [
-                "Protection de l'enfance",
-                "Un environnement d'accueil sûr et un accompagnement adapté."
-              ],
-              [
-                "Éducation",
-                "Scolarisation, apprentissage et soutien éducatif."
-              ],
-              [
-                "Santé et alimentation",
-                "Accès aux soins et réponse aux besoins nutritionnels."
-              ],
-              [
-                "Accompagnement psychosocial",
-                "Écoute et soutien respectueux du vécu de chaque enfant."
-              ],
-              [
-                "Réinsertion",
-                "Accompagnement vers des solutions durables et adaptées à chaque situation."
-              ],
-              [
-                "Bénévolat",
-                "Mobilisation de volontaires et de bénévoles aux côtés des équipes."
-              ]
-            ]
-          },
-          {
-            "title": "La solidarité au-delà des frontières",
-            "text": [
-              "Fraternidade sem Fronteiras est née à Campo Grande, au Brésil. Son action solidaire s'étend à plusieurs programmes en Afrique et au Brésil.",
-              "Parmi les programmes présentés par le réseau figurent Accueil Mozambique, Ação Madagascar, Nação Ubuntu au Malawi et Chemin du Futur au Sénégal."
-            ]
-          }
-        ],
+        "title": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO",
+        "description": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO — accueil, protection et avenir pour les enfants déplacés de l'Est de la RDC au Burundi.",
+        "lead": "Ensemble, au-delà des frontières, pour la fraternité, l'éducation et l'espoir.",
+        "intro": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO est une initiative humanitaire de Fraternidade sem Fronteiras (FSF), organisation brésilienne. Le projet accompagne au Burundi des enfants orphelins ou vulnérables déplacés par les conflits armés dans l'Est de la République démocratique du Congo.",
+        "sections": [],
         "cta": [
           "Découvrir les activités",
           "Nous contacter"
@@ -165,6 +121,30 @@
                 "url": "https://www.fraternidadesemfronteiras.org.br/"
               }
             ]
+          },
+          {
+            "title": "Un réseau de solidarité internationale",
+            "text": [
+              "Fraternidade sem Fronteiras est née à Campo Grande, au Brésil. Le réseau présente notamment des actions au Mozambique, à Madagascar, au Malawi avec Nação Ubuntu et au Sénégal avec Chemin du Futur."
+            ],
+            "links": [
+              {
+                "label": "Acolher Moçambique",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acolher-mocambique/"
+              },
+              {
+                "label": "Ação Madagascar",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acao-madagascar/"
+              },
+              {
+                "label": "Nação Ubuntu — Malawi",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/nacao-ubuntu/"
+              },
+              {
+                "label": "Chemin du Futur — Sénégal",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2016/08/19/chemin-du-futur-caminho-do-futuro/"
+              }
+            ]
           }
         ]
       },
@@ -179,14 +159,28 @@
             "text": [
               "Fraternité sans Frontières Burundi",
               "Bujumbura, Burundi",
-              "Les adresses des deux pôles ci-dessous sont celles publiées par la FSF. Veuillez confirmer le point de rendez-vous auprès de l'organisation avant tout déplacement."
+              "Veuillez confirmer le point de rendez-vous auprès de l'organisation avant tout déplacement."
             ]
           },
           {
-            "title": "Adresses des pôles répertoriés par la FSF",
+            "title": "Adresse actuelle",
             "text": [
-              "Pôle 1 — Kinindo : Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
-              "Pôle 2 — Kigobe : Claver Karakura, Avenue du Cinquantenaire, 8, Kigobe, Bujumbura, Burundi."
+              "RN5, Route Bujumbura–Cibitoke, Bujumbura, Burundi."
+            ],
+            "links": [
+              {
+                "label": "Ouvrir la nouvelle localisation sur Google Maps",
+                "url": "https://www.google.com/searchviewer/10?client=ms-android-samsung-ss&hs=ENuB&sca_esv=1f243556e8b9ed25&output=search&svid=CCYSESoPCg0vZy8xMW52OXRiMDcyGAo&sa=X&ved=2ahUKEwiWkcu3jOyYAxXNxQIHHcqnOtIQ1t4PegQIexAE",
+                "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Google_Maps_icon_%282026%29.svg/500px-Google_Maps_icon_%282026%29.svg.png",
+                "alt": "Google Maps"
+              }
+            ]
+          },
+          {
+            "title": "Anciennes adresses",
+            "text": [
+              "Kinindo — Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
+              "Kigobe — Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
             ]
           },
           {
@@ -254,10 +248,10 @@
         "title": "Soutenir notre action",
         "description": "Découvrez comment contribuer à l'action de Fraternité sans Frontières Burundi.",
         "lead": "Contribuer par les canaux officiels et selon les besoins actuels.",
-        "intro": "La Fraternidade sem Fronteiras publie les informations relatives aux campagnes et aux besoins de la MISSÃO BURUNDI. Consultez sa communication officielle pour connaître les modalités et les besoins actualisés.",
+        "intro": "La Fraternidade sem Fronteiras publie les informations relatives aux campagnes et aux besoins de la MISSÃO BURUNDI / ÓRFÃOS DO CONGO. Consultez sa communication officielle pour connaître les modalités et les besoins actualisés.",
         "sections": [
           {
-            "title": "Collecte dédiée à MISSÃO BURUNDI",
+            "title": "Collecte dédiée à MISSÃO BURUNDI / ÓRFÃOS DO CONGO",
             "text": [
               "Pour obtenir les informations à jour sur les besoins du projet et les modalités de soutien, consultez directement la page officielle de la Fraternidade sem Fronteiras."
             ],
@@ -295,7 +289,7 @@
     }
   },
   "en": {
-    "site": "Fraternité sans Frontières Burundi",
+    "site": "Fraternity Without Borders Burundi",
     "nav": {
       "home": "Home",
       "project": "The project",
@@ -305,58 +299,14 @@
       "support": "Support us",
       "contact": "Contact"
     },
-    "footer": "Together, beyond borders, for solidarity, education and hope.",
+    "footer": "Together, beyond borders, for fraternity, education and hope.",
     "pages": {
       "home": {
-        "title": "MISSÃO BURUNDI",
-        "description": "MISSÃO BURUNDI — protection, care and a future for children displaced from eastern DRC.",
-        "lead": "MISSÃO BURUNDI",
-        "intro": "MISSÃO BURUNDI is a humanitarian initiative of Fraternidade sem Fronteiras (FSF), a Brazilian organisation. Through the Órfãos do Congo project, it supports orphaned children displaced by armed conflict in eastern Democratic Republic of the Congo and now living in Burundi.",
-        "sections": [
-          {
-            "title": "A humanitarian emergency in Bujumbura",
-            "text": [
-              "More than 300 orphaned or vulnerable children displaced by violence in eastern DRC are being welcomed in Bujumbura together with their caregivers.",
-              "Essential needs include protection, food, healthcare, education and psychosocial support."
-            ]
-          },
-          {
-            "title": "Our priorities",
-            "cards": [
-              [
-                "Child protection",
-                "A safe and supportive environment adapted to each child."
-              ],
-              [
-                "Education",
-                "School access, learning and educational support."
-              ],
-              [
-                "Health and nutrition",
-                "Access to healthcare and response to nutritional needs."
-              ],
-              [
-                "Psychosocial support",
-                "Listening and support that respect each child's experience."
-              ],
-              [
-                "Reintegration",
-                "Support towards sustainable solutions suited to each situation."
-              ],
-              [
-                "Volunteering",
-                "Mobilising volunteers alongside the teams."
-              ]
-            ]
-          },
-          {
-            "title": "Solidarity beyond borders",
-            "text": [
-              "Fraternidade sem Fronteiras was founded in Campo Grande, Brazil. Its solidarity work extends to programmes in Africa and Brazil.",
-              "Programmes presented by the network include Acolher Moçambique, Ação Madagascar, Nação Ubuntu in Malawi and Chemin du Futur in Senegal."
-            ]
-          }
-        ],
+        "title": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO",
+        "description": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO — welcoming, protection and a future for children displaced from eastern DRC to Burundi.",
+        "lead": "Together, beyond borders, for fraternity, education and hope.",
+        "intro": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO is a humanitarian initiative of Fraternidade sem Fronteiras (FSF), a Brazilian organisation. The project supports orphaned and vulnerable children displaced by armed conflict in eastern Democratic Republic of the Congo and welcomed in Burundi.",
+        "sections": [],
         "cta": [
           "Explore activities",
           "Contact us"
@@ -460,28 +410,66 @@
                 "url": "https://www.fraternidadesemfronteiras.org.br/"
               }
             ]
+          },
+          {
+            "title": "An international solidarity network",
+            "text": [
+              "Fraternidade sem Fronteiras was founded in Campo Grande, Brazil. The network presents initiatives in Mozambique, Madagascar, Malawi through Nação Ubuntu, and Senegal through Chemin du Futur."
+            ],
+            "links": [
+              {
+                "label": "Acolher Moçambique",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acolher-mocambique/"
+              },
+              {
+                "label": "Ação Madagascar",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acao-madagascar/"
+              },
+              {
+                "label": "Nação Ubuntu — Malawi",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/nacao-ubuntu/"
+              },
+              {
+                "label": "Chemin du Futur — Senegal",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2016/08/19/chemin-du-futur-caminho-do-futuro/"
+              }
+            ]
           }
         ]
       },
       "contact": {
         "title": "Contact",
-        "description": "Contact Fraternité sans Frontières Burundi in Bujumbura.",
+        "description": "Contact Fraternity Without Borders Burundi in Bujumbura.",
         "lead": "Let us build solidarity together.",
         "intro": "Would you like to support children, volunteer or establish a partnership? We welcome your interest.",
         "sections": [
           {
-            "title": "Location",
+            "title": "Find us",
             "text": [
-              "Fraternité sans Frontières Burundi",
+              "Fraternity Without Borders Burundi",
               "Bujumbura, Burundi",
-              "The two site addresses below are those published by FSF. Please confirm the meeting location with the organisation before travelling."
+              "Please confirm the meeting point with the organisation before travelling."
             ]
           },
           {
-            "title": "FSF-listed project locations",
+            "title": "Current address",
             "text": [
-              "Site 1 — Kinindo: Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
-              "Site 2 — Kigobe: Claver Karakura, Avenue du Cinquantenaire, 8, Kigobe, Bujumbura, Burundi."
+              "RN5, Bujumbura–Cibitoke Road, Bujumbura, Burundi."
+            ],
+            "links": [
+              {
+                "label": "Open the new location in Google Maps",
+                "url": "https://www.google.com/searchviewer/10?client=ms-android-samsung-ss&hs=ENuB&sca_esv=1f243556e8b9ed25&output=search&svid=CCYSESoPCg0vZy8xMW52OXRiMDcyGAo&sa=X&ved=2ahUKEwiWkcu3jOyYAxXNxQIHHcqnOtIQ1t4PegQIexAE",
+                "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Google_Maps_icon_%282026%29.svg/500px-Google_Maps_icon_%282026%29.svg.png",
+                "alt": "Google Maps"
+              }
+            ]
+          },
+          {
+            "title": "Former addresses",
+            "text": [
+              "Kinindo — Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
+              "Kigobe — Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
             ]
           },
           {
@@ -549,10 +537,10 @@
         "title": "Support our work",
         "description": "Find out how to support the work of Fraternité sans Frontières Burundi.",
         "lead": "Support through official channels and according to current needs.",
-        "intro": "Fraternidade sem Fronteiras publishes information about campaigns and the needs of MISSÃO BURUNDI. Visit its official communications for current needs and ways to help.",
+        "intro": "Fraternidade sem Fronteiras publishes information about campaigns and the needs of MISSÃO BURUNDI / ÓRFÃOS DO CONGO. Visit its official communications for current needs and ways to help.",
         "sections": [
           {
-            "title": "MISSÃO BURUNDI dedicated fundraising",
+            "title": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO dedicated fundraising",
             "text": [
               "For up-to-date information about the project's needs and ways to support it, please consult Fraternidade sem Fronteiras' official page directly."
             ],
@@ -590,7 +578,7 @@
     }
   },
   "pt": {
-    "site": "Fraternité sans Frontières Burundi",
+    "site": "Fraternidade sem Fronteiras Burundi",
     "nav": {
       "home": "Início",
       "project": "O projeto",
@@ -600,58 +588,14 @@
       "support": "Apoie",
       "contact": "Contato"
     },
-    "footer": "Juntos, além das fronteiras, pela solidariedade, educação e esperança.",
+    "footer": "Juntos, além das fronteiras, pela fraternidade, educação e esperança.",
     "pages": {
       "home": {
-        "title": "MISSÃO BURUNDI",
-        "description": "MISSÃO BURUNDI — proteção, acolhimento e futuro para crianças deslocadas do leste da RDC.",
-        "lead": "MISSÃO BURUNDI",
-        "intro": "MISSÃO BURUNDI é uma iniciativa humanitária da Fraternidade sem Fronteiras (FSF), organização brasileira. Por meio do projeto Órfãos do Congo, acompanha no Burundi crianças órfãs deslocadas pelos conflitos armados no leste da República Democrática do Congo.",
-        "sections": [
-          {
-            "title": "Uma emergência humanitária em Bujumbura",
-            "text": [
-              "Mais de 300 crianças órfãs ou vulneráveis, deslocadas pela violência no leste da RDC, são acolhidas em Bujumbura junto com seus cuidadores.",
-              "As necessidades essenciais incluem proteção, alimentação, saúde, educação e apoio psicossocial."
-            ]
-          },
-          {
-            "title": "Nossas prioridades",
-            "cards": [
-              [
-                "Proteção da infância",
-                "Um ambiente seguro e acolhedor, adaptado a cada criança."
-              ],
-              [
-                "Educação",
-                "Acesso à escola, aprendizagem e apoio educacional."
-              ],
-              [
-                "Saúde e alimentação",
-                "Acesso aos cuidados de saúde e resposta às necessidades nutricionais."
-              ],
-              [
-                "Apoio psicossocial",
-                "Escuta e apoio que respeitam a experiência de cada criança."
-              ],
-              [
-                "Reintegração",
-                "Acompanhamento para soluções duradouras e adequadas a cada situação."
-              ],
-              [
-                "Voluntariado",
-                "Mobilização de voluntários junto às equipes."
-              ]
-            ]
-          },
-          {
-            "title": "Solidariedade além das fronteiras",
-            "text": [
-              "A Fraternidade sem Fronteiras nasceu em Campo Grande, no Brasil. Sua ação solidária se estende a programas na África e no Brasil.",
-              "Entre os programas apresentados pela rede estão Acolher Moçambique, Ação Madagascar, Nação Ubuntu no Malawi e Chemin du Futur no Senegal."
-            ]
-          }
-        ],
+        "title": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO",
+        "description": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO — acolhimento, proteção e futuro para crianças deslocadas do leste da RDC para o Burundi.",
+        "lead": "Juntos, além das fronteiras, pela fraternidade, educação e esperança.",
+        "intro": "MISSÃO BURUNDI / ÓRFÃOS DO CONGO é uma iniciativa humanitária da Fraternidade sem Fronteiras (FSF), organização brasileira. O projeto acompanha no Burundi crianças órfãs ou vulneráveis deslocadas pelos conflitos armados no leste da República Democrática do Congo.",
+        "sections": [],
         "cta": [
           "Conheça as atividades",
           "Entre em contato"
@@ -755,28 +699,66 @@
                 "url": "https://www.fraternidadesemfronteiras.org.br/"
               }
             ]
+          },
+          {
+            "title": "Uma rede internacional de solidariedade",
+            "text": [
+              "A Fraternidade sem Fronteiras nasceu em Campo Grande, no Brasil. A rede apresenta iniciativas em Moçambique, Madagascar, Malawi por meio da Nação Ubuntu e Senegal por meio do Chemin du Futur."
+            ],
+            "links": [
+              {
+                "label": "Acolher Moçambique",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acolher-mocambique/"
+              },
+              {
+                "label": "Ação Madagascar",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/acao-madagascar/"
+              },
+              {
+                "label": "Nação Ubuntu — Malawi",
+                "url": "https://www.fraternidadesemfronteiras.org.br/projetos/nacao-ubuntu/"
+              },
+              {
+                "label": "Chemin du Futur — Senegal",
+                "url": "https://www.fraternidadesemfronteiras.org.br/2016/08/19/chemin-du-futur-caminho-do-futuro/"
+              }
+            ]
           }
         ]
       },
       "contact": {
         "title": "Contato",
-        "description": "Entre em contato com a Fraternité sans Frontières Burundi em Bujumbura.",
+        "description": "Entre em contato com a Fraternidade sem Fronteiras Burundi em Bujumbura.",
         "lead": "Vamos construir a solidariedade juntos.",
         "intro": "Deseja apoiar as crianças, ser voluntário ou estabelecer uma parceria? Sua iniciativa é bem-vinda.",
         "sections": [
           {
-            "title": "Localização",
+            "title": "Onde estamos",
             "text": [
-              "Fraternité sans Frontières Burundi",
+              "Fraternidade sem Fronteiras Burundi",
               "Bujumbura, Burundi",
-              "Os dois endereços abaixo são os locais publicados pela FSF. Confirme o local de encontro com a organização antes de se deslocar."
+              "Confirme o local de encontro com a organização antes de se deslocar."
             ]
           },
           {
-            "title": "Locais do projeto indicados pela FSF",
+            "title": "Endereço atual",
             "text": [
-              "Polo 1 — Kinindo: Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
-              "Polo 2 — Kigobe: Claver Karakura, Avenue du Cinquantenaire, 8, Kigobe, Bujumbura, Burundi."
+              "RN5, Estrada Bujumbura–Cibitoke, Bujumbura, Burundi."
+            ],
+            "links": [
+              {
+                "label": "Abrir a nova localização no Google Maps",
+                "url": "https://www.google.com/searchviewer/10?client=ms-android-samsung-ss&hs=ENuB&sca_esv=1f243556e8b9ed25&output=search&svid=CCYSESoPCg0vZy8xMW52OXRiMDcyGAo&sa=X&ved=2ahUKEwiWkcu3jOyYAxXNxQIHHcqnOtIQ1t4PegQIexAE",
+                "logo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Google_Maps_icon_%282026%29.svg/500px-Google_Maps_icon_%282026%29.svg.png",
+                "alt": "Google Maps"
+              }
+            ]
+          },
+          {
+            "title": "Endereços anteriores",
+            "text": [
+              "Kinindo — Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
+              "Kigobe — Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
             ]
           },
           {
@@ -844,10 +826,10 @@
         "title": "Apoie nossa ação",
         "description": "Saiba como contribuir com o trabalho da Fraternité sans Frontières Burundi.",
         "lead": "Contribua pelos canais oficiais e conforme as necessidades atuais.",
-        "intro": "A Fraternidade sem Fronteiras publica informações sobre as campanhas e as necessidades da MISSÃO BURUNDI. Consulte os canais oficiais para conhecer as necessidades atualizadas e as formas de ajudar.",
+        "intro": "A Fraternidade sem Fronteiras publica informações sobre as campanhas e as necessidades da MISSÃO BURUNDI / ÓRFÃOS DO CONGO. Consulte os canais oficiais para conhecer as necessidades atualizadas e as formas de ajudar.",
         "sections": [
           {
-            "title": "Arrecadação dedicada à MISSÃO BURUNDI",
+            "title": "Arrecadação dedicada à MISSÃO BURUNDI / ÓRFÃOS DO CONGO",
             "text": [
               "Para obter informações atualizadas sobre as necessidades do projeto e as formas de contribuir, consulte diretamente a página oficial da Fraternidade sem Fronteiras."
             ],
