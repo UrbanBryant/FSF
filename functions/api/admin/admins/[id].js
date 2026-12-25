@@ -2,7 +2,7 @@ import { json, newId, isDeveloper } from "../../../../lib/pages-functions/http.j
 
 export async function onRequestDelete(context) {
   const actor = context.data?.admin;
-  if (!isDeveloper(actor)) return json({ error: "Seul le développeur peut désactiver un compte administrateur." }, 403);
+  if (!isDeveloper(actor)) return json({ error: "Seul un développeur peut désactiver un compte administrateur." }, 403);
   if (context.params.id === actor.id) return json({ error: "Le développeur ne peut pas désactiver son propre compte." }, 409);
   const target = await context.env.DB.prepare(
     "SELECT id, role, active FROM admin_users WHERE id = ? LIMIT 1"
