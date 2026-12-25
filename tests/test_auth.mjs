@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isDeveloper, isAdmin, canManageAdmins } from "../lib/pages-functions/http.js";
 import {
   createPasswordRecord,
   verifyPassword,
@@ -8,6 +9,14 @@ import {
   validEmail,
   validPassword
 } from "../lib/pages-functions/auth.js";
+
+assert.equal(isDeveloper({ role: "developer" }), true);
+assert.equal(isDeveloper({ role: "admin" }), false);
+assert.equal(isAdmin({ role: "admin" }), true);
+assert.equal(isAdmin({ role: "developer" }), false);
+assert.equal(canManageAdmins({ role: "developer" }), true);
+assert.equal(canManageAdmins({ role: "admin" }), true);
+assert.equal(canManageAdmins({ role: "editor" }), false);
 
 const password = "FSF-Strong-Password-2026!";
 const record = await createPasswordRecord(password);
