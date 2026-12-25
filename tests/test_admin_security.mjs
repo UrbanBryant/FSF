@@ -14,14 +14,14 @@ assert.ok(reset.includes("isDeveloper"), "Only the developer can reset an admini
 assert.ok(reset.includes("validPassword"), "Reset password must be validated");
 assert.ok(reset.includes("DELETE FROM admin_sessions"), "Password reset must revoke all sessions");
 assert.ok(reset.includes("admin_password_reset"), "Password reset must be audited");
-assert.ok(reset.includes("target.role !== \\"admin\\""), "Developer account must not be reset through admin UI");
+assert.ok(reset.includes('target.role !== "admin"'), "Developer account must not be reset through admin UI");
 
 assert.ok(sessions.includes("isDeveloper"), "Session access must be developer-only");
 assert.ok(sessions.includes("admin_sessions_revoked"), "Session revocation must be audited");
 assert.ok(sessions.includes("DELETE FROM admin_sessions"), "Revocation must invalidate sessions in D1");
-assert.ok(sessions.includes("target.role !== \\"admin\\""), "Only admin sessions are managed through this route");
+assert.ok(sessions.includes('target.role !== "admin"'), "Only admin sessions are managed through this route");
 assert.ok(sessions.includes("context.env.DB.batch(["), "Session deletion and audit insertion must share one atomic D1 batch");
-assert.ok(!/DELETE FROM admin_sessions[\\s\\S]*?\\.run\\(\\)[\\s\\S]*?admin_sessions_revoked/.test(sessions), "Session revocation must not use separate non-atomic writes");
+assert.ok(!sessions.includes(".bind(target.id).run()"), "Session revocation must not use separate non-atomic writes");
 
 assert.ok(migration.includes("'admin_password_reset'"), "D1 audit enum must accept password reset events");
 assert.ok(migration.includes("'admin_sessions_revoked'"), "D1 audit enum must accept session revocation events");
