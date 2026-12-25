@@ -90,7 +90,8 @@ for (const locale of locales) {
   }
 }
 const adminPage = await readFile(path.join(root, "admin", "index.html"), "utf8");
-if (!adminPage.includes('name="robots" content="noindex,nofollow"')) throw new Error("Admin page must be excluded from search indexing");
+if (!adminPage.includes('name="robots" content="noindex,nofollow"')) throw new Error("Admin login page must be excluded from search indexing");
+if (adminPage.includes("/admin/hash-generator.html")) throw new Error("Public admin login must not link to the local-only PBKDF2 utility");
 const middleware = await readFile(path.join(process.cwd(), "functions", "_middleware.js"), "utf8");
 for (const marker of ["readSession", "isAdminApi", "sec-fetch-site"]) {
   if (!middleware.includes(marker)) throw new Error(`Missing admin session protection: ${marker}`);
