@@ -22,7 +22,7 @@ Les comptes développeur sont créés manuellement dans D1 par le propriétaire.
 
 ## Premier compte développeur
 
-Ne pas laisser un formulaire public créer le premier développeur. Le propriétaire génère le sel et le hash PBKDF2 localement dans son navigateur via les fichiers sources `site/admin/hash-generator.html`, `hash-generator.js` et `admin.css`, téléchargés dans le même dossier et ouverts localement (ils ne sont pas publiés sur le site), copie la commande SQL produite et l'exécute lui-même dans Workers & Pages > D1 > base FSF > Console.
+Ne pas laisser un formulaire public créer le premier développeur. Le propriétaire génère le sel et le hash PBKDF2 localement dans son navigateur via `/admin/hash-generator.html` sur le site HTTPS. PBKDF2 est calculé uniquement dans le navigateur ; aucun mot de passe n'est transmis au serveur. La page est `noindex` et la création effective du compte exige une commande exécutée manuellement dans D1, copie la commande SQL produite et l'exécute lui-même dans Workers & Pages > D1 > base FSF > Console.
 
 Le mot de passe ne quitte pas le navigateur. Le générateur insère le rôle `developer`. Ne jamais partager la commande SQL générée, car elle contient le hash d'authentification.
 
