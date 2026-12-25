@@ -9,11 +9,14 @@ const DB = {
       sql,
       params: [],
       bind(...params) {
-        return { sql, params };
-      },
-      async first() {
-        assert.match(sql, /FROM admin_users/);
-        return { id: "admin-1", role: "admin" };
+        return {
+          sql,
+          params,
+          async first() {
+            assert.match(sql, /FROM admin_users/);
+            return { id: "admin-1", role: "admin" };
+          }
+        };
       }
     };
   },
