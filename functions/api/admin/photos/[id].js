@@ -1,4 +1,5 @@
 import { json, newId, readAdmin, isPrimary, bytesFromD1 } from "../../../../lib/pages-functions/http.js";
+import { readJsonBody } from "../../../../lib/pages-functions/auth.js";
 
 export async function onRequestGet(context) {
   const admin = readAdmin(context);
@@ -30,7 +31,13 @@ export async function onRequestPatch(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Authentification requise." }, 401);
   let body;
-  try { body = await context.request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
+  try { body = await readJsonBody(context.request, 4096); }
+  catch (error) {
+    return json(
+      { error: error.code === "REQUEST_TOO_LARGE" ? "Requête trop volumineuse." : "Requête invalide." },
+      error.code === "REQUEST_TOO_LARGE" ? 413 : 400
+    );
+  }
 
   const current = await context.env.DB.prepare(
     "SELECT status, consent_confirmed, developer_only FROM photos WHERE id = ? LIMIT 1"
