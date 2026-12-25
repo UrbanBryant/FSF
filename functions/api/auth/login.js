@@ -1,4 +1,4 @@
-import { json } from "../../../lib/pages-functions/http.js";
+import { json, readJsonBody } from "../../../lib/pages-functions/http.js";
 import { createSession, cookieHeader, rateLimitKey, validEmail, verifyPassword } from "../../../lib/pages-functions/auth.js";
 
 const WINDOW_MS = 15 * 60 * 1000;
@@ -7,7 +7,14 @@ const MAX_FAILURES = 5;
 export async function onRequestPost(context) {
   if (!context.env.DB) return json({ error: "Base d'administration indisponible." }, 503);
   let body;
-  try { body = await context.request.json(); } catch { return json({ error: "Identifiants invalides." }, 400); }
+  try { body = await readJsonBody(context.request, 4096); }
+  catch (error) {
+    return json(
+      { error: error.code === "REQUEST_TOO_LARGE" ? "Requête trop volumineuse." : "Identifiants invalides." },
+      error.code === "REQUEST_TOO_LARGE" ? 413 : 400
+    );
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Identifiants invalides." }, 400);
   const email = String(body.email || "").trim().toLowerCase();
   const password = typeof body.password === "string" ? body.password : "";
   if (!validEmail(email) || password.length > 256) return json({ error: "Adresse e-mail ou mot de passe incorrect." }, 401);
