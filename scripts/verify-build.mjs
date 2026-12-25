@@ -10,6 +10,7 @@ const localizedNames = {
   pt: "Fraternidade sem Fronteiras Burundi"
 };
 const googleLocationUrl = "https://www.google.com/searchviewer/10?client=ms-android-samsung-ss&hs=ENuB&sca_esv=1f243556e8b9ed25&output=search&svid=CCYSESoPCg0vZy8xMW52OXRiMDcyGAo&sa=X&ved=2ahUKEwiWkcu3jOyYAxXNxQIHHcqnOtIQ1t4PegQIexAE";
+const googleMapsLogo = "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Google_Maps_icon_%282026%29.svg/500px-Google_Maps_icon_%282026%29.svg.png";
 const sourceContent = JSON.parse(await readFile(path.join(process.cwd(), "site", "content.json"), "utf8"));
 const stylesheet = await readFile(path.join(process.cwd(), "site", "assets", "site.css"), "utf8");
 if (!stylesheet.includes("@media(max-width:760px)")) throw new Error("Missing mobile responsive layout breakpoint");
@@ -85,6 +86,7 @@ for (const locale of locales) {
   const contactHtml = await readFile(path.join(root, locale, "contact", "index.html"), "utf8");
   const escapedGoogleLocationUrl = googleLocationUrl.replaceAll("&", "&amp;");
   if (!contactHtml.includes(escapedGoogleLocationUrl)) throw new Error(`Missing Google location link in ${locale} contact page`);
+  if (!contactHtml.includes(googleMapsLogo) || !contactHtml.includes('class="with-logo"')) throw new Error(`Missing Google Maps logo below the current address in ${locale}`);
   if (!contactHtml.includes('target="_blank"') || !contactHtml.includes('rel="noopener noreferrer"')) {
     throw new Error(`Google location link is missing safe external-link attributes in ${locale}`);
   }
