@@ -25,6 +25,10 @@ if (JSON.stringify(sourceContent.pt).includes(localizedNames.fr)) throw new Erro
 
 const serializedContent = JSON.stringify(sourceContent);
 for (const locale of locales) {
+  if (sourceContent[locale].pages.home.sections?.length) throw new Error(`Homepage repeats detailed project content: ${locale}`);
+  if (!sourceContent[locale].pages.project.sections?.length) throw new Error(`Project page lost its detailed content: ${locale}`);
+  if (!sourceContent[locale].pages.activities.sections.some(section => section.links?.length)) throw new Error(`Official activity links are missing: ${locale}`);
+  if (!sourceContent[locale].pages.support.sections.some(section => section.links?.length)) throw new Error(`Official support links are missing: ${locale}`);
   if (sourceContent[locale].pages.home.title !== "MISSÃO BURUNDI / ÓRFÃOS DO CONGO") {
     throw new Error(`Project identity must always pair MISSÃO BURUNDI with ÓRFÃOS DO CONGO: ${locale}`);
   }
@@ -42,7 +46,7 @@ for (const locale of locales) {
   }
 }
 const requiredAddresses = [
-  "Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
+  "Kinindo — Avenue Buragane, 4699, Division B, Muha, Bujumbura Mairie, Burundi.",
   "Ancienne adresse — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
   "Former address — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi.",
   "Endereço anterior — Kigobe, Avenue du Cinquantenaire, 8, Bujumbura, Burundi."
@@ -85,6 +89,7 @@ for (const locale of locales) {
   const escapedGoogleLocationUrl = googleLocationUrl.replaceAll("&", "&amp;");
   if (!contactHtml.includes(escapedGoogleLocationUrl)) throw new Error(`Missing Google location link in ${locale} contact page`);
   if (!contactHtml.includes(googleMapsLogo) || !contactHtml.includes('class="with-logo"')) throw new Error(`Missing Google Maps logo below the current address in ${locale}`);
+  if (!contactHtml.includes("Kinindo — Avenue Buragane")) throw new Error(`Current Kinindo address is missing in ${locale}`);
   if (!contactHtml.includes('target="_blank"') || !contactHtml.includes('rel="noopener noreferrer"')) {
     throw new Error(`Google location link is missing safe external-link attributes in ${locale}`);
   }
