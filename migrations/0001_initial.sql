@@ -28,6 +28,14 @@ BEGIN
   SELECT RAISE(ABORT, 'administrator IDs are immutable');
 END;
 
+CREATE TRIGGER IF NOT EXISTS developer_cannot_be_demoted_or_disabled
+BEFORE UPDATE OF role, active ON admin_users
+WHEN OLD.role = 'developer'
+  AND (NEW.role <> 'developer' OR NEW.active <> 1)
+BEGIN
+  SELECT RAISE(ABORT, 'developer accounts cannot be demoted or disabled through admin management');
+END;
+
 -- Role-based account creation and deactivation are enforced by Pages Functions.
 -- Only the developer role can deactivate admin accounts; developer accounts are never
 -- deactivated through the regular account-management endpoint.
