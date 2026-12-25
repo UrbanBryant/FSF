@@ -83,6 +83,22 @@ for (const marker of ["PBKDF2", "SameSite=Strict", "AUTH_RATE_LIMIT_PEPPER", "ad
 }
 const galleryPage = await readFile(path.join(root, "fr", "galerie", "index.html"), "utf8");
 if (!galleryPage.includes('data-gallery-grid')) throw new Error("Missing public gallery data mount point");
+const roleHelper = await readFile(path.join(process.cwd(), "lib", "pages-functions", "http.js"), "utf8");
+for (const marker of ["isDeveloper", "isAdmin", "canManageAdmins"]) {
+  if (!roleHelper.includes(marker)) throw new Error(`Missing two-role authorization helper: ${marker}`);
+}
+const accountApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "admins", "[id].js"), "utf8");
+if (!accountApi.includes("isDeveloper")) throw new Error("Administrator deactivation must require the developer role");
+const photoApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "photos", "[id].js"), "utf8");
+if (!photoApi.includes("developer_review_required = 1")) throw new Error("Ordinary photo removal must preserve a draft for developer review");
+const permanentDeleteApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "photos", "[id]", "permanent.js"), "utf8");
+if (!permanentDeleteApi.includes("isDeveloper")) throw new Error("Permanent photo deletion must require the developer role");
+const publishApi = await readFile(path.join(process.cwd(), "functions", "api", "admin", "photos", "[id]", "publish.js"), "utf8");
+if (!publishApi.includes("developer_review_required") || !publishApi.includes("isDeveloper")) throw new Error("Only a developer may republish a photo awaiting developer review");
+const migration = await readFile(path.join(process.cwd(), "migrations", "0001_initial.sql"), "utf8");
+for (const marker of ["'developer', 'admin'", "developer_review_required", "photo_sent_to_developer"]) {
+  if (!migration.includes(marker)) throw new Error(`Missing developer/admin schema rule: ${marker}`);
+}
 const routes = JSON.parse(await readFile(path.join(root, "_routes.json"), "utf8"));
 for (const required of ["/admin/*", "/api/auth/*", "/api/admin/*", "/api/gallery/*"]) {
   if (!routes.include.includes(required)) throw new Error(`Missing Pages Function route: ${required}`);
