@@ -4,6 +4,7 @@ const root = path.join(process.cwd(), "dist");
 const pages = { home: "", project: "projet", activities: "activites", gallery: "galerie", about: "a-propos", support: "soutenir", contact: "contact" };
 const locales = ["fr", "en", "pt"];
 const officialName = "Fraternité sans Frontières Burundi";
+const projectName = "MISSÃO BURUNDI";
 const sourceContent = JSON.parse(await readFile(path.join(process.cwd(), "site", "content.json"), "utf8"));
 const stylesheet = await readFile(path.join(process.cwd(), "site", "assets", "site.css"), "utf8");
 if (!stylesheet.includes("@media(max-width:760px)")) throw new Error("Missing mobile responsive layout breakpoint");
@@ -16,6 +17,7 @@ const serializedContent = JSON.stringify(sourceContent);
 for (const address of ["Avenue Buragane, 4699", "Avenue du Cinquantenaire, 8"]) {
   if (!serializedContent.includes(address)) throw new Error(`Missing verified FSF contact location: ${address}`);
 }
+for (const locale of locales) { if (sourceContent[locale]?.pages?.home?.title !== projectName) throw new Error(`Project name must remain invariant in ${locale}`); }
 for (const name of forbiddenNames) {
   if (serializedContent.includes(name)) throw new Error(`Non-official institution name remains: ${name}`);
 }
@@ -25,6 +27,7 @@ for (const locale of locales) for (const [key, slug] of Object.entries(pages)) {
   const html = await readFile(file, "utf8");
   if (!html.includes(`<html lang="${locale}">`)) throw new Error(`Wrong language metadata: ${file}`);
   if (!html.includes(officialName)) throw new Error(`Official institution name missing from rendered page: ${file}`);
+  if (key === "home" && !html.includes(projectName)) throw new Error(`Invariant project name missing from homepage: ${file}`);
   if (!html.includes('name="description"')) throw new Error(`Missing description: ${file}`);
   if (!html.includes('name="viewport"')) throw new Error(`Missing responsive viewport metadata: ${file}`);
   if (!html.includes('class="skip-link"')) throw new Error(`Missing accessible skip link: ${file}`);
@@ -46,4 +49,4 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-console.log("Build verification passed: 21 pages, mobile viewport and responsive CSS, accessible skip/focus states, internal navigation links, locale metadata, official institution name, contact locations, redirects, and no public admin page.");
+console.log("Build verification passed: 21 pages, invariant MISSÃO BURUNDI name, responsive layout, accessibility, internal navigation, locale metadata, official institution name, contact locations, redirects, and no public admin page.");
