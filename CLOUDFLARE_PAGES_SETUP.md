@@ -40,7 +40,7 @@ L'administration utilise Pages Functions + D1, sans Cloudflare Access / Zero Tru
 - Appliquer `migrations/0001_initial.sql` uniquement sur une base neuve. Si l'ancien schéma PR2 a déjà été appliqué, ne pas exécuter ce fichier par-dessus.
 - Définir `AUTH_RATE_LIMIT_PEPPER` comme variable secrète Pages (au moins 32 caractères aléatoires), sans l'inscrire dans Git.
 - Deux rôles seulement : `developer` et `admin`.
-- Le premier compte `developer` est créé manuellement dans D1 via les trois fichiers sources `site/admin/hash-generator.html`, `hash-generator.js` et `admin.css`, téléchargés dans le même dossier depuis le dépôt puis ouverts localement. Le générateur n'est pas inclus dans le build public ; PBKDF2 est calculé localement et le mot de passe n'est pas envoyé au serveur.
+- Le premier compte `developer` est créé manuellement dans D1 via `/admin/hash-generator.html` sur le site HTTPS. Le générateur calcule PBKDF2 dans le navigateur ; le mot de passe n'est envoyé à aucun serveur. La page est `noindex` et ne crée aucun compte côté serveur : seul le propriétaire peut exécuter le SQL dans la Console D1.
 - Les développeurs et administrateurs peuvent créer des comptes administrateurs. Seul un développeur peut les désactiver.
 - Les administrateurs peuvent gérer les photos et retirer une publication ; le fichier et le brouillon sont conservés pour vérification développeur. Seul le développeur peut supprimer définitivement ou republier un brouillon marqué pour vérification.
 - Les sessions sont stockées sous forme de hash en D1 et transmises par cookie HttpOnly, Secure, SameSite=Strict avec expiration de 12 heures.
