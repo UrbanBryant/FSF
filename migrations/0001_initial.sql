@@ -6,7 +6,7 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS admin_users (
   id TEXT PRIMARY KEY NOT NULL,
   email TEXT NOT NULL COLLATE NOCASE UNIQUE,
-  role TEXT NOT NULL CHECK (role IN ('principal', 'technique', 'editeur')),
+  role TEXT NOT NULL CHECK (role IN ('developer', 'admin')),
   password_salt TEXT NOT NULL DEFAULT '',
   password_hash TEXT NOT NULL DEFAULT '',
   password_iterations INTEGER NOT NULL DEFAULT 310000 CHECK (password_iterations BETWEEN 100000 AND 1000000),
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CHECK (length(trim(email)) > 3),
   CHECK (email = lower(trim(email))),
-  CHECK (role <> 'principal' OR active = 1)
+  CHECK (role <> 'developer' OR active = 1)
 );
 
 -- Stable admin IDs are used by all foreign keys; email addresses may change safely.
@@ -28,42 +28,9 @@ BEGIN
   SELECT RAISE(ABORT, 'administrator IDs are immutable');
 END;
 
--- The principal account is unique; no more than three technical accounts may exist.
-CREATE TRIGGER IF NOT EXISTS admin_users_limit_insert
-BEFORE INSERT ON admin_users
-BEGIN
-  SELECT CASE
-    WHEN NEW.role = 'principal'
-      AND EXISTS (SELECT 1 FROM admin_users WHERE role = 'principal')
-    THEN RAISE(ABORT, 'only one primary administrator is allowed')
-    WHEN NEW.role = 'technique'
-      AND (SELECT COUNT(*) FROM admin_users WHERE role = 'technique') >= 3
-    THEN RAISE(ABORT, 'at most three technical administrators are allowed')
-  END;
-END;
-
-CREATE TRIGGER IF NOT EXISTS admin_users_limit_update
-BEFORE UPDATE OF role ON admin_users
-BEGIN
-  SELECT CASE
-    WHEN NEW.role = 'principal'
-      AND EXISTS (SELECT 1 FROM admin_users WHERE role = 'principal' AND id <> OLD.id)
-    THEN RAISE(ABORT, 'only one primary administrator is allowed')
-    WHEN NEW.role = 'technique'
-      AND (SELECT COUNT(*) FROM admin_users WHERE role = 'technique' AND id <> OLD.id) >= 3
-    THEN RAISE(ABORT, 'at most three technical administrators are allowed')
-  END;
-END;
-
--- Keep the sole primary administrator active and in the primary role.
--- Recovery must be performed through an explicit account-recovery procedure, not ordinary admin edits.
-CREATE TRIGGER IF NOT EXISTS principal_cannot_be_demoted_or_disabled
-BEFORE UPDATE OF role, active ON admin_users
-WHEN OLD.role = 'principal'
-  AND (NEW.role <> 'principal' OR NEW.active <> 1)
-BEGIN
-  SELECT RAISE(ABORT, 'the primary administrator cannot be demoted or disabled');
-END;
+-- Role-based account creation and deactivation are enforced by Pages Functions.
+-- Only the developer role can deactivate admin accounts; developer accounts are never
+-- deactivated through the regular account-management endpoint.
 
 -- Accounts are deactivated, never deleted, so audit history remains attributable.
 CREATE TRIGGER IF NOT EXISTS admin_users_no_delete
@@ -92,6 +59,7 @@ CREATE TABLE IF NOT EXISTS photos (
   caption TEXT NOT NULL DEFAULT '',
   alt_text TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+  developer_review_required INTEGER NOT NULL DEFAULT 0 CHECK (developer_review_required IN (0, 1)),
   consent_confirmed INTEGER NOT NULL DEFAULT 0 CHECK (consent_confirmed IN (0, 1)),
   created_by TEXT NOT NULL,
   updated_by TEXT NOT NULL,
@@ -104,7 +72,7 @@ CREATE TABLE IF NOT EXISTS photos (
   CHECK (length(object_key) BETWEEN 1 AND 512),
   CHECK (length(caption) <= 500),
   CHECK (length(alt_text) <= 300),
-  CHECK (status <> 'published' OR (consent_confirmed = 1 AND length(trim(alt_text)) > 0 AND published_at IS NOT NULL AND length(trim(published_at)) > 0)),
+  CHECK (status <> 'published' OR (consent_confirmed = 1 AND length(trim(alt_text)) > 0 AND published_at IS NOT NULL AND length(trim(published_at)) > 0 AND developer_review_required = 0)),
   CHECK (status <> 'draft' OR published_at IS NULL)
 );
 
@@ -156,7 +124,7 @@ CREATE TABLE IF NOT EXISTS audit_events (
   actor_id TEXT NOT NULL,
   action TEXT NOT NULL CHECK (action IN (
     'admin_created', 'admin_disabled', 'admin_role_changed',
-    'photo_uploaded', 'photo_published', 'photo_unpublished', 'photo_updated', 'photo_deleted',
+    'photo_uploaded', 'photo_published', 'photo_unpublished', 'photo_sent_to_developer', 'photo_updated', 'photo_deleted',
     'photo_delete_failed'
   )),
   photo_id TEXT,
