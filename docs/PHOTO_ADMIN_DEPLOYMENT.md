@@ -73,11 +73,11 @@ Si la base contient déjà la ligne primary_admin créée par une ancienne proc�
 
 ## Accès des Administrateurs
 
-Le Développeur crée les comptes dans l'administration en saisissant leur adresse e-mail. Le serveur génère un code d'accès personnel ; ce code est affiché une seule fois au Développeur. Celui-ci doit le transmettre à l'administrateur concerné par un canal privé distinct du site.
+Le Développeur et les Administrateurs peuvent créer des comptes dans l'administration en saisissant une adresse e-mail. Le serveur génère un code d'accès personnel ; ce code est affiché une seule fois à la personne qui crée le compte. Elle doit le transmettre à l'administrateur concerné par un canal privé distinct du site.
 
 Le code est un secret de connexion, pas un mot de passe choisi par l'utilisateur. Il doit être stocké dans un gestionnaire de mots de passe. Ne pas le publier dans GitHub, dans les issues, dans les journaux ou dans les conversations.
 
-Si un Administrateur perd son code, le Développeur peut le renouveler. L'ancien code cesse alors de fonctionner et toutes les sessions de ce compte sont révoquées.
+Si un Administrateur perd son code, le Développeur ou un autre Administrateur peut le renouveler. Un Administrateur ne peut pas renouveler son propre code. L'ancien code cesse alors de fonctionner et toutes les sessions du compte cible sont révoquées. Seul le Développeur peut désactiver un compte Administrateur.
 
 La connexion est limitée à dix essais incorrects par adresse IP dans une fenêtre de quinze minutes. Les empreintes d'IP sont conservées temporairement pour le contrôle des tentatives.
 
@@ -108,7 +108,7 @@ Suivre régulièrement la consommation D1 et prévoir des exports/sauvegardes ho
 - Les requêtes de connexion et d'initialisation provenant d'une autre origine sont refusées.
 - Un code incorrect ne crée aucune session ; le dépassement du nombre d'essais renvoie 429.
 - Un code révoqué ou expiré ne permet plus d'accéder à l'administration.
-- Un Administrateur ne peut ni créer, ni désactiver, ni renouveler un compte.
+- Un Administrateur peut créer un autre compte et renouveler le code d'un autre Administrateur, mais ne peut désactiver aucun compte.
 - Le quatrième compte Administrateur est refusé par D1.
 - Une photo brouillon ou réservée au Développeur n'apparaît pas dans la galerie publique ni dans la liste d'un Administrateur.
 - La suppression par un Administrateur conserve la photo comme brouillon privé pour revue par le Développeur.
