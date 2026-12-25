@@ -120,4 +120,4 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-console.log("Build verification passed: 21 pages, localized organization names, corrected historical locations, Google location links in all languages, responsive layout, accessible navigation and no public admin page.");
+console.log("Build verification passed: 21 pages, localized organization names, corrected historical locations, Google location links in all languages, responsive layout, accessible navigation, and authenticated admin routing.");
