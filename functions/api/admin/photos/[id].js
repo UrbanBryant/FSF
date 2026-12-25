@@ -15,11 +15,10 @@ export async function onRequestPatch(context) {
   try { body = await context.request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
   const current = await context.env.DB.prepare("SELECT status FROM photos WHERE id = ? LIMIT 1").bind(context.params.id).first();
   if (!current) return json({ error: "Photo introuvable." }, 404);
-  if (admin.role === "technique" && current.status !== "draft") return json({ error: "Le rôle technique ne peut modifier que les brouillons." }, 403);
   const caption = String(body.caption ?? "").trim().slice(0, 500);
   const altText = String(body.alt_text ?? "").trim().slice(0, 300);
   const consent = body.consent_confirmed === true ? 1 : 0;
-  if (current.status === "published" && consent !== 1) return json({ error: "Dépubliez la photo avant de retirer la confirmation de consentement." }, 409);
+  if (current.status === "published" && consent !== 1) return json({ error: "Retirez la publication avant de retirer la confirmation de consentement." }, 409);
   try {
     await context.env.DB.batch([
       context.env.DB.prepare("UPDATE photos SET caption = ?, alt_text = ?, consent_confirmed = ?, updated_by = ?, updated_at = ? WHERE id = ?").bind(caption, altText, consent, admin.id, new Date().toISOString(), context.params.id),
@@ -29,18 +28,22 @@ export async function onRequestPatch(context) {
   return json({ success: true });
 }
 
+// DELETE is intentionally a soft removal for both developers and administrators.
+// The image blob, metadata and consent remain available in the developer review queue.
 export async function onRequestDelete(context) {
   const admin = readAdmin(context);
   if (!admin) return json({ error: "Authentification requise." }, 401);
-  if (admin.role === "editeur") return json({ error: "Le rôle éditeur ne peut pas supprimer les photos." }, 403);
-  const exists = await context.env.DB.prepare("SELECT status FROM photos WHERE id = ? LIMIT 1").bind(context.params.id).first();
-  if (!exists) return json({ error: "Photo introuvable." }, 404);
-  if (admin.role === "technique" && exists.status !== "draft") return json({ error: "Le rôle technique ne peut supprimer que les brouillons." }, 403);
+  const photo = await context.env.DB.prepare("SELECT id, status FROM photos WHERE id = ? LIMIT 1").bind(context.params.id).first();
+  if (!photo) return json({ error: "Photo introuvable." }, 404);
+  if (photo.developer_review_required === 1) return json({ error: "Cette photo est déjà dans la file de vérification du développeur." }, 409);
+  const now = new Date().toISOString();
   try {
     await context.env.DB.batch([
-      context.env.DB.prepare("DELETE FROM photos WHERE id = ?").bind(context.params.id),
-      context.env.DB.prepare("INSERT INTO audit_events (id, actor_id, action, photo_id) VALUES (?, ?, 'photo_deleted', ?)").bind(newId(), admin.id, context.params.id)
+      context.env.DB.prepare("UPDATE photos SET status = 'draft', developer_review_required = 1, published_at = NULL, updated_by = ?, updated_at = ? WHERE id = ?")
+        .bind(admin.id, now, context.params.id),
+      context.env.DB.prepare("INSERT INTO audit_events (id, actor_id, action, photo_id) VALUES (?, ?, 'photo_sent_to_developer', ?)")
+        .bind(newId(), admin.id, context.params.id)
     ]);
-  } catch { return json({ error: "Suppression de la photo impossible." }, 500); }
-  return json({ success: true });
+  } catch { return json({ error: "Impossible de déplacer cette photo vers la vérification développeur." }, 500); }
+  return json({ success: true, status: "draft", developer_review_required: 1, message: "La photo est conservée et mise en brouillon pour le développeur." });
 }
