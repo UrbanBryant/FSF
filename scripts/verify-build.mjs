@@ -73,15 +73,26 @@ for (const locale of locales) {
 }
 const adminPage = await readFile(path.join(root, "admin", "index.html"), "utf8");
 if (!adminPage.includes('name="robots" content="noindex,nofollow"')) throw new Error("Admin page must be excluded from search indexing");
-const middleware = await readFile(path.join(process.cwd(), "functions", "_middleware.js"), "utf8");
-for (const marker of ["Cf-Access-Jwt-Assertion", "ACCESS_ISSUER", "ACCESS_AUD", "active = 1"]) {
-  if (!middleware.includes(marker)) throw new Error(`Missing admin access protection: ${marker}`);
+for (const file of ["login.html", "bootstrap.html"]) {
+  const html = await readFile(path.join(root, "admin", file), "utf8");
+  if (!html.includes('name="robots" content="noindex,nofollow"')) throw new Error("Auth page must be excluded from search indexing: " + file);
 }
+const middleware = await readFile(path.join(process.cwd(), "functions", "_middleware.js"), "utf8");
+const authModule = await readFile(path.join(process.cwd(), "lib", "pages-functions", "auth.js"), "utf8");
+if (!middleware.includes("findSession")) throw new Error("Admin middleware must require a database session");
+if (!middleware.includes("/admin/login.html")) throw new Error("Protected admin pages must redirect to the login page");
+if (!authModule.includes("HttpOnly; SameSite=Strict")) throw new Error("Session cookie must be HttpOnly and SameSite=Strict");
+if (!authModule.includes("Secure")) throw new Error("Session cookie must require HTTPS");
+for (const obsolete of ["Cf-Access-Jwt-Assertion", "ACCESS_ISSUER", "ACCESS_AUD", "context.env.PHOTOS"]) {
+  if (middleware.includes(obsolete) || authModule.includes(obsolete)) throw new Error("Obsolete Cloudflare Access/R2 dependency remains: " + obsolete);
+}
+const publicGallery = await readFile(path.join(process.cwd(), "functions", "api", "gallery", "index.js"), "utf8");
+if (!publicGallery.includes("developer_only = 0")) throw new Error("Public gallery must exclude developer-only photos");
 const galleryPage = await readFile(path.join(root, "fr", "galerie", "index.html"), "utf8");
 if (!galleryPage.includes('data-gallery-grid')) throw new Error("Missing public gallery data mount point");
 const routes = JSON.parse(await readFile(path.join(root, "_routes.json"), "utf8"));
-for (const required of ["/admin/*", "/api/admin/*", "/api/gallery/*"]) {
-  if (!routes.include.includes(required)) throw new Error(`Missing Pages Function route: ${required}`);
+for (const required of ["/admin/*", "/api/admin/*", "/api/auth/*", "/api/gallery/*"]) {
+  if (!routes.include.includes(required)) throw new Error("Missing Pages Function route: " + required);
 }
 if (routes.include.includes("/*")) throw new Error("Pages Functions must not run on every public static asset");
 
