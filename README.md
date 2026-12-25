@@ -12,7 +12,7 @@ Prérequis : Node.js 20 ou supérieur.
 npm test
 ```
 
-La commande génère 21 pages statiques dans `dist/` (7 pages × 3 langues), puis vérifie les chemins, les métadonnées de langue, le nom institutionnel officiel dans les trois langues, les adresses de contact, la redirection par défaut et l'absence d'une page d'administration publique.
+La commande génère 21 pages statiques dans `dist/` (7 pages × 3 langues), puis vérifie les chemins, les métadonnées de langue, le nom institutionnel officiel dans les trois langues, les adresses de contact, la redirection par défaut, la présence de la seule page de connexion publique et l'exclusion du générateur PBKDF2 local.
 
 ## Configuration Cloudflare Pages
 
