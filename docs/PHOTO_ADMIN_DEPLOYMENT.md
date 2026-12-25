@@ -65,9 +65,30 @@ La suppression définitive efface la ligne D1 et le BLOB, et ajoute un événeme
 
 Le JPEG validé est conservé dans `photos.image_blob`. Les dérivés restent sous 500 000 octets. D1 impose une limite de 2 000 000 octets par BLOB/ligne ; le quota gratuit de stockage et les limites de lectures/écritures s'appliquent. D1 convient pour commencer avec une petite galerie, mais n'est pas un stockage objet. Prévoir des sauvegardes et surveiller les quotas. Pour une photothèque plus importante, migrer vers R2 dès qu'un moyen de paiement est disponible.
 
-## Traitement photo : travail encore nécessaire
+## Traitement photo : périmètre réellement implémenté et recette restante
 
-Le navigateur envoie encore actuellement un JPEG déjà compressé. L'API réencode côté serveur ce JPEG, mais ne reçoit pas encore les originaux volumineux JPEG/PNG. Le traitement serveur complet des originaux, notamment orientation EXIF 6/8 et recette d'une photo Android de plus de 4 Mo, reste un blocage avant activation publique. HEIC/HEIF reste refusé.
+Le traitement de l'original est effectué dans le navigateur, avant l'envoi :
+- l'original JPEG/PNG ne doit jamais être transmis à Pages Functions ;
+- correction de l'orientation EXIF, redimensionnement sans agrandissement (largeur maximale 1 200 px et surface maximale 12 MP), conversion en JPEG et compression sous 500 000 octets ;
+- aperçu et informations du dérivé avant publication ;
+- si le navigateur ne peut pas traiter le fichier, la publication doit être bloquée avec un message explicite ;
+- HEIC/HEIF n'est pas garanti et reste refusé tant que sa prise en charge n'est pas validée.
+
+Le serveur reçoit uniquement le dérivé JPEG. Il le décode intégralement, le réencode puis contrôle le format, les dimensions et la taille avant stockage D1. Il ne doit pas recevoir ni tenter de traiter l'original.
+
+La recette réelle reste à effectuer sur téléphone Android : photo originale de plus de 4 Mo, orientations EXIF 6 et 8, vérification que seul le dérivé JPEG inférieur à 500 Ko est transmis et stocké, et contrôle des dimensions. Les tests automatisés ne remplacent pas cette recette.
+
+## État de configuration Cloudflare — 25 décembre 2026
+
+Éléments confirmés par le propriétaire dans le tableau de bord :
+- projet Pages : `fraternitesansfrontieresburundi` ;
+- binding D1 : nom `DB`, base `fsfburundi-db` ;
+- secret Pages : nom `AUTH_RATE_LIMIT_PEPPER`, valeur chiffrée dans Cloudflare ;
+- Preview de la branche `fix/fsf-password-auth-d1-photo-storage` déployé avec succès sur le commit `4cad5a67ec3ef13561357827340847b9e775f4cb` (URL de déploiement : `https://40108834.fraternitesansfrontieresburundi.pages.dev`).
+
+Ces confirmations établissent la présence de la configuration dans le tableau de bord et le succès du déploiement. Elles ne prouvent pas encore que les Pages Functions lisent correctement le binding et le secret à l'exécution. Cloudflare indique que les modifications de variables/secrets et de bindings prennent effet au prochain déploiement : effectuer un nouveau déploiement Preview après leur configuration, puis tester une lecture D1 non destructive avant toute écriture.
+
+**Attention :** le Preview utilise la base réelle `fsfburundi-db` choisie par le propriétaire, sans base de prévisualisation séparée. Toute insertion, modification ou suppression exécutée depuis Preview touche donc les données réelles. Avant toute migration ou écriture, inspecter les tables et sauvegarder la base. Ne pas exécuter `0001_initial.sql` tant que le schéma existant n'a pas été vérifié ; si l'ancien schéma PR2 existe, préparer une migration dédiée.
 
 ## Pages
 
