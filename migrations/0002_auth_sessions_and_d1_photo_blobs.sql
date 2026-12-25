@@ -39,7 +39,7 @@ BEGIN
 END;
 
 CREATE TRIGGER IF NOT EXISTS photos_require_image_blob_update
-BEFORE UPDATE OF image_bytes ON photos
+BEFORE UPDATE OF image_bytes, file_size_bytes ON photos
 WHEN NEW.image_bytes IS NULL OR length(NEW.image_bytes) < 1 OR length(NEW.image_bytes) >= 500000 OR NEW.file_size_bytes <> length(NEW.image_bytes)
 BEGIN
   SELECT RAISE(ABORT, 'photo image_bytes must contain a JPEG smaller than 500000 bytes');
