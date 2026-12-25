@@ -1,98 +1,90 @@
-# Administration photo FSF Burundi — configuration sans carte bancaire
+# Administration photo FSF Burundi — Plan B sans carte bancaire
 
-## Architecture retenue
+## Architecture
 
 - Cloudflare Pages sert le site public et les Pages Functions.
-- D1 conserve les comptes, sessions, journaux et JPEG optimisés sous forme de BLOB.
-- Aucun Cloudflare Access, Zero Trust ou R2 n'est requis pour cette première version.
-- Le code n'utilise aucun domaine Pages en dur : les API et ressources du site sont appelées avec des chemins commençant par `/`, relatifs à l'hôte courant.
-- L'architecture garde une séparation de stockage : les accès aux photos passent par des fonctions dédiées. Une future migration D1-BLOB vers R2 ne devra pas changer les URL publiques.
+- D1 conserve les comptes, sessions, journaux et JPEG optimisés en BLOB.
+- Aucun Cloudflare Access, Zero Trust ou R2 n'est requis pour le démarrage.
+- Les chemins d'API et d'images sont relatifs à l'hôte ; le domaine pourra changer via DNS et configuration Pages.
+- Les fonctions photo utilisent une couche d'accès distincte afin de permettre une future migration D1-BLOB vers R2 sans changer les URL publiques.
 
-## Ressources Cloudflare
+## Ressources
 
-Créer une base D1 gratuite depuis le tableau de bord Cloudflare, puis ajouter au projet Pages un binding D1 nommé exactement `DB`. Aucun binding R2 n'est utilisé dans cette version.
+Créer une base D1 gratuite et lier Pages via un binding nommé exactement `DB`. Configurer `AUTH_RATE_LIMIT_PEPPER` comme secret Pages, avec au moins 32 caractères aléatoires. Générer cette valeur localement ; ne jamais la placer dans Git.
 
-Dans les paramètres Pages > Settings > Variables and Secrets, définir `AUTH_RATE_LIMIT_PEPPER` comme variable secrète d'au moins 32 caractères aléatoires. Générer cette valeur localement avec un gestionnaire de mots de passe ou un générateur cryptographique ; ne jamais la placer dans Git ni la communiquer dans une conversation. La même valeur doit être utilisée en Production et Preview, ou des valeurs indépendantes pour chaque environnement.
+Appliquer `migrations/0001_initial.sql` uniquement à une base D1 neuve. Cette migration remplace la structure historique PR2. Si une base a déjà reçu l'ancien schéma, ne pas rejouer le fichier : établir d'abord son schéma réel et préparer une migration `0002` spécifique.
 
-Appliquer `migrations/0001_initial.sql` une seule fois à une base D1 neuve. Cette branche adapte le schéma initial qui n'a pas encore été confirmé comme appliqué en production. **Si une base D1 existe déjà et contient l'ancien schéma PR2 (`primary_admin` / `technical_admin`), ne pas exécuter ce fichier modifié dessus** : il faudra une migration `0002` de mise à niveau dédiée, après inspection du schéma réel. La migration crée les tables d'administration, de sessions, de tentatives de connexion, de photos et d'audit.
+## Création du premier développeur dans D1
 
-## Création manuelle du premier compte principal dans D1
+Le propriétaire crée lui-même le premier compte développeur :
 
-Cette opération est faite par le propriétaire directement dans son tableau de bord Cloudflare. L'assistant n'a pas besoin de connaître ni de recevoir le mot de passe.
+1. Déployer la version validée sur un domaine HTTPS Pages relié à une base D1 de test ou attendre son déploiement après fusion.
+2. Ouvrir `/admin/hash-generator.html`.
+3. Saisir sa propre adresse e-mail et son mot de passe (12 caractères minimum).
+4. Cliquer sur « Générer la commande SQL ». PBKDF2-SHA-256 à 310 000 itérations est calculé localement dans le navigateur.
+5. Copier la commande SQL générée.
+6. Dans Cloudflare Dashboard, ouvrir Workers & Pages > D1 > base FSF > Console, coller la commande puis l'exécuter.
+7. Revenir à `/admin/` et se connecter.
 
-1. Déployer cette branche sur un environnement Preview Pages relié à une base D1 de test, ou attendre la fusion et le déploiement de la version validée.
-2. Ouvrir `/admin/hash-generator.html` sur le domaine HTTPS du site.
-3. Saisir l'adresse e-mail et choisir un mot de passe long (au moins 12 caractères).
-4. Cliquer sur « Générer la commande SQL ». Le calcul PBKDF2-SHA-256 à 310 000 itérations est exécuté localement dans le navigateur. Le mot de passe n'est envoyé à aucune API ; seul le sel et le hash apparaissent dans la commande SQL.
-5. Copier la commande générée.
-6. Dans Cloudflare Dashboard, ouvrir Workers & Pages > D1 > la base FSF > Console.
-7. Coller et exécuter la commande SQL. Elle crée un seul compte `principal`. La contrainte de base empêche la création d'un deuxième principal.
-8. Revenir à `/admin/` et se connecter avec l'adresse et le mot de passe choisis.
-9. Fermer la page du générateur et effacer la commande copiée du presse-papiers si l'appareil le permet.
+Le mot de passe n'est transmis à aucune API. Le SQL contient seulement un sel et un hash. Ne jamais partager cette commande, même si le mot de passe lui-même n'y figure pas.
 
-Ne jamais saisir le mot de passe dans l'éditeur SQL. Ne jamais envoyer la commande SQL complète à un tiers : elle contient le hash d'authentification.
+L'initialisation publique est désactivée. Seul le développeur est créé manuellement ; les comptes administrateurs seront créés depuis l'interface.
 
-L'initialisation publique est volontairement désactivée : le premier compte doit être créé par le propriétaire dans la Console D1.
+## Deux rôles
 
-## Authentification et sessions
+- `developer` / Développeur : accès complet ; seul rôle autorisé à désactiver des administrateurs et à supprimer définitivement des photos. Pour le moment, le propriétaire est le seul développeur.
+- `admin` / Administrateur : peut gérer les photos, publier/retirer des photos, créer d'autres comptes administrateurs, mais ne peut pas désactiver de compte.
 
-- Hachage : PBKDF2-SHA-256, sel aléatoire de 16 octets, 310 000 itérations.
-- Le mot de passe en clair n'est jamais stocké dans D1.
-- Session : jeton aléatoire 256 bits ; seule son empreinte SHA-256 est stockée en D1.
-- Cookie : `HttpOnly; Secure; SameSite=Strict; Path=/`, expiration absolue de 12 heures.
-- Les mutations vérifient l'en-tête Origin et refusent les requêtes cross-site.
-- Cinq échecs de connexion par empreinte e-mail/IP sur une fenêtre de 15 minutes déclenchent un blocage temporaire.
-- Le fingerprint de limitation est dérivé avec `AUTH_RATE_LIMIT_PEPPER` ; aucune adresse IP brute n'est enregistrée.
-- Les sessions expirées ou associées à un compte désactivé sont refusées.
-- La désactivation d'un compte révoque ses sessions.
+Chaque compte reçoit son mot de passe individuel. La personne peut ensuite le modifier dans son espace privé. Les mots de passe initiaux doivent être communiqués par un canal privé.
 
-## Rôles
+## Conservation des photos retirées
 
-- `principal` : seul rôle pouvant créer ou désactiver les autres comptes.
-- `technique` : accès aux fonctions de gestion photo.
-- `editeur` : accès aux fonctions éditoriales de la galerie.
-- La base limite à un seul compte principal et à trois comptes techniques. Le nombre de comptes éditeurs n'est pas plafonné par cette règle.
-- Les comptes sont désactivés plutôt que supprimés afin de conserver l'historique d'audit.
+Un administrateur peut retirer une photo de la galerie ou demander sa suppression ; dans les deux cas la photo n'est pas détruite. Elle devient un brouillon avec `developer_review_required = 1`. Son BLOB, sa légende, son texte alternatif et l'état de consentement sont conservés.
 
-Le principal crée chaque compte avec une adresse e-mail, un rôle et un mot de passe initial individuel. Le titulaire peut ensuite le modifier depuis son espace privé. Le mot de passe initial doit être communiqué par un canal privé et changé par son titulaire.
+La photo devient invisible aux visiteurs. Elle apparaît dans l'espace d'administration avec la mention « Brouillon — vérification développeur ». Un administrateur ne peut pas la republier.
 
-## Stockage photo provisoire D1-BLOB
+Le développeur peut alors :
+- la republier si le retrait était une erreur et si le consentement reste valable ;
+- ou la supprimer définitivement depuis l'action réservée au rôle développeur.
 
-Le JPEG validé est stocké dans la colonne `photos.image_blob`, dans la même base D1 que ses métadonnées. La clé `object_key` reste une référence logique opaque de type `d1:<id>` afin de faciliter une future migration.
+La suppression définitive efface la ligne D1 et le BLOB, et ajoute un événement au journal d'audit.
 
-Limites Cloudflare documentées au 24 décembre 2026 :
-- maximum de 2 000 000 octets par BLOB ou ligne ;
-- quota Free : 500 MB par base, 5 GB de stockage total de compte ;
-- 5 millions de lignes lues et 100 000 lignes écrites par jour sur le niveau gratuit.
+## Authentification et sécurité
 
-La photo produite par le pipeline doit rester strictement sous 500 000 octets, ce qui est inférieur à la limite par ligne. Cette solution convient à une petite galerie provisoire, mais D1 n'est pas un stockage objet : les téléchargements d'images consomment les lectures D1 et peuvent ralentir les fonctions. Surveiller les quotas et conserver une sauvegarde régulière. Pour un volume important, migrer vers R2 dès qu'un moyen de paiement est disponible.
+- PBKDF2-SHA-256, sel individuel de 16 octets, 310 000 itérations.
+- Token de session aléatoire de 256 bits ; empreinte SHA-256 conservée en D1.
+- Cookie `__Host-fsf_admin_session`, HttpOnly, Secure, SameSite=Strict, Path=/, expiration absolue de 12 h.
+- Limitation à cinq échecs par fingerprint HMAC e-mail/IP sur 15 minutes.
+- Secret requis : `AUTH_RATE_LIMIT_PEPPER`.
+- Contrôle Origin et refus des mutations cross-site.
+- Les sessions expirées ou appartenant à un compte inactif sont refusées.
+- La désactivation par le développeur révoque les sessions de l'administrateur concerné.
+- Les comptes ne sont jamais supprimés par la gestion ordinaire.
 
-## Traitement photo et limites de cette étape
+## Limites D1-BLOB
 
-Le parcours actuel de l'interface transmet encore un JPEG déjà optimisé par le navigateur ; l'API le décode et le réencode côté serveur avant son insertion dans D1. Cette correction de stockage ne doit pas être considérée comme la résolution du chantier précédent sur la réception et le traitement côté serveur des originaux JPEG/PNG de plus de 4 Mo, notamment l'orientation EXIF 6/8. Cette recette et la prise en charge serveur complète des originaux restent à finaliser avant production.
+Le JPEG validé est conservé dans `photos.image_blob`. Les dérivés restent sous 500 000 octets. D1 impose une limite de 2 000 000 octets par BLOB/ligne ; le quota gratuit de stockage et les limites de lectures/écritures s'appliquent. D1 convient pour commencer avec une petite galerie, mais n'est pas un stockage objet. Prévoir des sauvegardes et surveiller les quotas. Pour une photothèque plus importante, migrer vers R2 dès qu'un moyen de paiement est disponible.
 
-HEIC/HEIF reste refusé explicitement.
+## Traitement photo : travail encore nécessaire
 
-## Déploiement Pages
+Le navigateur envoie encore actuellement un JPEG déjà compressé. L'API réencode côté serveur ce JPEG, mais ne reçoit pas encore les originaux volumineux JPEG/PNG. Le traitement serveur complet des originaux, notamment orientation EXIF 6/8 et recette d'une photo Android de plus de 4 Mo, reste un blocage avant activation publique. HEIC/HEIF reste refusé.
+
+## Pages
 
 - Root directory : racine du dépôt.
 - Build command : `npm run build`.
 - Output directory : `dist`.
 - Binding D1 : `DB`.
-- Variable secrète : `AUTH_RATE_LIMIT_PEPPER`.
-- Aucun binding `PHOTOS`, aucune variable `ACCESS_ISSUER` ou `ACCESS_AUD`.
-- Garder les routes Functions limitées à `/admin/*`, `/api/admin/*`, `/api/auth/*` et `/api/gallery/*`. Les fichiers statiques publics ne doivent pas invoquer le middleware.
+- Secret Pages : `AUTH_RATE_LIMIT_PEPPER`.
+- Aucun binding `PHOTOS`, aucune variable Access requise dans la version Plan B.
+- Les Pages Functions restent limitées à `/admin/*`, `/api/auth/*`, `/api/admin/*` et `/api/gallery/*`.
 
-## Tests avant activation publique
+## Vérifications avant activation
 
-- Création du principal via la Console D1 avec hash généré localement.
-- Un deuxième principal est refusé.
-- Login correct crée un cookie HttpOnly ; mot de passe erroné retourne une erreur générique.
-- Cinq échecs déclenchent HTTP 429 ; le compteur est remis à zéro après la fenêtre.
-- Session expirée, cookie absent ou compte inactif : HTTP 401.
-- Déconnexion supprime la session et expire le cookie.
-- Un compte technique ou éditeur ne peut pas créer/désactiver de comptes.
-- La désactivation par le principal révoque toutes les sessions du compte ciblé.
-- Une photo publiée uniquement avec consentement confirmé et texte alternatif est servie par l'API galerie.
-- Les brouillons restent invisibles publiquement.
-- Aucune route n'expose un BLOB avant vérification du statut publié dans D1.
+- Connexion et déconnexion, session expirée, compte inactif.
+- Cinq échecs déclenchent HTTP 429.
+- Un administrateur peut créer un autre compte administrateur mais ne peut désactiver personne.
+- Un administrateur peut ajouter et publier une photo.
+- Retirer une publication conserve le BLOB, le brouillon et le consentement, puis interdit la republication par un administrateur.
+- Le développeur peut republier cette photo ou la supprimer définitivement.
+- La galerie publique ne sert jamais les brouillons ni les photos en vérification développeur.
