@@ -64,3 +64,14 @@ Les tests vérifient les deux rôles, la protection du compte développeur, l'im
 - Configurer `AUTH_RATE_LIMIT_PEPPER` comme secret Pages d'au moins 32 caractères aléatoires.
 - Appliquer `migrations/0001_initial.sql` à une base D1 neuve. Ne pas rejouer cette migration sur une base existante issue de l'ancien schéma PR2 ; préparer une migration `0002` après inspection.
 - Cloudflare Access / Zero Trust pourra être ajouté plus tard comme couche complémentaire sans remplacer l'authentification D1.
+
+
+## Gestion des accès administrateurs — PR #8
+
+- Le changement du mot de passe au premier accès n'est pas obligatoire.
+- Chaque titulaire peut modifier volontairement son propre mot de passe dans son espace privé. La modification invalide ses sessions existantes et nécessite une nouvelle connexion.
+- En cas de mot de passe oublié, l'utilisateur contacte le développeur. Depuis « Comptes administrateurs », le développeur définit un nouveau mot de passe pour le compte administrateur actif. Le système révoque immédiatement toutes les sessions de ce compte et inscrit l'action dans le journal D1.
+- Le nouveau mot de passe est transmis au titulaire par un canal privé choisi par l'organisation. Aucun courriel automatique ni lien public de réinitialisation n'est utilisé dans cette version.
+- Le développeur peut également révoquer toutes les sessions d'un administrateur sans changer son mot de passe.
+- Les opérations de réinitialisation et de révocation sont contrôlées côté Pages Functions : un compte administrateur ne peut pas les appeler, même en modifiant l'interface.
+- La désactivation d'un compte administrateur par le développeur révoque également toutes ses sessions.
