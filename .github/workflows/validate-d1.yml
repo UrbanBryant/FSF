@@ -2,9 +2,9 @@ name: Validate FSF D1 schema
 
 on:
   pull_request:
-    branches: [main, feat/fsf-photo-admin-pages-functions]
+    branches: [fix/fsf-password-auth-d1-photo-storage, main, feat/fsf-photo-admin-pages-functions]
   push:
-    branches: [fix/fsf-d1-additive-0002-developer-protection]
+    branches: [fix/fsf-d1-migration-legacy-idempotency, fix/fsf-d1-additive-0002-developer-protection]
 
 permissions:
   contents: read

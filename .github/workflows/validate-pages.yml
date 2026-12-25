@@ -2,9 +2,9 @@ name: Validate Cloudflare Pages build
 
 on:
   pull_request:
-    branches: [main, feat/fsf-photo-admin-pages-functions]
+    branches: [fix/fsf-password-auth-d1-photo-storage, main, feat/fsf-photo-admin-pages-functions]
   push:
-    branches: [feat/cloudflare-pages-migration, fix/fsf-d1-additive-0002-developer-protection]
+    branches: [fix/fsf-d1-migration-legacy-idempotency, feat/cloudflare-pages-migration, fix/fsf-d1-additive-0002-developer-protection]
 
 permissions:
   contents: read
