@@ -302,7 +302,56 @@ async function loadAdmins() {
       meta.textContent = `${admin.role === "developer" ? "Développeur" : "Administrateur"} · ${admin.active ? "Actif" : "Désactivé"}`;
       details.append(title, meta);
       card.append(details);
-      if (currentRole === "developer" && admin.role === "admin" && admin.active) {
+      if (currentRole === "developer" && admin.role === "admin") {
+        if (admin.active) {
+          const resetWrap = document.createElement("div");
+          resetWrap.className = "actions";
+          const resetInput = document.createElement("input");
+          resetInput.type = "password";
+          resetInput.minLength = 12;
+          resetInput.maxLength = 256;
+          resetInput.autocomplete = "new-password";
+          resetInput.placeholder = "Nouveau mot de passe (12 caractères min.)";
+          resetInput.setAttribute("aria-label", "Nouveau mot de passe pour " + admin.email);
+          const resetButton = document.createElement("button");
+          resetButton.type = "button";
+          resetButton.textContent = "Réinitialiser le mot de passe";
+          resetButton.addEventListener("click", async () => {
+            if (resetInput.value.length < 12 || resetInput.value.length > 256) {
+              message("admin-message", "Le nouveau mot de passe doit contenir entre 12 et 256 caractères.", "error");
+              return;
+            }
+            if (!confirm("Réinitialiser le mot de passe de " + admin.email + " et révoquer toutes ses sessions ?")) return;
+            resetButton.disabled = true;
+            try {
+              await api(`/api/admin/admins/${encodeURIComponent(admin.id)}/password`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ new_password: resetInput.value })
+              });
+              resetInput.value = "";
+              message("admin-message", "Mot de passe réinitialisé et sessions révoquées. Communiquez le nouveau mot de passe par un canal privé.", "success");
+              await loadAdmins();
+            } catch (error) {
+              message("admin-message", error.message, "error");
+              resetButton.disabled = false;
+            }
+          });
+          resetWrap.append(resetInput, resetButton);
+          const revoke = document.createElement("button");
+          revoke.type = "button";
+          revoke.className = "secondary";
+          revoke.textContent = "Révoquer toutes les sessions";
+          revoke.addEventListener("click", async () => {
+            if (!confirm("Déconnecter immédiatement toutes les sessions de " + admin.email + " ?")) return;
+            try {
+              const result = await api(`/api/admin/admins/${encodeURIComponent(admin.id)}/sessions`, { method: "DELETE" });
+              message("admin-message", result.revoked_count + " session(s) révoquée(s).", "success");
+            } catch (error) { message("admin-message", error.message, "error"); }
+          });
+          resetWrap.append(revoke);
+          card.append(resetWrap);
+        }
         const disable = document.createElement("button");
         disable.className = "danger";
         disable.textContent = "Désactiver";
