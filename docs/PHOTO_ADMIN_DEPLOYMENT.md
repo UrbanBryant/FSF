@@ -1,113 +1,140 @@
 # Déploiement de l'administration photo — FSF Burundi
 
-## Architecture
+## Architecture retenue
 
-L'administration est une partie du projet Cloudflare Pages : pages statiques sous `dist/admin/` et fonctions serveur Pages sous `functions/`. Elle ne nécessite pas de Worker autonome.
+L'administration est intégrée à Cloudflare Pages et utilise uniquement une base Cloudflare D1 liée au projet Pages.
 
-- Cloudflare Access protège `/admin/*` et `/api/admin/*`.
-- Le middleware Pages vérifie lui-même la signature RS256 du JWT Access, son issuer, son audience, son expiration et l'adresse e-mail.
-- D1 autorise uniquement les adresses présentes dans `admin_users` avec `active = 1`.
-- Les événements de création/désactivation d'un compte journalisent l'auteur (`actor_id`) et le compte cible (`target_admin_id`).
-- R2 reste privé. Aucun domaine public R2 ne doit être activé.
-- Les visiteurs publics peuvent uniquement lire les photos publiées par l'intermédiaire de l'API galerie.
-- Le navigateur compresse les images avant envoi ; le serveur les décode intégralement puis les réencode en JPEG avant le stockage R2. Le fichier original n'est jamais conservé.
+- Le site public est servi par Cloudflare Pages.
+- Les routes /admin/* et /api/admin/* sont protégées par une authentification propre à l'application.
+- Le développeur et chaque administrateur disposent d'un code d'accès aléatoire personnel de 256 bits, généré par le serveur et affiché une seule fois.
+- D1 conserve uniquement l'empreinte SHA-256 du code d'accès. Le code en clair n'est jamais enregistré.
+- Après connexion, D1 conserve seulement l'empreinte d'un jeton de session aléatoire. Le navigateur reçoit un cookie Secure, HttpOnly, SameSite=Strict, durée maximale de 12 heures.
+- Les sessions expirées ou révoquées sont refusées. La désactivation d'un compte révoque immédiatement ses sessions.
+- Les essais de connexion sont limités par adresse IP, dont seule l'empreinte SHA-256 est enregistrée.
+- Les photos optimisées sont enregistrées comme BLOB dans D1. Aucun bucket R2, URL publique R2, dépôt Git de photos ou jeton GitHub n'est requis.
+- La galerie publique peut lire uniquement les lignes au statut published, avec consentement confirmé et developer_only = 0.
+- Un administrateur qui retire une publication la place en brouillon privé réservé au développeur. Le développeur peut vérifier et republier, ou supprimer définitivement.
+- Le fichier original n'est jamais transmis au serveur : seul le JPEG optimisé est téléversé.
 
-## Paramètres Cloudflare Pages
+Cloudflare Access / Zero Trust n'est pas utilisé par cette version. Les variables ACCESS_ISSUER et ACCESS_AUD ne sont donc pas nécessaires.
+
+## Rôles
+
+Deux rôles seulement sont utilisés :
+
+| Rôle affiché | Valeur interne | Autorisations |
+|---|---|---|
+| Développeur | primary_admin | Gérer les photos, gérer les comptes administrateurs, renouveler leurs codes, republier les photos retirées, supprimer définitivement |
+| Administrateur | technical_admin | Ajouter, modifier, publier et retirer les photos ; ne peut ni créer, ni désactiver, ni renouveler les comptes |
+
+Le Développeur ne peut pas être désactivé par les opérations ordinaires de l'application. Trois comptes Administrateur au maximum peuvent être créés.
+
+La désactivation d'un Administrateur révoque toutes ses sessions. Son compte et les événements d'audit sont conservés.
+
+## Configuration Cloudflare Pages
 
 Conserver les paramètres du site public :
 
 - Root directory : champ vide (racine du dépôt).
-- Build command : `npm run build`.
-- Build output directory : `dist`.
-- Branche de production : `main`, après fusion de la migration Pages.
+- Build command : npm run build.
+- Build output directory : dist.
+- Branche de production : main, après fusion de la migration Pages et de la correction d'administration.
 
-Le répertoire `functions/` doit rester à la racine du dépôt, à côté de `site/` et `scripts/`. Cloudflare Pages le détecte comme fonctions Pages. Ne pas configurer un service Worker séparé.
+Le répertoire functions/ doit rester à la racine du dépôt, à côté de site/ et scripts/. Cloudflare Pages le détecte comme Pages Functions. Il ne faut pas configurer un Worker indépendant.
 
-## Ressources et bindings
+## Base D1 et migrations
 
-Créer une base D1 et un bucket R2 privé pour la production, puis configurer dans les bindings du projet Pages :
+Créer une base D1 pour l'administration photo et configurer uniquement le binding suivant dans Cloudflare Pages :
 
-| Type | Nom de binding attendu | Ressource |
+| Type | Nom du binding | Ressource |
 |---|---|---|
-| D1 database | `DB` | Base FSF photo production |
-| R2 bucket | `PHOTOS` | Bucket photo privé FSF production |
+| D1 database | DB | Base FSF photo |
 
-Appliquer `migrations/0001_initial.sql` à la base D1 avant d'activer les fonctions.
+Appliquer les migrations dans cet ordre :
 
-Pour les déploiements Preview, créer une base D1 et un bucket R2 distincts, puis leur donner les mêmes noms de bindings (`DB`, `PHOTOS`) dans l'environnement Preview. Ne jamais connecter les Preview aux données photographiques de production.
+1. migrations/0001_initial.sql
+2. migrations/0002_auth_sessions_and_d1_photo_blobs.sql
 
-## Variables d'environnement
+La migration 0002 ajoute les sessions, les limites d'essais de connexion, le hash du code d'accès et le BLOB des photos. Elle reconstruit la table d'audit en conservant les événements existants et ajoute les actions de rotation de code et de retrait à la revue du développeur.
 
-Configurer les variables suivantes dans Production et Preview séparément :
+**Attention aux anciennes photos :** cette architecture suppose qu'aucune photo existante ne dépend déjà d'un objet R2. Si un ancien déploiement a déjà enregistré des photos ou des clés d'objets R2, il faut préparer une migration des fichiers et vérifier chaque BLOB D1 avant de basculer la galerie. La migration SQL seule ne copie pas les objets d'un bucket.
 
-- `ACCESS_ISSUER` : issuer exact de l'organisation Cloudflare Access, par exemple `https://votre-equipe.cloudflareaccess.com`.
-- `ACCESS_AUD` : audience tag de l'application Access qui protège FSF.
+## Initialisation unique du compte Développeur
 
-Ne placer aucun secret, adresse personnelle ou identifiant de compte dans Git. Les variables sont configurées dans le tableau de bord Cloudflare Pages.
+1. Dans les secrets Cloudflare Pages, définir FSF_BOOTSTRAP_TOKEN avec une valeur aléatoire longue d'au moins 32 caractères. Ne jamais l'inscrire dans Git ni dans un message public.
+2. Déployer la version avec cette correction et appliquer les deux migrations D1.
+3. Ouvrir /admin/bootstrap.html sur le domaine Pages HTTPS.
+4. Saisir l'adresse e-mail du Développeur et le secret FSF_BOOTSTRAP_TOKEN.
+5. L'application génère un code d'accès personnel aléatoire de 256 bits et crée la session du Développeur.
+6. Copier le code affiché une seule fois et le conserver dans un gestionnaire de mots de passe sécurisé.
+7. Supprimer ensuite le secret FSF_BOOTSTRAP_TOKEN des paramètres Pages. La procédure d'initialisation ne fonctionnera plus sans ce secret et ne pourra pas créer un deuxième Développeur.
 
-## Cloudflare Access
+Si la base contient déjà la ligne primary_admin créée par une ancienne procédure, l'initialisation peut lui attribuer le premier code seulement si l'adresse correspond et qu'aucun code n'a encore été enregistré. Les comptes existants et leurs droits doivent être vérifiés avant cette opération.
 
-Créer une application Access de type Self-hosted pour le hostname exact du projet Pages et protéger uniquement les chemins :
+## Accès des Administrateurs
 
-- `/admin/*`
-- `/api/admin/*`
+Le Développeur crée les comptes dans l'administration en saisissant leur adresse e-mail. Le serveur génère un code d'accès personnel ; ce code est affiché une seule fois au Développeur. Celui-ci doit le transmettre à l'administrateur concerné par un canal privé distinct du site.
 
-Ne pas protéger tout le hostname `*.pages.dev` : cela rendrait également le site public inaccessible. Cloudflare Access permet des applications limitées à des chemins précis ; vérifier que le hostname Pages est disponible dans le sélecteur Access avant d'enregistrer l'application. Si l'intégration Pages ne permet pas de sélectionner uniquement ces chemins sur `pages.dev`, ne pas activer une règle couvrant tout le domaine : il faudra d'abord utiliser un hostname personnalisé compatible Access. Les règles Access sont deny-by-default et le chemin le plus spécifique prévaut.
+Le code est un secret de connexion, pas un mot de passe choisi par l'utilisateur. Il doit être stocké dans un gestionnaire de mots de passe. Ne pas le publier dans GitHub, dans les issues, dans les journaux ou dans les conversations.
 
-Activer une méthode d'authentification par code à usage unique envoyé par e-mail. L'Access Gateway authentifie l'adresse ; le middleware Pages vérifie ensuite le JWT et D1 vérifie que l'adresse correspond à un compte actif.
+Si un Administrateur perd son code, le Développeur peut le renouveler. L'ancien code cesse alors de fonctionner et toutes les sessions de ce compte sont révoquées.
 
-L'application Access peut permettre la vérification d'adresse par code e-mail ; cela ne donne pas de droit d'administration à un visiteur. Sans ligne active correspondante dans D1, l'API répond 403.
+La connexion est limitée à dix essais incorrects par adresse IP dans une fenêtre de quinze minutes. Les empreintes d'IP sont conservées temporairement pour le contrôle des tentatives.
 
-Vérifier que l'application Access couvre aussi les domaines Preview si l'administration y est activée. À défaut, ne pas activer l'administration dans les Preview.
+## Protection des photos
 
-## Initialisation du compte principal
+Le navigateur :
 
-Après application de la migration, créer le compte principal directement dans l'éditeur SQL D1, en remplaçant l'adresse par l'adresse administrative vérifiée. Ne pas placer cette adresse dans le dépôt :
+1. accepte les JPEG et PNG ;
+2. corrige l'orientation à partir des informations disponibles lors du décodage ;
+3. redimensionne à 1 200 px de largeur maximum sans agrandissement et limite la surface à 12 mégapixels ;
+4. convertit en JPEG et essaie plusieurs qualités jusqu'à produire un fichier strictement inférieur à 500 000 octets ;
+5. montre l'aperçu, les dimensions et le poids avant l'envoi.
 
-```sql
-INSERT INTO admin_users (id, email, role, active)
-VALUES (lower(hex(randomblob(16))), lower(trim('ADRESSE_ADMINISTRATEUR')), 'primary_admin', 1);
-```
+Le serveur contrôle la taille du formulaire, décode le JPEG avec @jsquash/jpeg version 1.6.0, rejette les flux incomplets ou corrompus, réencode les pixels sans recopier les segments de métadonnées et vérifie une nouvelle fois les dimensions et le poids. Seul le résultat est stocké dans D1.
 
-Le compte principal ne peut pas être désactivé ou rétrogradé par les opérations ordinaires. Conserver une procédure de récupération de compte sécurisée auprès de l'organisation.
+HEIC/HEIF est volontairement refusé tant qu'une bibliothèque fiable n'a pas été intégrée et testée sur de vrais appareils. Le navigateur n'envoie jamais l'original en secours.
 
-Le compte principal peut ensuite créer au maximum trois comptes techniques depuis l'administration. Les comptes techniques peuvent gérer les photos, mais pas les comptes.
+## Capacité et sauvegardes D1
 
-## Parcours de traitement des photos
+La limite de stockage d'un BLOB/une ligne D1 est de 2 Mo. Chaque photo FSF est plafonnée à moins de 500 Ko, donc compatible avec cette limite. Le stockage gratuit D1 est limité en volume et en opérations ; cette approche convient à une galerie d'organisation de taille modérée, pas à une photothèque massive.
 
-1. L'administrateur choisit un JPEG ou un PNG.
-2. Le navigateur corrige l'orientation via le décodage image, réduit la largeur à 1 200 px maximum et la surface à 12 mégapixels sans agrandissement, puis convertit en JPEG.
-3. L'interface affiche l'aperçu, les dimensions et le poids compressés.
-4. Le navigateur bloque l'envoi si le JPEG n'est pas strictement inférieur à 500 000 octets.
-5. L'API contrôle la taille du formulaire, puis vérifie la structure JPEG et ses dimensions avant de lancer le décodeur WASM MozJPEG.
-6. Le serveur décode réellement le flux de pixels avec `@jsquash/jpeg` version `1.6.0`, demande la prise en compte de l'orientation, puis réencode les pixels en JPEG. Les données EXIF, APPn et commentaires ne sont pas recopiés dans le nouveau fichier.
-7. Le serveur vérifie à nouveau la structure, les dimensions, l'absence de métadonnées et la taille du JPEG produit. Seul ce fichier réencodé, strictement inférieur à 500 000 octets, est envoyé vers R2.
-8. Le nouveau fichier est enregistré comme brouillon dans D1. La publication exige la confirmation des autorisations nécessaires et un texte alternatif descriptif.
-9. Une photo publiée peut être retirée de la galerie ; cette action remet son statut en brouillon, efface la date de publication et réinitialise la confirmation de consentement.
-10. L'API publique ne sert que les lignes publiées et confirmées ; les réponses galerie sont configurées sans cache pour permettre le retrait immédiat.
+Suivre régulièrement la consommation D1 et prévoir des exports/sauvegardes hors site. Les fonctions de restauration D1 peuvent conserver des versions antérieures pendant une période limitée : une suppression de photo dans l'application l'enlève immédiatement de la galerie et de la table courante, mais ne doit pas être présentée comme une destruction instantanée de toutes les copies de sauvegarde gérées par le fournisseur.
 
-HEIC/HEIF est volontairement refusé dans cette version tant qu'une bibliothèque fiable n'a pas été intégrée et testée sur de vrais appareils. Le navigateur ne transmet jamais le fichier original en secours.
+## Tests obligatoires avant activation publique de l'administration
 
-## Dépendance et validation JPEG côté serveur
+- Sans cookie de session valide, /admin/ redirige vers la connexion et /api/admin/* renvoie 401.
+- Les pages de connexion et leurs seuls fichiers statiques nécessaires restent accessibles sans session.
+- Les requêtes de connexion et d'initialisation provenant d'une autre origine sont refusées.
+- Un code incorrect ne crée aucune session ; le dépassement du nombre d'essais renvoie 429.
+- Un code révoqué ou expiré ne permet plus d'accéder à l'administration.
+- Un Administrateur ne peut ni créer, ni désactiver, ni renouveler un compte.
+- Le quatrième compte Administrateur est refusé par D1.
+- Une photo brouillon ou réservée au Développeur n'apparaît pas dans la galerie publique ni dans la liste d'un Administrateur.
+- La suppression par un Administrateur conserve la photo comme brouillon privé pour revue par le Développeur.
+- Le Développeur peut republier après une nouvelle vérification du consentement, ou supprimer définitivement la ligne et son BLOB.
+- Un JPEG malformé, tronqué, de 500 000 octets ou plus, de plus de 1 200 px de largeur ou de plus de 12 mégapixels est refusé.
+- Effectuer les tests avec de vraies photos Android, y compris les orientations EXIF 6 et 8 et un original de plus de 4 Mo.
+- Vérifier le temps CPU réel des Pages Functions sur le forfait Cloudflare utilisé : le décodage et le réencodage WASM peuvent être coûteux, surtout pour les images de grande résolution. Les tests de compilation ne remplacent pas ce test en environnement Preview.
 
-Le décodage et le réencodage sont assurés par `@jsquash/jpeg` (`1.6.0`), qui utilise MozJPEG en WebAssembly. Les modules WASM de décodage et d'encodage sont importés explicitement dans le code Pages Functions ; ils ne sont ni téléchargés à l'exécution ni chargés depuis un CDN. La dépendance est épinglée à une version exacte dans `package.json`.
+## Confidentialité du dépôt Git et transfert futur à la Fraternité
 
-La CI installe cette dépendance, compile les Pages Functions et leurs modules WASM, puis exécute des tests avec le vrai codec : création d'une image JPEG, décodage/réencodage, suppression d'un segment de métadonnées, rejet d'un flux de pixels tronqué et vérification des limites de dimensions et de taille.
+Le site public et son code source ont des niveaux de visibilité différents :
 
-## Vérifications avant production
+- Rendre le dépôt Git privé protège le code, les commits et les fichiers du dépôt.
+- Cela ne rend pas le site Cloudflare Pages privé. Le site public reste consultable à son URL tant que sa configuration Pages et son domaine le permettent.
+- Les photos téléversées dans D1 ne sont pas ajoutées au dépôt Git et ne sont donc pas présentes dans son historique.
 
-- Sans session Access, `/admin/` et toutes les routes `/api/admin/*` sont inaccessibles.
-- Un utilisateur Access absent de D1 reçoit 403.
-- Un compte technique ne peut pas créer ou désactiver un compte administrateur.
-- Le quatrième compte technique est refusé par D1.
-- Un JPEG malformé, un flux tronqué, un fichier de 500 000 octets ou plus, une largeur supérieure à 1 200 px ou plus de 12 mégapixels sont refusés.
-- Les photos avec métadonnées sont décodées puis réencodées ; les métadonnées ne sont pas conservées dans le fichier R2.
-- Une photo sans confirmation de consentement ou sans texte alternatif ne peut pas être publiée.
-- Un brouillon n'apparaît jamais dans l'API galerie publique.
-- Un objet R2 ne peut être lu publiquement qu'après vérification de son statut publié dans D1.
-- Si la suppression R2 échoue, la ligne D1 est conservée et l'échec est journalisé.
-- Effectuer le test final depuis un vrai téléphone Android avec un original de plus de 4 Mo et vérifier le fichier réencodé réellement reçu dans R2.
+Lorsque le développement sera terminé et validé :
 
-## État de la livraison
+1. Effectuer une sauvegarde contrôlée du dépôt et des paramètres de déploiement.
+2. Rendre le dépôt privé, après vérification de l'accès nécessaire pour Cloudflare Pages.
+3. Transférer le dépôt vers le compte ou l'organisation GitHub officielle de la Fraternité via la fonction de transfert GitHub ; ne pas supprimer manuellement le dépôt d'origine avant confirmation du transfert.
+4. Autoriser l'intégration Cloudflare Pages au nouveau compte/à l'organisation, puis vérifier la branche de production, les secrets, le binding D1 et le déploiement.
+5. Une fois le transfert vérifié et le site opérationnel, supprimer l'accès personnel ou l'ancien dépôt selon la procédure GitHub.
 
-Cette correction ajoute la validation complète des pixels JPEG dans les fonctions Pages et des tests d'intégration du vrai codec. Les ressources D1/R2, la configuration Access, les variables d'environnement, l'initialisation du compte principal et le test final sur téléphone restent des opérations de configuration ou de recette Cloudflare avant toute activation en production.
+La confidentialité du dépôt ne remplace pas les contrôles d'accès de l'administration ni la protection des données D1.
+
+## État
+
+Cette branche corrective retire Cloudflare Access et R2 du code de l'administration. Elle ajoute l'authentification par code aléatoire, les sessions D1 et le stockage BLOB D1. L'activation réelle dépend encore de l'application des migrations, de la configuration du secret temporaire, des tests en Preview, des essais Android et de la vérification des limites CPU/stockage du forfait Cloudflare.
