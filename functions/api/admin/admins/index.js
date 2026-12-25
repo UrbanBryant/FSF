@@ -1,4 +1,4 @@
-import { json, canManageAdmins, newId } from "../../../../lib/pages-functions/http.js";
+import { json, canManageAdmins, newId, readJsonBody } from "../../../../lib/pages-functions/http.js";
 import { createPasswordRecord, validEmail, validPassword } from "../../../../lib/pages-functions/auth.js";
 
 export async function onRequestGet(context) {
@@ -14,7 +14,14 @@ export async function onRequestPost(context) {
   const actor = context.data?.admin;
   if (!canManageAdmins(actor)) return json({ error: "Accès réservé aux développeurs et administrateurs." }, 403);
   let body;
-  try { body = await context.request.json(); } catch { return json({ error: "Requête invalide." }, 400); }
+  try { body = await readJsonBody(context.request, 4096); }
+  catch (error) {
+    return json(
+      { error: error.code === "REQUEST_TOO_LARGE" ? "Requête trop volumineuse." : "Requête invalide." },
+      error.code === "REQUEST_TOO_LARGE" ? 413 : 400
+    );
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Requête invalide." }, 400);
   const email = String(body.email || "").trim().toLowerCase();
   const password = body.password;
   if (!validEmail(email)) return json({ error: "Adresse e-mail invalide." }, 400);
