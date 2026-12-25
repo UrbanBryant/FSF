@@ -8,7 +8,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offse
 .skip-link:focus{left:1rem}
 .site-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem clamp(1rem,4vw,3rem);background:#fff;box-shadow:0 2px 12px #26323818;position:sticky;top:0;z-index:10;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:.7rem;color:var(--pink-dark);font-weight:750;text-decoration:none;max-width:100%}
-.brand span{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;text-wrap:balance}
+.brand span{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;text-wrap:balance;text-transform:uppercase}
 .brand img{width:60px;height:60px;object-fit:contain;flex:none}
 nav{display:flex;flex-wrap:wrap;gap:.35rem .85rem}
 nav a{font-weight:650;text-decoration:none;padding:.35rem .2rem}
