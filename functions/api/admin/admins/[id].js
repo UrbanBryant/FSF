@@ -3,15 +3,18 @@ import { generateSecret, sha256Hex } from "../../../../lib/pages-functions/auth.
 
 export async function onRequestPost(context) {
   const admin = readAdmin(context);
-  if (!isPrimary(admin)) return json({ error: "Seul le développeur peut renouveler un code d'accès." }, 403);
+  if (!admin) return json({ error: "Authentification requise." }, 401);
   const target = await context.env.DB.prepare(
     "SELECT id, role, active FROM admin_users WHERE id = ? LIMIT 1"
   ).bind(context.params.id).first();
   if (!target) return json({ error: "Compte introuvable." }, 404);
   if (target.role !== "technical_admin") {
-    return json({ error: "Le renouvellement du code développeur nécessite la procédure de récupération dédiée." }, 403);
+    return json({ error: "Le code du Développeur nécessite une procédure de récupération dédiée." }, 403);
   }
-  if (target.active !== 1) return json({ error: "Réactivez le compte avant de renouveler son code." }, 409);
+  if (target.id === admin.id) {
+    return json({ error: "Pour renouveler votre propre code, demandez au Développeur ou utilisez la procédure de récupération." }, 409);
+  }
+  if (target.active !== 1) return json({ error: "Le compte doit être actif pour renouveler son code." }, 409);
 
   const accessKey = generateSecret();
   const keyHash = await sha256Hex(accessKey);
@@ -36,15 +39,15 @@ export async function onRequestPost(context) {
 
 export async function onRequestDelete(context) {
   const admin = readAdmin(context);
-  if (!isPrimary(admin)) return json({ error: "Seul le développeur peut désactiver un compte administrateur." }, 403);
-  if (context.params.id === admin.id) return json({ error: "Le compte développeur ne peut pas être désactivé ici." }, 409);
+  if (!isPrimary(admin)) return json({ error: "Seul le Développeur peut désactiver un compte Administrateur." }, 403);
+  if (context.params.id === admin.id) return json({ error: "Le compte Développeur ne peut pas être désactivé ici." }, 409);
 
   const target = await context.env.DB.prepare(
     "SELECT id, role, active FROM admin_users WHERE id = ? LIMIT 1"
   ).bind(context.params.id).first();
   if (!target) return json({ error: "Compte introuvable." }, 404);
   if (target.role !== "technical_admin") {
-    return json({ error: "Cette opération est réservée aux comptes administrateurs." }, 403);
+    return json({ error: "Cette opération est réservée aux comptes Administrateur." }, 403);
   }
   if (target.active === 0) return json({ success: true, already_inactive: true });
 
