@@ -9,7 +9,7 @@ L'administration est intégrée à Cloudflare Pages et utilise uniquement une ba
 - Le développeur et chaque administrateur disposent d'un code d'accès aléatoire personnel de 256 bits, généré par le serveur et affiché une seule fois.
 - D1 conserve uniquement l'empreinte SHA-256 du code d'accès. Le code en clair n'est jamais enregistré.
 - Après connexion, D1 conserve seulement l'empreinte d'un jeton de session aléatoire. Le navigateur reçoit un cookie Secure, HttpOnly, SameSite=Strict, durée maximale de 12 heures.
-- Les sessions expirées ou révoquées sont refusées. La désactivation d'un compte révoque immédiatement ses sessions.
+- Les sessions expirées ou révoquées sont refusées. La désactivation d'un compte révoque immédiatement ses sessions. Le Développeur ne peut pas renouveler son propre code depuis l'interface ; la récupération se fait par procédure D1 contrôlée.
 - Les essais de connexion sont limités par adresse IP, dont seule l'empreinte SHA-256 est enregistrée.
 - Les photos optimisées sont enregistrées comme BLOB dans D1. Aucun bucket R2, URL publique R2, dépôt Git de photos ou jeton GitHub n'est requis.
 - La galerie publique peut lire uniquement les lignes au statut published, avec consentement confirmé et developer_only = 0.
@@ -71,6 +71,19 @@ La migration 0002 ajoute les sessions, les limites d'essais de connexion, le has
 
 Si la base contient déjà la ligne primary_admin créée par une ancienne procédure, l'initialisation peut lui attribuer le premier code seulement si l'adresse correspond et qu'aucun code n'a encore été enregistré. Les comptes existants et leurs droits doivent être vérifiés avant cette opération.
 
+### Récupération du code du Développeur
+
+Si le Développeur perd son code, un opérateur autorisé doit intervenir directement dans D1, après avoir vérifié son identité et effectué une sauvegarde :
+
+1. Révoquer ses sessions existantes en mettant revoked_at à la date actuelle pour toutes les lignes auth_sessions liées au compte primary_admin.
+2. Mettre access_key_hash et access_key_rotated_at à NULL sur l'unique ligne primary_admin.
+3. Définir un nouveau FSF_BOOTSTRAP_TOKEN comme secret temporaire Cloudflare Pages.
+4. Utiliser /admin/bootstrap.html avec l'adresse exacte du compte Développeur pour obtenir un nouveau code.
+5. Retirer immédiatement FSF_BOOTSTRAP_TOKEN des secrets Pages et conserver le nouveau code dans un gestionnaire de mots de passe.
+
+Ne jamais exécuter cette récupération par une route publique sans le secret temporaire et ne jamais placer un code ou un jeton dans Git.
+
+
 ## Accès des Administrateurs
 
 Le Développeur et les Administrateurs peuvent créer des comptes dans l'administration en saisissant une adresse e-mail. Le serveur génère un code d'accès personnel ; ce code est affiché une seule fois à la personne qui crée le compte. Elle doit le transmettre à l'administrateur concerné par un canal privé distinct du site.
@@ -97,7 +110,7 @@ HEIC/HEIF est volontairement refusé tant qu'une bibliothèque fiable n'a pas é
 
 ## Capacité et sauvegardes D1
 
-La limite de stockage d'un BLOB/une ligne D1 est de 2 Mo. Chaque photo FSF est plafonnée à moins de 500 Ko, donc compatible avec cette limite. Le stockage gratuit D1 est limité en volume et en opérations ; cette approche convient à une galerie d'organisation de taille modérée, pas à une photothèque massive.
+La limite de stockage d'un BLOB/une ligne D1 est de 2 Mo. Chaque photo FSF est plafonnée à moins de 500 Ko, et D1 vérifie que file_size_bytes correspond exactement à la longueur du BLOB, donc compatible avec cette limite. Le stockage gratuit D1 est limité en volume et en opérations ; cette approche convient à une galerie d'organisation de taille modérée, pas à une photothèque massive.
 
 Suivre régulièrement la consommation D1 et prévoir des exports/sauvegardes hors site. Les fonctions de restauration D1 peuvent conserver des versions antérieures pendant une période limitée : une suppression de photo dans l'application l'enlève immédiatement de la galerie et de la table courante, mais ne doit pas être présentée comme une destruction instantanée de toutes les copies de sauvegarde gérées par le fournisseur.
 
