@@ -91,7 +91,14 @@ for (const locale of locales) {
 }
 const adminPage = await readFile(path.join(root, "admin", "index.html"), "utf8");
 if (!adminPage.includes('name="robots" content="noindex,nofollow"')) throw new Error("Admin login page must be excluded from search indexing");
-if (adminPage.includes("/admin/hash-generator.html")) throw new Error("Public admin login must not link to the local-only PBKDF2 utility");
+if (!adminPage.includes("/admin/hash-generator.html")) throw new Error("Setup screen must link to the HTTPS browser-side PBKDF2 utility");
+const hashGeneratorPage = await readFile(path.join(root, "admin", "hash-generator.html"), "utf8");
+const hashGeneratorScript = await readFile(path.join(root, "admin", "hash-generator.js"), "utf8");
+if (!hashGeneratorPage.includes('name="robots" content="noindex,nofollow"')) throw new Error("PBKDF2 utility must be noindex");
+if (!hashGeneratorScript.includes("crypto.subtle") || !hashGeneratorScript.includes("iterations: 310000")) throw new Error("PBKDF2 utility must calculate locally in the browser");
+for (const networkApi of ["fetch(", "XMLHttpRequest", "sendBeacon(", "WebSocket("]) {
+  if (hashGeneratorScript.includes(networkApi)) throw new Error(`PBKDF2 utility must not transmit credentials: ${networkApi}`);
+}
 const middleware = await readFile(path.join(process.cwd(), "functions", "_middleware.js"), "utf8");
 for (const marker of ["readSession", "isAdminApi", "sec-fetch-site"]) {
   if (!middleware.includes(marker)) throw new Error(`Missing admin session protection: ${marker}`);
@@ -161,16 +168,12 @@ if (routes.include.includes("/*")) throw new Error("Pages Functions must not run
 const redirect = await readFile(path.join(root, "_redirects"), "utf8");
 if (!redirect.includes("/ /fr/ 302")) throw new Error("Missing French default redirect");
 await access(path.join(root, "admin", "index.html"));
-try {
-  await access(path.join(root, "admin", "hash-generator.html"));
-  throw new Error("Local password hash utility must not be published");
-} catch (error) {
-  if (error.code !== "ENOENT") throw error;
-}
+await access(path.join(root, "admin", "hash-generator.html"));
+await access(path.join(root, "admin", "hash-generator.js"));
 try {
   await access(path.join(root, "admin.html"));
   throw new Error("Admin page must not be in public build");
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-console.log("Build verification passed: 21 localized pages, paired project identity, restored official links, corrected locations, responsive institution header, accessible navigation, secure admin assets and private hash utility.");
+console.log("Build verification passed: 21 localized pages, paired project identity, restored official links, corrected locations, responsive institution header, accessible navigation, noindex browser-side PBKDF2 bootstrap and protected admin API.");
