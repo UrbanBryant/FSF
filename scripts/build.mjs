@@ -8,6 +8,7 @@ const locales = ["fr", "en", "pt"];
 const pages = ["home", "project", "activities", "gallery", "about", "support", "contact"];
 const slugs = { home: "", project: "projet", activities: "activites", gallery: "galerie", about: "a-propos", support: "soutenir", contact: "contact" };
 const labels = { fr: { skip: "Aller au contenu", nav: "Navigation principale", lang: "Langues" }, en: { skip: "Skip to content", nav: "Main navigation", lang: "Languages" }, pt: { skip: "Pular para o conteúdo", nav: "Navegação principal", lang: "Idiomas" } };
+const homeLogoAlt = { fr: "Logo de Fraternité sans Frontières Burundi", en: "Logo of Fraternity Without Borders Burundi", pt: "Logotipo da Fraternidade sem Fronteiras Burundi" };
 
 function esc(value) {
   return String(value ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
@@ -60,6 +61,7 @@ for (const locale of locales) {
       .replaceAll("{{LANG_LABEL}}", esc(labels[locale].lang))
       .replaceAll("{{NAV}}", renderNav(locale, pageKey, translation))
       .replaceAll("{{LANG_LINKS}}", renderLangLinks(locale, pageKey, content))
+      .replaceAll("{{HOME_LOGO}}", pageKey === "home" ? `<img class="home-hero-logo" src="/logo.png" alt="${esc(homeLogoAlt[locale])}" width="160" height="160">` : "")
       .replaceAll("{{LEAD}}", esc(page.lead))
       .replaceAll("{{INTRO}}", esc(page.intro))
       .replaceAll("{{CTA}}", page.cta?.length ? `<div class="actions">${page.cta.map((label,i) => { const target = page.ctaTargets?.[i] ?? (pageKey === "activities" && i === 0 ? "galerie" : (i === 0 ? "activites" : "contact")); return `<a class="button${i ? " secondary" : ""}" href="/${locale}/${target}/">${esc(label)}</a>`; }).join("")}</div>` : "")
