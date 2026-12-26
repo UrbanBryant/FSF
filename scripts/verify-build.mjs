@@ -6,9 +6,16 @@ const locales = ["fr", "en", "pt"];
 const officialName = "Fraternité sans Frontières Burundi";
 const projectName = "MISSÃO BURUNDI";
 const sourceContent = JSON.parse(await readFile(path.join(process.cwd(), "site", "content.json"), "utf8"));
+const template = await readFile(path.join(process.cwd(), "site", "template.html"), "utf8");
+const homeLogoAlt = { fr: "Logo de Fraternité sans Frontières Burundi", en: "Logo of Fraternity Without Borders Burundi", pt: "Logotipo da Fraternidade sem Fronteiras Burundi" };
 const stylesheet = await readFile(path.join(process.cwd(), "site", "assets", "site.css"), "utf8");
 if (!stylesheet.includes("@media(max-width:760px)")) throw new Error("Missing mobile responsive layout breakpoint");
 if (!stylesheet.includes(":focus-visible")) throw new Error("Missing visible keyboard focus styles");
+if (!stylesheet.includes(".home-hero-logo{")) throw new Error("Missing responsive homepage logo styling");
+const titlePosition = template.indexOf("<h1>{{TITLE}}</h1>");
+const logoPosition = template.indexOf("{{HOME_LOGO}}");
+const leadPosition = template.indexOf('<p class="lead">');
+if (titlePosition < 0 || logoPosition <= titlePosition || leadPosition <= logoPosition) throw new Error("Homepage logo placeholder must appear after the title and before the welcome text.");
 const forbiddenNames = ["Fraternidade Without Borders Burundi", "Fraternidade sem Fronteiras Burundi"];
 for (const locale of locales) {
   if (sourceContent[locale]?.site !== officialName) throw new Error(`Official institution name differs in locale: ${locale}`);
@@ -25,6 +32,15 @@ for (const locale of locales) for (const [key, slug] of Object.entries(pages)) {
   const file = path.join(root, locale, slug, "index.html");
   await access(file);
   const html = await readFile(file, "utf8");
+  if (key === "home") {
+    const expectedLogo = `<img class="home-hero-logo" src="/logo.png" alt="${homeLogoAlt[locale]}" width="160" height="160">`;
+    const titleEnd = html.indexOf("</h1>");
+    const logoIndex = html.indexOf(expectedLogo);
+    const leadIndex = html.indexOf('<p class="lead">');
+    if (logoIndex < 0 || titleEnd < 0 || !(titleEnd < logoIndex && logoIndex < leadIndex)) throw new Error(`Homepage logo is missing or misplaced: ${file}`);
+  } else if (html.includes('class="home-hero-logo"')) {
+    throw new Error(`Homepage logo must not appear on another page: ${file}`);
+  }
   if (!html.includes(`<html lang="${locale}">`)) throw new Error(`Wrong language metadata: ${file}`);
   if (!html.includes(officialName)) throw new Error(`Official institution name missing from rendered page: ${file}`);
   if (key === "home" && !html.includes(projectName)) throw new Error(`Invariant project name missing from homepage: ${file}`);
@@ -41,6 +57,7 @@ for (const locale of locales) for (const [key, slug] of Object.entries(pages)) {
   }
   if (html.includes("257XXXXXXXX")) throw new Error("Placeholder phone number leaked into public build");
 }
+await access(path.join(root, "logo.png"));
 const redirect = await readFile(path.join(root, "_redirects"), "utf8");
 if (!redirect.includes("/ /fr/ 302")) throw new Error("Missing French default redirect");
 try {
@@ -49,4 +66,4 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-console.log("Build verification passed: 21 pages, invariant MISSÃO BURUNDI name, responsive layout, accessibility, internal navigation, locale metadata, official institution name, contact locations, redirects, and no public admin page.");
+console.log("Build verification passed: 21 pages, localized homepage FSF logo below title, invariant MISSÃO BURUNDI name, responsive layout, accessibility, internal navigation, locale metadata, official institution name, contact locations, redirects, and no public admin page.");

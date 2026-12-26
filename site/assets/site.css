@@ -17,6 +17,7 @@ nav a[aria-current=page]{color:var(--pink);text-decoration:underline;text-underl
 .language a:hover{background:#fce4ec}
 .language a[aria-current=true]{background:#e91e63;border-color:#e91e63;color:#fff;cursor:default}
 .hero{padding:clamp(2.5rem,7vw,5rem) max(1.1rem,calc((100vw - 1050px)/2));background:linear-gradient(125deg,#fce4ec,#fff3e0 55%,#e0f2f1)}
+.home-hero-logo{display:block;width:clamp(112px,16vw,160px);height:auto;object-fit:contain;margin:0 0 1.5rem}
 .eyebrow{color:var(--pink-dark);font-weight:750;letter-spacing:.04em}
 h1,h2,h3{line-height:1.2;color:var(--pink-dark)}
 h1{font-size:clamp(2rem,5vw,3.2rem);max-width:18ch;margin:.35rem 0 1rem}
