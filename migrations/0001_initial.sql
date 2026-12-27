@@ -6,13 +6,16 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS admin_users (
   id TEXT PRIMARY KEY NOT NULL,
   email TEXT NOT NULL COLLATE NOCASE UNIQUE,
-  role TEXT NOT NULL CHECK (role IN ('primary_admin', 'technical_admin')),
+  role TEXT NOT NULL CHECK (role IN ('developer', 'admin')),
+  password_salt TEXT NOT NULL DEFAULT '',
+  password_hash TEXT NOT NULL DEFAULT '',
+  password_iterations INTEGER NOT NULL DEFAULT 310000 CHECK (password_iterations BETWEEN 100000 AND 1000000),
   active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CHECK (length(trim(email)) > 3),
   CHECK (email = lower(trim(email))),
-  CHECK (role <> 'primary_admin' OR active = 1)
+  CHECK (role <> 'developer' OR active = 1)
 );
 
 -- Stable admin IDs are used by all foreign keys; email addresses may change safely.
@@ -25,48 +28,22 @@ BEGIN
   SELECT RAISE(ABORT, 'administrator IDs are immutable');
 END;
 
--- The principal account is unique; no more than three technical accounts may exist.
-CREATE TRIGGER IF NOT EXISTS admin_users_limit_insert
-BEFORE INSERT ON admin_users
-BEGIN
-  SELECT CASE
-    WHEN NEW.role = 'primary_admin'
-      AND EXISTS (SELECT 1 FROM admin_users WHERE role = 'primary_admin')
-    THEN RAISE(ABORT, 'only one primary administrator is allowed')
-    WHEN NEW.role = 'technical_admin'
-      AND (SELECT COUNT(*) FROM admin_users WHERE role = 'technical_admin') >= 3
-    THEN RAISE(ABORT, 'at most three technical administrators are allowed')
-  END;
-END;
-
-CREATE TRIGGER IF NOT EXISTS admin_users_limit_update
-BEFORE UPDATE OF role ON admin_users
-BEGIN
-  SELECT CASE
-    WHEN NEW.role = 'primary_admin'
-      AND EXISTS (SELECT 1 FROM admin_users WHERE role = 'primary_admin' AND id <> OLD.id)
-    THEN RAISE(ABORT, 'only one primary administrator is allowed')
-    WHEN NEW.role = 'technical_admin'
-      AND (SELECT COUNT(*) FROM admin_users WHERE role = 'technical_admin' AND id <> OLD.id) >= 3
-    THEN RAISE(ABORT, 'at most three technical administrators are allowed')
-  END;
-END;
-
--- Keep the sole primary administrator active and in the primary role.
--- Recovery must be performed through an explicit account-recovery procedure, not ordinary admin edits.
-CREATE TRIGGER IF NOT EXISTS primary_admin_cannot_be_demoted_or_disabled
+-- Strict developer protection: no developer can be demoted or disabled,
+-- even when multiple active developer accounts exist.
+CREATE TRIGGER IF NOT EXISTS developer_cannot_be_demoted_or_disabled
 BEFORE UPDATE OF role, active ON admin_users
-WHEN OLD.role = 'primary_admin'
-  AND (NEW.role <> 'primary_admin' OR NEW.active <> 1)
+WHEN OLD.role = 'developer' AND (NEW.role <> 'developer' OR NEW.active <> 1)
 BEGIN
-  SELECT RAISE(ABORT, 'the primary administrator cannot be demoted or disabled');
+  SELECT RAISE(ABORT, 'developer accounts cannot be demoted or disabled through admin management');
 END;
 
--- Accounts are deactivated, never deleted, so audit history remains attributable.
-CREATE TRIGGER IF NOT EXISTS admin_users_no_delete
+CREATE TRIGGER IF NOT EXISTS developer_last_active_delete_guard
 BEFORE DELETE ON admin_users
+WHEN OLD.role = 'developer'
+  AND OLD.active = 1
+  AND (SELECT COUNT(*) FROM admin_users WHERE role = 'developer' AND active = 1) <= 1
 BEGIN
-  SELECT RAISE(ABORT, 'administrator accounts must be deactivated, not deleted');
+  SELECT RAISE(ABORT, 'the last active developer account cannot be deleted');
 END;
 
 CREATE TRIGGER IF NOT EXISTS admin_users_updated_at
@@ -81,6 +58,7 @@ END;
 CREATE TABLE IF NOT EXISTS photos (
   id TEXT PRIMARY KEY NOT NULL,
   object_key TEXT NOT NULL UNIQUE,
+  image_blob BLOB NOT NULL DEFAULT X'',
   mime_type TEXT NOT NULL CHECK (mime_type = 'image/jpeg'),
   file_size_bytes INTEGER NOT NULL CHECK (file_size_bytes > 0 AND file_size_bytes < 500000),
   width_px INTEGER NOT NULL CHECK (width_px BETWEEN 1 AND 1200),
@@ -88,6 +66,7 @@ CREATE TABLE IF NOT EXISTS photos (
   caption TEXT NOT NULL DEFAULT '',
   alt_text TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+  developer_review_required INTEGER NOT NULL DEFAULT 0 CHECK (developer_review_required IN (0, 1)),
   consent_confirmed INTEGER NOT NULL DEFAULT 0 CHECK (consent_confirmed IN (0, 1)),
   created_by TEXT NOT NULL,
   updated_by TEXT NOT NULL,
@@ -100,7 +79,7 @@ CREATE TABLE IF NOT EXISTS photos (
   CHECK (length(object_key) BETWEEN 1 AND 512),
   CHECK (length(caption) <= 500),
   CHECK (length(alt_text) <= 300),
-  CHECK (status <> 'published' OR (consent_confirmed = 1 AND length(trim(alt_text)) > 0 AND published_at IS NOT NULL AND length(trim(published_at)) > 0)),
+  CHECK (status <> 'published' OR (consent_confirmed = 1 AND length(trim(alt_text)) > 0 AND published_at IS NOT NULL AND length(trim(published_at)) > 0 AND developer_review_required = 0)),
   CHECK (status <> 'draft' OR published_at IS NULL)
 );
 
@@ -151,8 +130,8 @@ CREATE TABLE IF NOT EXISTS audit_events (
   id TEXT PRIMARY KEY NOT NULL,
   actor_id TEXT NOT NULL,
   action TEXT NOT NULL CHECK (action IN (
-    'admin_created', 'admin_disabled', 'admin_role_changed',
-    'photo_uploaded', 'photo_published', 'photo_unpublished', 'photo_updated', 'photo_deleted',
+    'admin_created', 'admin_disabled', 'admin_deleted', 'admin_role_changed', 'admin_password_reset', 'admin_sessions_revoked',
+    'photo_uploaded', 'photo_published', 'photo_unpublished', 'photo_sent_to_developer', 'photo_updated', 'photo_deleted',
     'photo_delete_failed'
   )),
   photo_id TEXT,
@@ -178,3 +157,24 @@ END;
 
 CREATE INDEX IF NOT EXISTS audit_events_created_at
   ON audit_events(created_at DESC);
+
+
+-- Password sessions are opaque, random and stored only as SHA-256 token hashes.
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  id TEXT PRIMARY KEY NOT NULL,
+  admin_id TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  FOREIGN KEY (admin_id) REFERENCES admin_users(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS admin_sessions_expiry ON admin_sessions(expires_at);
+CREATE INDEX IF NOT EXISTS admin_sessions_admin ON admin_sessions(admin_id);
+
+-- Login throttling stores a keyed fingerprint, never a raw IP address.
+CREATE TABLE IF NOT EXISTS auth_attempts (
+  fingerprint TEXT PRIMARY KEY NOT NULL,
+  failures INTEGER NOT NULL CHECK (failures BETWEEN 1 AND 100),
+  window_started TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
