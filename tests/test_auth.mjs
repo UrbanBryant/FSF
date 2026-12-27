@@ -4,6 +4,7 @@ import { isDeveloper, isAdmin, canManageAdmins } from "../lib/pages-functions/ht
 import {
   createPasswordRecord,
   verifyPassword,
+  verifyPasswordDiagnostic,
   cookieHeader,
   clearCookieHeader,
   rateLimitKey,
@@ -35,6 +36,22 @@ assert.equal(await verifyPassword("wrong-password", {
   password_iterations: record.iterations
 }), false);
 
+assert.deepEqual(await verifyPasswordDiagnostic(password, {
+  password_salt: record.salt,
+  password_hash: record.hash,
+  password_iterations: record.iterations
+}), { valid: true, reason: "match" });
+assert.deepEqual(await verifyPasswordDiagnostic("wrong-password", {
+  password_salt: record.salt,
+  password_hash: record.hash,
+  password_iterations: record.iterations
+}), { valid: false, reason: "hash_mismatch" });
+assert.deepEqual(await verifyPasswordDiagnostic(password, {
+  password_salt: "invalid-base64!",
+  password_hash: record.hash,
+  password_iterations: record.iterations
+}), { valid: false, reason: "crypto_or_record_error" });
+
 const second = await createPasswordRecord(password);
 assert.notEqual(record.salt, second.salt);
 assert.notEqual(record.hash, second.hash);
@@ -58,6 +75,10 @@ assert.notEqual(keyA, keyC);
 await assert.rejects(() => rateLimitKey("admin@example.org", "192.0.2.1", { AUTH_RATE_LIMIT_PEPPER: "too-short" }));
 
 const authSource = await readFile(new URL("../lib/pages-functions/auth.js", import.meta.url), "utf8");
+const loginSource = await readFile(new URL("../functions/api/auth/login.js", import.meta.url), "utf8");
+assert.ok(loginSource.includes("lower(trim(email)) = ?"), "Login lookup must normalize stored email whitespace");
+assert.ok(loginSource.includes("FSF_AUTH_DIAG"), "Login failures must emit safe diagnostic stage markers");
+assert.ok(!loginSource.includes("password: password"), "Diagnostic logging must not include the submitted password");
 assert.ok(authSource.includes("LIMIT -1 OFFSET 3"), "Session cleanup must leave at most three existing sessions before creating the fourth");
 assert.ok(!authSource.includes("LIMIT -1 OFFSET 4"), "Session cleanup must not allow a fifth session");
 
