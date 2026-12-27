@@ -7,7 +7,7 @@ const output = path.join(root, "dist");
 const locales = ["fr", "en", "pt"];
 const pages = ["home", "project", "activities", "gallery", "about", "support", "contact"];
 const slugs = { home: "", project: "projet", activities: "activites", gallery: "galerie", about: "a-propos", support: "soutenir", contact: "contact" };
-const labels = { fr: { skip: "Aller au contenu", nav: "Navigation principale", lang: "Langues" }, en: { skip: "Skip to content", nav: "Main navigation", lang: "Languages" }, pt: { skip: "Pular para o conteúdo", nav: "Navegação principal", lang: "Idiomas" } };
+const labels = { fr: { skip: "Aller au contenu", nav: "Navigation principale", lang: "Langues", gallery: "Photos publiées" }, en: { skip: "Skip to content", nav: "Main navigation", lang: "Languages", gallery: "Published photos" }, pt: { skip: "Pular para o conteúdo", nav: "Navegação principal", lang: "Idiomas", gallery: "Fotografias publicadas" } };
 const homeLogoAlt = { fr: "Logo de Fraternité sans Frontières Burundi", en: "Logo of Fraternity Without Borders Burundi", pt: "Logotipo da Fraternidade sem Fronteiras Burundi" };
 
 function esc(value) {
@@ -70,7 +70,8 @@ for (const locale of locales) {
       .replaceAll("{{LEAD}}", esc(page.lead))
       .replaceAll("{{INTRO}}", esc(page.intro))
       .replaceAll("{{CTA}}", page.cta?.length ? `<div class="actions">${page.cta.map((label,i) => { const target = page.ctaTargets?.[i] ?? (pageKey === "activities" && i === 0 ? "galerie" : (i === 0 ? "activites" : "contact")); return `<a class="button${i ? " secondary" : ""}" href="/${locale}/${target}/">${esc(label)}</a>`; }).join("")}</div>` : "")
-      .replaceAll("{{BODY}}", renderSections(page.sections) + (page.empty ? `<section class="content"><p class="notice">${esc(page.empty)}</p></section>` : ""))
+      .replaceAll("{{BODY}}", renderSections(pageKey === "gallery" ? page.sections?.slice(0, 1) : page.sections) + (page.empty && pageKey !== "gallery" ? `<section class="content"><p class="notice">${esc(page.empty)}</p></section>` : ""))
+      .replaceAll("{{GALLERY}}", pageKey === "gallery" ? `<section class="content gallery-section"><h2>${esc(labels[locale].gallery)}</h2><div class="gallery-grid" data-gallery-grid></div><p class="notice" data-gallery-empty>${esc(page.empty || "")}</p></section>` : "")
       .replaceAll("{{FOOTER}}", esc(translation.footer));
     const relative = path.join(locale, slugs[pageKey], "index.html");
     const destination = path.join(output, relative);
