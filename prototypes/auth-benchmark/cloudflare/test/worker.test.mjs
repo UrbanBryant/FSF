@@ -17,6 +17,15 @@ test("benchmark routes require the dedicated token", async () => {
   assert.equal(response.status, 401);
 });
 
+test("benchmark routes reject request bodies", async () => {
+  const response = await worker.fetch(new Request(`${base}/benchmark/pbkdf2-100k`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}` },
+    body: "must-not-be-accepted"
+  }), env);
+  assert.equal(response.status, 415);
+});
+
 test("PBKDF2 100k test vector verifies under the local test runtime", async () => {
   const response = await worker.fetch(new Request(`${base}/benchmark/pbkdf2-100k`, {
     method: "POST",
@@ -29,8 +38,13 @@ test("PBKDF2 100k test vector verifies under the local test runtime", async () =
   assert.equal(result.verified, true);
 });
 
-for (const profile of ["owasp-19m", "owasp-46m"]) {
-  test(`Argon2id ${profile} hashes and verifies in the local test runtime`, async () => {
+const expectedProfiles = {
+  "owasp-46m": { memory_kib: 47_104, iterations: 1, parallelism: 1 },
+  "owasp-19m": { memory_kib: 19_456, iterations: 2, parallelism: 1 }
+};
+
+for (const [profile, expected] of Object.entries(expectedProfiles)) {
+  test(`Argon2id ${profile} hashes and verifies with unchanged parameters`, async () => {
     const response = await worker.fetch(new Request(`${base}/benchmark/argon2id?profile=${profile}`, {
       method: "POST",
       headers: { authorization: `Bearer ${token}` }
@@ -39,6 +53,9 @@ for (const profile of ["owasp-19m", "owasp-46m"]) {
     const result = await response.json();
     assert.equal(result.profile, profile);
     assert.equal(result.algorithm, "Argon2id");
+    assert.equal(result.memory_kib, expected.memory_kib);
+    assert.equal(result.iterations, expected.iterations);
+    assert.equal(result.parallelism, expected.parallelism);
     assert.equal(result.verified, true);
     assert.ok(result.hash_ms > 0);
     assert.ok(result.verify_ms > 0);
