@@ -6,10 +6,10 @@ import argon2 from "argon2";
 const HOST = "0.0.0.0";
 const PORT = Number(process.env.PORT || 10000);
 const TEST_PASSWORD = "FSF-benchmark-only-not-a-real-password";
-const PROFILES = Object.freeze({
+const PROFILES = Object.freeze(Object.assign(Object.create(null), {
   "owasp-46m": Object.freeze({ memoryCost: 47_104, timeCost: 1, parallelism: 1 }),
   "owasp-19m": Object.freeze({ memoryCost: 19_456, timeCost: 2, parallelism: 1 })
-});
+}));
 
 export function safeSecretEqual(candidate, expected) {
   if (typeof candidate !== "string" || typeof expected !== "string") return false;
@@ -19,8 +19,8 @@ export function safeSecretEqual(candidate, expected) {
 }
 
 export async function runArgon2Benchmark(profileName) {
+  if (!Object.hasOwn(PROFILES, profileName)) throw new Error("Unsupported benchmark profile");
   const profile = PROFILES[profileName];
-  if (!profile) throw new Error("Unsupported benchmark profile");
 
   const salt = randomBytes(16);
   const memoryBefore = process.memoryUsage();
@@ -39,9 +39,7 @@ export async function runArgon2Benchmark(profileName) {
   const hashMs = performance.now() - hashStart;
 
   const verifyStart = performance.now();
-  const verified = await argon2.verify(encodedHash, TEST_PASSWORD, {
-    type: argon2.argon2id
-  });
+  const verified = await argon2.verify(encodedHash, TEST_PASSWORD, { type: argon2.argon2id });
   const verifyMs = performance.now() - verifyStart;
 
   const totalMs = performance.now() - start;
@@ -113,12 +111,13 @@ export function createBenchmarkServer({ token = process.env.AUTH_BENCH_TOKEN } =
     }
 
     const profileName = url.pathname === "/benchmark/argon2id" ? url.searchParams.get("profile") : null;
-    const isAllowedArgonPath = url.pathname === "/benchmark/argon2id" &&
+    const isAllowedArgonPath =
+      url.pathname === "/benchmark/argon2id" &&
+      url.searchParams.size === 1 &&
       [...url.searchParams.keys()].every(key => key === "profile") &&
-      Boolean(PROFILES[profileName]);
-    if (!isAllowedArgonPath || url.pathname !== "/benchmark/argon2id") {
-      return sendJson(response, 404, { error: "benchmark_not_found" });
-    }
+      Object.hasOwn(PROFILES, profileName);
+
+    if (!isAllowedArgonPath) return sendJson(response, 404, { error: "benchmark_not_found" });
 
     if (running) return sendJson(response, 429, { error: "benchmark_already_running" });
     if (Date.now() - lastStartedAt < 1500) {
@@ -131,16 +130,12 @@ export function createBenchmarkServer({ token = process.env.AUTH_BENCH_TOKEN } =
       const result = await runArgon2Benchmark(profileName);
       return sendJson(response, 200, result);
     } catch (error) {
-      // Only the error class and profile are safe to log.
       console.warn("FSF_AUTH_BENCH_ERROR", JSON.stringify({
         event: "argon2_benchmark_failed",
-        profile: profileName,
+        profile: "argon2id",
         error_name: error instanceof Error ? error.name : "UnknownError"
       }));
-      return sendJson(response, 500, {
-        error: "benchmark_execution_failed",
-        error_name: error instanceof Error ? error.name : "UnknownError"
-      });
+      return sendJson(response, 500, { error: "benchmark_execution_failed" });
     } finally {
       running = false;
     }

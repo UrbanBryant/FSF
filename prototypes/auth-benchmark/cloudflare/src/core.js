@@ -3,10 +3,11 @@ import { Argon2Type, Argon2Version } from "@phi-ag/argon2";
 const TEST_PASSWORD = "FSF-benchmark-only-not-a-real-password";
 const PBKDF2_SALT_B64URL = "AAECAwQFBgcICQoLDA0ODw";
 const PBKDF2_EXPECTED_B64URL = "9pz7jF2SKeMj4X1Y30dNJLETvFpw6xMKlXu8FnOd3pk";
-const ARGON_PROFILES = Object.freeze({
+
+const ARGON_PROFILES = Object.freeze(Object.assign(Object.create(null), {
   "owasp-46m": Object.freeze({ memoryCost: 47_104, timeCost: 1, parallelism: 1 }),
   "owasp-19m": Object.freeze({ memoryCost: 19_456, timeCost: 2, parallelism: 1 })
-});
+}));
 
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -47,9 +48,22 @@ function authorized(request, env) {
   return safeTokenEqual(authorization.slice(7), expected);
 }
 
+function parseArgon2EncodedParameters(encoded) {
+  const match = /^\$argon2id\$v=(\d+)\$m=(\d+),t=(\d+),p=(\d+)\$[A-Za-z0-9+/]+={0,2}\$[A-Za-z0-9+/]+={0,2}$/.exec(encoded);
+  if (!match) throw new Error("Unexpected Argon2id PHC encoding");
+  return {
+    version: Number(match[1]),
+    memoryCost: Number(match[2]),
+    timeCost: Number(match[3]),
+    parallelism: Number(match[4])
+  };
+}
+
 function runArgon2(argon2, profileName) {
+  if (!Object.hasOwn(ARGON_PROFILES, profileName)) {
+    throw new Error("Unsupported benchmark profile");
+  }
   const profile = ARGON_PROFILES[profileName];
-  if (!profile) throw new Error("Unsupported benchmark profile");
 
   const start = performance.now();
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -65,6 +79,17 @@ function runArgon2(argon2, profileName) {
   });
   const hashMs = performance.now() - hashStart;
 
+  // Verify the actual PHC string, not merely the response metadata.
+  const encodedParameters = parseArgon2EncodedParameters(encoded);
+  if (
+    encodedParameters.version !== 19 ||
+    encodedParameters.memoryCost !== profile.memoryCost ||
+    encodedParameters.timeCost !== profile.timeCost ||
+    encodedParameters.parallelism !== profile.parallelism
+  ) {
+    throw new Error("Encoded Argon2id parameters do not match the selected profile");
+  }
+
   const verifyStart = performance.now();
   const verification = argon2.tryVerify(encoded, TEST_PASSWORD);
   const verifyMs = performance.now() - verifyStart;
@@ -72,9 +97,11 @@ function runArgon2(argon2, profileName) {
   return {
     profile: profileName,
     algorithm: "Argon2id",
-    memory_kib: profile.memoryCost,
-    iterations: profile.timeCost,
-    parallelism: profile.parallelism,
+    argon2_version: "1.3",
+    memory_kib: encodedParameters.memoryCost,
+    iterations: encodedParameters.timeCost,
+    parallelism: encodedParameters.parallelism,
+    encoded_parameters_verified: true,
     hash_ms: Number(hashMs.toFixed(3)),
     verify_ms: Number(verifyMs.toFixed(3)),
     total_ms: Number((performance.now() - start).toFixed(3)),
@@ -109,43 +136,48 @@ async function runPbkdf2Baseline() {
 
 export function createWorker(argon2) {
   let benchmarkInFlight = false;
+
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
-    if (request.method === "GET" && url.pathname === "/healthz") {
-      return json({ ok: true, service: "fsf-auth-benchmark" });
-    }
 
-    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-    if (request.body !== null) return json({ error: "request_body_not_supported" }, 415);
-    if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
+      if (request.method === "GET" && url.pathname === "/healthz" && url.search === "") {
+        return json({ ok: true, service: "fsf-auth-benchmark" });
+      }
 
-    const isPbkdf2 = url.pathname === "/benchmark/pbkdf2-100k" && url.search === "";
-    const isArgon = url.pathname === "/benchmark/argon2id" &&
-      [...url.searchParams.keys()].every(key => key === "profile") &&
-      url.searchParams.size === 1 &&
-      Boolean(ARGON_PROFILES[url.searchParams.get("profile")]);
-    if (!isPbkdf2 && !isArgon) return json({ error: "benchmark_not_found" }, 404);
-    if (benchmarkInFlight) return json({ error: "benchmark_already_running" }, 429);
+      if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      if (request.body !== null) return json({ error: "request_body_not_supported" }, 415);
+      if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
 
-    benchmarkInFlight = true;
-    try {
-      const result = isPbkdf2
-        ? await runPbkdf2Baseline()
-        : runArgon2(argon2, url.searchParams.get("profile"));
-      if (!result.verified) return json({ error: "synthetic_verification_failed" }, 500);
-      return json(result);
-    } catch (error) {
-      const errorName = error instanceof Error ? error.name : "UnknownError";
-      console.warn("FSF_AUTH_BENCH_ERROR", JSON.stringify({
-        event: "benchmark_failed",
-        profile: isPbkdf2 ? "pbkdf2-100k" : url.searchParams.get("profile"),
-        error_name: errorName
-      }));
-      return json({ error: "benchmark_execution_failed", error_name: errorName }, 500);
-    } finally {
-      benchmarkInFlight = false;
-    }
+      const isPbkdf2 = url.pathname === "/benchmark/pbkdf2-100k" && url.search === "";
+      const profileName = url.searchParams.get("profile");
+      const isArgon =
+        url.pathname === "/benchmark/argon2id" &&
+        url.searchParams.size === 1 &&
+        [...url.searchParams.keys()].every(key => key === "profile") &&
+        Object.hasOwn(ARGON_PROFILES, profileName);
+
+      if (!isPbkdf2 && !isArgon) return json({ error: "benchmark_not_found" }, 404);
+      if (benchmarkInFlight) return json({ error: "benchmark_already_running" }, 429);
+
+      benchmarkInFlight = true;
+      try {
+        const result = isPbkdf2
+          ? await runPbkdf2Baseline()
+          : runArgon2(argon2, profileName);
+        if (!result.verified) return json({ error: "synthetic_verification_failed" }, 500);
+        return json(result);
+      } catch (error) {
+        const errorName = error instanceof Error ? error.name : "UnknownError";
+        console.warn("FSF_AUTH_BENCH_ERROR", JSON.stringify({
+          event: "benchmark_failed",
+          profile: isPbkdf2 ? "pbkdf2-100k" : "argon2id",
+          error_name: errorName
+        }));
+        return json({ error: "benchmark_execution_failed" }, 500);
+      } finally {
+        benchmarkInFlight = false;
+      }
     }
   };
 }

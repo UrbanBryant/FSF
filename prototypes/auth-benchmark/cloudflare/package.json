@@ -1,10 +1,11 @@
 {
   "name": "fsf-auth-benchmark-cloudflare",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
-    "test": "node --experimental-wasm-modules --test",
+    "test": "node --experimental-wasm-modules --test test/worker.test.mjs",
+    "test:entrypoint": "node --test test/worker-entrypoint.test.mjs",
     "dry-run": "wrangler deploy --dry-run"
   },
   "dependencies": {

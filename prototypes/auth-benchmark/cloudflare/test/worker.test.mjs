@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import Argon2, { Argon2Type, Argon2Version } from "@phi-ag/argon2";
-import { createWorker } from "../src/handler.js";
+import { createWorker } from "../src/core.js";
 
 const wasmBytes = await readFile(new URL(import.meta.resolve("@phi-ag/argon2/argon2.wasm")));
 const { instance } = await WebAssembly.instantiate(wasmBytes);
@@ -33,7 +33,22 @@ test("benchmark routes reject request bodies", async () => {
   assert.equal(response.status, 415);
 });
 
-test("PBKDF2 100k test vector verifies under the local test runtime", async () => {
+test("unknown routes are rejected", async () => {
+  const response = await worker.fetch(new Request(`${base}/unknown`, { method: "POST" }), env);
+  assert.equal(response.status, 404);
+});
+
+for (const profile of ["constructor", "toString", "__proto__", "valueOf"]) {
+  test(`Worker rejects inherited profile key ${profile} with 404`, async () => {
+    const response = await worker.fetch(new Request(
+      `${base}/benchmark/argon2id?profile=${encodeURIComponent(profile)}`,
+      { method: "POST", headers: { authorization: `Bearer ${token}` } }
+    ), env);
+    assert.equal(response.status, 404);
+  });
+}
+
+test("PBKDF2 100k test vector verifies under Node (not a Workers compatibility proof)", async () => {
   const response = await worker.fetch(new Request(`${base}/benchmark/pbkdf2-100k`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}` }
@@ -51,7 +66,7 @@ const expectedProfiles = {
 };
 
 for (const [profile, expected] of Object.entries(expectedProfiles)) {
-  test(`Argon2id ${profile} hashes and verifies with unchanged parameters`, async () => {
+  test(`Argon2id ${profile} verifies the actual encoded PHC parameters`, async () => {
     const response = await worker.fetch(new Request(`${base}/benchmark/argon2id?profile=${profile}`, {
       method: "POST",
       headers: { authorization: `Bearer ${token}` }
@@ -60,9 +75,11 @@ for (const [profile, expected] of Object.entries(expectedProfiles)) {
     const result = await response.json();
     assert.equal(result.profile, profile);
     assert.equal(result.algorithm, "Argon2id");
+    assert.equal(result.argon2_version, "1.3");
     assert.equal(result.memory_kib, expected.memory_kib);
     assert.equal(result.iterations, expected.iterations);
     assert.equal(result.parallelism, expected.parallelism);
+    assert.equal(result.encoded_parameters_verified, true);
     assert.equal(result.verified, true);
     assert.ok(result.hash_ms > 0);
     assert.ok(result.verify_ms > 0);
@@ -71,7 +88,7 @@ for (const [profile, expected] of Object.entries(expectedProfiles)) {
   });
 }
 
-test("Argon2 implementation uses Argon2id version 1.3", () => {
+test("Argon2 implementation exports the expected Argon2id 1.3 constants", () => {
   assert.equal(Argon2Type.Argon2id, 2);
   assert.equal(Argon2Version.Version13, 0x13);
 });
