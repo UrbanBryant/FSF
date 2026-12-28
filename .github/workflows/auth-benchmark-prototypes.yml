@@ -1,0 +1,56 @@
+name: Authentication benchmark prototypes
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/AUTHENTICATION_ARCHITECTURE_PROPOSAL.md"
+      - "docs/CLAUDE_CLOUDFLARE_AUTH_BENCHMARK_RUNBOOK.md"
+      - "prototypes/auth-benchmark/**"
+      - ".github/workflows/auth-benchmark-prototypes.yml"
+  push:
+    branches: [feat/fsf-authentication-benchmarks]
+    paths:
+      - "docs/AUTHENTICATION_ARCHITECTURE_PROPOSAL.md"
+      - "docs/CLAUDE_CLOUDFLARE_AUTH_BENCHMARK_RUNBOOK.md"
+      - "prototypes/auth-benchmark/**"
+      - ".github/workflows/auth-benchmark-prototypes.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Render prototype dependencies
+        working-directory: prototypes/auth-benchmark/render
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Test Render Argon2id profiles
+        working-directory: prototypes/auth-benchmark/render
+        run: npm test
+
+  cloudflare-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Cloudflare prototype dependencies
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: npm install --no-package-lock --no-audit --no-fund
+      - name: Test Worker routes and synthetic crypto profiles under Node.js
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: npm test
+      - name: Bundle Worker without deploying
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: npm run dry-run
