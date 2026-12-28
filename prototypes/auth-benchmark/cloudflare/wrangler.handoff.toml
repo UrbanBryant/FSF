@@ -1,0 +1,6 @@
+name = "fsf-auth-argon2-benchmark"
+main = "dist/index.js"
+compatibility_date = "2026-12-28"
+workers_dev = true
+no_bundle = true
+find_additional_modules = true
