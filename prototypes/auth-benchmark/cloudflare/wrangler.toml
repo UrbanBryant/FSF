@@ -1,0 +1,4 @@
+name = "fsf-auth-argon2-benchmark"
+main = "src/index.js"
+compatibility_date = "2026-12-28"
+workers_dev = true
