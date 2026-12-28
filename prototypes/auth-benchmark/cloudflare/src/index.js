@@ -1,11 +1,14 @@
-import { argon2id, argon2Verify } from "hash-wasm";
+import Argon2, { Argon2Type, Argon2Version } from "@phi-ag/argon2";
+import wasmModule from "@phi-ag/argon2/argon2.wasm";
+
+const argon2 = new Argon2(await WebAssembly.instantiate(wasmModule));
 
 const TEST_PASSWORD = "FSF-benchmark-only-not-a-real-password";
 const PBKDF2_SALT_B64URL = "AAECAwQFBgcICQoLDA0ODw";
 const PBKDF2_EXPECTED_B64URL = "9pz7jF2SKeMj4X1Y30dNJLETvFpw6xMKlXu8FnOd3pk";
 const ARGON_PROFILES = Object.freeze({
-  "owasp-46m": Object.freeze({ memorySize: 47_104, iterations: 1, parallelism: 1 }),
-  "owasp-19m": Object.freeze({ memorySize: 19_456, iterations: 2, parallelism: 1 })
+  "owasp-46m": Object.freeze({ memoryCost: 47_104, timeCost: 1, parallelism: 1 }),
+  "owasp-19m": Object.freeze({ memoryCost: 19_456, timeCost: 2, parallelism: 1 })
 });
 
 let benchmarkInFlight = false;
@@ -38,9 +41,7 @@ function safeEqual(left, right) {
 
 function safeTokenEqual(candidate, expected) {
   if (typeof candidate !== "string" || typeof expected !== "string") return false;
-  const left = new TextEncoder().encode(candidate);
-  const right = new TextEncoder().encode(expected);
-  return safeEqual(left, right);
+  return safeEqual(new TextEncoder().encode(candidate), new TextEncoder().encode(expected));
 }
 
 function authorized(request, env) {
@@ -51,38 +52,38 @@ function authorized(request, env) {
   return safeTokenEqual(authorization.slice(7), expected);
 }
 
-async function runArgon2(profileName) {
+function runArgon2(profileName) {
   const profile = ARGON_PROFILES[profileName];
   if (!profile) throw new Error("Unsupported benchmark profile");
 
-  const salt = crypto.getRandomValues(new Uint8Array(16));
   const start = performance.now();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
   const hashStart = performance.now();
-  const encodedHash = await argon2id({
-    password: TEST_PASSWORD,
+  const { encoded } = argon2.hash(TEST_PASSWORD, {
     salt,
-    parallelism: profile.parallelism,
-    iterations: profile.iterations,
-    memorySize: profile.memorySize,
     hashLength: 32,
-    outputType: "encoded"
+    timeCost: profile.timeCost,
+    memoryCost: profile.memoryCost,
+    parallelism: profile.parallelism,
+    type: Argon2Type.Argon2id,
+    version: Argon2Version.Version13
   });
   const hashMs = performance.now() - hashStart;
 
   const verifyStart = performance.now();
-  const verified = await argon2Verify({ password: TEST_PASSWORD, hash: encodedHash });
+  const verification = argon2.tryVerify(encoded, TEST_PASSWORD);
   const verifyMs = performance.now() - verifyStart;
 
   return {
     profile: profileName,
     algorithm: "Argon2id",
-    memory_kib: profile.memorySize,
-    iterations: profile.iterations,
+    memory_kib: profile.memoryCost,
+    iterations: profile.timeCost,
     parallelism: profile.parallelism,
     hash_ms: Number(hashMs.toFixed(3)),
     verify_ms: Number(verifyMs.toFixed(3)),
     total_ms: Number((performance.now() - start).toFixed(3)),
-    verified: verified === true
+    verified: verification.success === true
   };
 }
 
@@ -134,7 +135,7 @@ export default {
     try {
       const result = isPbkdf2
         ? await runPbkdf2Baseline()
-        : await runArgon2(url.searchParams.get("profile"));
+        : runArgon2(url.searchParams.get("profile"));
       if (!result.verified) return json({ error: "synthetic_verification_failed" }, 500);
       return json(result);
     } catch (error) {
