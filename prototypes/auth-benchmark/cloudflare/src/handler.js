@@ -6,8 +6,6 @@ const ARGON_PROFILES = Object.freeze({
   "owasp-19m": Object.freeze({ memoryCost: 19_456, timeCost: 2, parallelism: 1 })
 });
 
-let benchmarkInFlight = false;
-
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
     status,
@@ -111,7 +109,7 @@ export function createWorker(argon2) {
   let benchmarkInFlight = false;
   return {
     async fetch(request, env) {
-    const url = new URL(request.url);
+      const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/healthz") {
       return json({ ok: true, service: "fsf-auth-benchmark" });
     }
