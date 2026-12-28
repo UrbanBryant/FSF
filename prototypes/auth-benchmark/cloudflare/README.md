@@ -22,6 +22,7 @@ Aucun appel à `WebAssembly.compile`, `compileStreaming` ou `instantiateStreamin
 Prérequis : Node.js 22.24.0 ou version 22 compatible.
 
 ```sh
+gzip -dc package-lock.json.gz > package-lock.json
 npm ci
 npm test
 npm run test:entrypoint
@@ -35,6 +36,8 @@ npm run dry-run -- --outdir=dist
 Ces tests locaux ne prouvent pas les quotas CPU/mémoire du compte Cloudflare réel ni l'acceptation du Worker en production.
 
 ## Archive de transfert
+
+Le dépôt conserve le lockfile versionné sous forme compressée (`package-lock.json.gz`) ; le workflow le restaure avant `npm ci`. L'archive distribuée contient le `package-lock.json` restauré et non le fichier compressé.
 
 Le workflow GitHub Actions doit produire `fsf-auth-cloudflare-worker-handoff.zip`. L'archive contient :
 
