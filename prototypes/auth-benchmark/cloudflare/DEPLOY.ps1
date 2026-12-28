@@ -56,7 +56,7 @@ foreach ($line in $manifestLines) {
 }
 
 $requiredManifestPaths = @(
-  "dist/index.js",
+  "dist/worker.js",
   "dist/$($wasmFiles[0].Name)",
   "package.json",
   "package-lock.json",
@@ -72,7 +72,7 @@ foreach ($relativePath in $requiredManifestPaths) {
 }
 
 $handoffConfig = Get-Content -LiteralPath ".\wrangler.handoff.toml" -Raw
-if ($handoffConfig -notmatch '(?m)^main\s*=\s*"dist/index\.js"\s*$' -or
+if ($handoffConfig -notmatch '(?m)^main\s*=\s*"dist/worker\.js"\s*$' -or
     $handoffConfig -notmatch '(?m)^no_bundle\s*=\s*true\s*$' -or
     $handoffConfig -notmatch '(?m)^find_additional_modules\s*=\s*true\s*$' -or
     $handoffConfig -notmatch '(?m)^workers_dev\s*=\s*true\s*$') {

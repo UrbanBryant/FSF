@@ -41,7 +41,7 @@ Le dépôt conserve le lockfile versionné sous forme compressée (`package-lock
 
 Le workflow GitHub Actions doit produire `fsf-auth-cloudflare-worker-handoff.zip`. L'archive contient :
 
-- `dist/index.js` : Worker bundlé ;
+- `dist/worker.js` : Worker bundlé ;
 - `dist/<nom-haché>-argon2.wasm` : module WASM séparé, avec le nom précis référencé par le bundle ;
 - `package.json` et `package-lock.json` : dépendances exactes et Wrangler 4.0.0 ;
 - `wrangler.toml` et `wrangler.handoff.toml` ;

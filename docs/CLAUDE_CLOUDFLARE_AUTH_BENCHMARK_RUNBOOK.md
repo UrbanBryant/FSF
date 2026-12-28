@@ -29,7 +29,7 @@ Télécharger l'artefact GitHub Actions **`fsf-auth-cloudflare-worker-handoff`**
 
 L'artefact comporte `fsf-auth-cloudflare-worker-handoff.zip` et son fichier compagnon `.zip.sha256`. Avant extraction, vérifier le SHA-256 du ZIP avec le fichier compagnon. Ne pas continuer en cas d'écart.
 
-Le ZIP contient le dossier `handoff/` avec `dist/index.js`, le module séparé au nom haché exact `dist/*-argon2.wasm`, `package.json`, `package-lock.json`, `wrangler.toml`, `wrangler.handoff.toml`, `DEPLOY.ps1`, `README.md` et `SHA256SUMS`. Après extraction, ouvrir PowerShell dans le sous-dossier `handoff`. Ne renommer aucun fichier.
+Le ZIP contient le dossier `handoff/` avec `dist/worker.js`, le module séparé au nom haché exact `dist/*-argon2.wasm`, `package.json`, `package-lock.json`, `wrangler.toml`, `wrangler.handoff.toml`, `DEPLOY.ps1`, `README.md` et `SHA256SUMS`. Après extraction, ouvrir PowerShell dans le sous-dossier `handoff`. Ne renommer aucun fichier.
 
 Le script `DEPLOY.ps1` vérifie le manifeste SHA-256, la présence d'un unique module WASM haché, la configuration isolée, puis installe les dépendances verrouillées. Il ne faut pas utiliser d'ancien artefact ou reconstruire les fichiers à la main.
 
@@ -37,7 +37,7 @@ Si l'artefact n'apparaît pas, est incomplet ou si une empreinte ne correspond p
 
 ## 2. Créer un Worker indépendant
 
-Le déploiement n'est permis qu'après une instruction explicite du propriétaire, distincte de la correction de la PR. Utiliser uniquement `wrangler.handoff.toml` dans l'archive ; il pointe vers `dist/index.js`, désactive le bundling et recherche les modules additionnels déjà compilés. Ne pas réutiliser le `wrangler.toml` de développement.
+Le déploiement n'est permis qu'après une instruction explicite du propriétaire, distincte de la correction de la PR. Utiliser uniquement `wrangler.handoff.toml` dans l'archive ; il pointe vers `dist/worker.js`, désactive le bundling et recherche les modules additionnels déjà compilés. Ne pas réutiliser le `wrangler.toml` de développement.
 
 Nom : `fsf-auth-argon2-benchmark`.
 

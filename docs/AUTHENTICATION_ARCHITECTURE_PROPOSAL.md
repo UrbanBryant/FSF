@@ -76,7 +76,7 @@ Le prototype dans `prototypes/auth-benchmark/cloudflare/` utilise `@phi-ag/argon
 - `src/worker.js` est le point d'entrée Cloudflare : il importe le WASM comme un `WebAssembly.Module` précompilé et l'instancie par `WebAssembly.instantiate(wasmModule)` ;
 - les tests Node vérifient les paramètres réellement encodés dans le hash PHC (Argon2id, version 1.3, mémoire, itérations et parallélisme), et les profils non autorisés ;
 - un test distinct lance l'entrée réelle avec `wrangler dev --local` et workerd, vérifie le chargement WASM et le routage sans calcul cryptographique lourd ;
-- le dry-run Wrangler doit produire `dist/index.js` et un unique fichier `dist/*-argon2.wasm` au nom haché référencé par le bundle.
+- le dry-run Wrangler doit produire `dist/worker.js` et un unique fichier `dist/*-argon2.wasm` au nom haché référencé par le bundle.
 
 Le workflow utilise des dépendances verrouillées par `package-lock.json`, vérifie les appels WASM interdits et produit une archive autonome avec un manifeste `SHA256SUMS`. Le script PowerShell vérifie les empreintes et la configuration isolée avant toute commande de déploiement.
 
