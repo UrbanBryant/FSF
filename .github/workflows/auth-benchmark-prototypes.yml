@@ -63,6 +63,23 @@ jobs:
       - name: Bundle Worker without deploying
         working-directory: prototypes/auth-benchmark/cloudflare
         run: npm run dry-run -- --outdir=dist
+      - name: Inspect exact Wrangler dry-run output
+        working-directory: prototypes/auth-benchmark/cloudflare
+        shell: bash
+        run: |
+          set -euo pipefail
+          find dist -maxdepth 1 -type f -printf '%f %s bytes\n'
+          echo "Bundle references (first 100 matching lines):"
+          grep -n -E 'argon2|wasm|WebAssembly|instantiate' dist/index.js | head -100 || true
+      - name: Upload temporary Wrangler dry-run output for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: fsf-auth-cloudflare-dry-run-inspection
+          path: |
+            prototypes/auth-benchmark/cloudflare/dist/index.js
+            prototypes/auth-benchmark/cloudflare/dist/*-argon2.wasm
+          if-no-files-found: error
+          retention-days: 1
       - name: Verify precompiled WASM module and Worker bundle
         working-directory: prototypes/auth-benchmark/cloudflare
         shell: bash
