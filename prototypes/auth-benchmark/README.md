@@ -3,7 +3,7 @@
 Ces deux applications servent uniquement à comparer le coût de dérivation de mots de passe synthétiques.
 
 - `render/` : Argon2id via le module natif Node.js `argon2`.
-- `cloudflare/` : Argon2id via WASM (`hash-wasm`) et un contrôle PBKDF2 100 000.
+- `cloudflare/` : Argon2id via le module WASM précompilé de `@phi-ag/argon2` et un contrôle PBKDF2 à 100 000 itérations.
 
 Aucune application n'est une authentification, une API de production, un serveur de session ou un outil de gestion de compte. Elles ne se connectent pas à D1 et n'acceptent aucun identifiant FSF.
 
@@ -17,4 +17,4 @@ Les tests utilisent une chaîne synthétique, sans relation avec un compte FSF. 
 
 ## Résultat attendu
 
-Comparer le temps de hash et de vérification, le coût CPU, la mémoire, les erreurs d'exécution et les limites du plan réel. Une réussite sous Node.js n'est pas une preuve de compatibilité Workers. Une valeur de paramètre plus faible que les profils OWASP n'est pas une réussite acceptable.
+Comparer le temps de hash et de vérification, le coût CPU, la mémoire, les erreurs d'exécution et les limites du plan réel. Une réussite sous Node.js ou dans le runtime local workerd n'est pas une preuve de compatibilité ou de performance sur un Worker déployé. Une valeur de paramètre plus faible que les profils OWASP n'est pas une réussite acceptable.

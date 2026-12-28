@@ -7,14 +7,14 @@
 - `owasp-46m` : Argon2id, mémoire 47 104 KiB, 1 itération, parallélisme 1.
 - `owasp-19m` : Argon2id, mémoire 19 456 KiB, 2 itérations, parallélisme 1.
 
-Ces profils sont des paramètres de comparaison issus de la référence OWASP. Le résultat de ce prototype ne qualifie pas à lui seul le service Render pour la production.
+Les routes utilisent une liste blanche stricte basée sur des propriétés propres ; `constructor`, `toString`, `__proto__` et `valueOf` sont rejetés en 404. Les fonctions directes de benchmark rejettent également ces noms.
 
 ## Tests locaux
 
-Prérequis : Node.js 22 ou supérieur.
+Prérequis : Node.js 22.
 
 ```sh
-npm install --no-package-lock
+npm ci
 npm test
 AUTH_BENCH_TOKEN="un-token-local-de-test-de-40-caracteres-minimum" npm start
 ```
@@ -36,8 +36,8 @@ Ne jamais mettre le token dans l'URL. Le body n'est pas accepté. Aucun hash, se
 - Branche : `feat/fsf-authentication-benchmarks`.
 - Root Directory : `prototypes/auth-benchmark/render`.
 - Runtime : Node.
-- Node : 22 ou supérieur.
-- Build command : `npm install --omit=dev --no-package-lock`.
+- Node : 22.
+- Build command : `npm ci --omit=dev --no-audit --no-fund`.
 - Start command : `npm start`.
 - Health check path : `/healthz`.
 - Variable secrète : `AUTH_BENCH_TOKEN`, aléatoire, 40 caractères minimum.

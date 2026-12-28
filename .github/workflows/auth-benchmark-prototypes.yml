@@ -28,11 +28,21 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Install Render prototype dependencies
+          node-version: 22.24.0
+      - name: Generate temporary dependency lockfile for pinning
         working-directory: prototypes/auth-benchmark/render
-        run: npm install --no-package-lock --no-audit --no-fund
-      - name: Test Render Argon2id profiles
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Export Render dependency lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: fsf-auth-render-package-lock
+          path: prototypes/auth-benchmark/render/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Install exact locked Render dependencies
+        working-directory: prototypes/auth-benchmark/render
+        run: npm ci --no-audit --no-fund
+      - name: Test Render Argon2id profiles and profile allowlist
         working-directory: prototypes/auth-benchmark/render
         run: npm test
 
@@ -44,42 +54,103 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Install Cloudflare prototype dependencies
+          node-version: 22.24.0
+      - name: Generate temporary dependency lockfile for pinning
         working-directory: prototypes/auth-benchmark/cloudflare
-        run: npm install --no-package-lock --no-audit --no-fund
-      - name: Test Worker routes and cryptographic profiles
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Export Cloudflare dependency lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: fsf-auth-cloudflare-package-lock
+          path: prototypes/auth-benchmark/cloudflare/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Install exact locked Cloudflare dependencies
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: npm ci --no-audit --no-fund
+      - name: Test core routes and actual Argon2id PHC parameters under Node
         working-directory: prototypes/auth-benchmark/cloudflare
         run: npm test
+      - name: Test real Worker entrypoint with local workerd
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: npm run test:entrypoint
       - name: Bundle Worker without deploying
         working-directory: prototypes/auth-benchmark/cloudflare
         run: npm run dry-run -- --outdir=dist
-      - name: Verify separate precompiled WASM module and safe bundle
+      - name: Verify precompiled WASM module and Worker bundle
         working-directory: prototypes/auth-benchmark/cloudflare
+        shell: bash
         run: |
+          set -euo pipefail
           test -s dist/index.js
-          test -s dist/argon2.wasm
+
+          mapfile -t wasm_files < <(find dist -maxdepth 1 -type f -name '*-argon2.wasm' -size +0c -print)
+          if [[ "${#wasm_files[@]}" -ne 1 ]]; then
+            echo "Expected exactly one non-empty hashed *-argon2.wasm file; found ${#wasm_files[@]}"
+            find dist -maxdepth 1 -type f -printf '%f %s bytes\n'
+            exit 1
+          fi
+
+          wasm_file="${wasm_files[0]}"
+          wasm_name="$(basename "$wasm_file")"
+          wasm_magic="$(od -An -tx1 -N4 "$wasm_file" | tr -d ' \n')"
+          if [[ "$wasm_magic" != "0061736d" ]]; then
+            echo "The WASM asset has an invalid WebAssembly magic header"
+            exit 1
+          fi
+
+          grep -Fq "$wasm_name" dist/index.js || {
+            echo "The bundle does not reference its separate WASM asset: $wasm_name"
+            exit 1
+          }
+
           if grep -Eq 'WebAssembly\.(compile|compileStreaming|instantiateStreaming)' dist/index.js; then
-            echo "Forbidden runtime WASM compilation/streaming API found"
+            echo "Forbidden runtime WebAssembly compilation/streaming API found"
             exit 1
           fi
+
           if grep -Eq 'WebAssembly\.instantiate\([^)]*(ArrayBuffer|Uint8Array|\.buffer)' dist/index.js; then
-            echo "WASM instantiation from raw bytes/buffer found"
+            echo "WASM instantiation from a raw byte buffer was found"
             exit 1
           fi
-          grep -F 'WebAssembly.instantiate' dist/index.js
-          find dist -maxdepth 2 -type f -printf '%P %s bytes\n'
-      - name: Build complete local handoff archive and SHA-256
+
+          grep -Fq 'import wasmModule from "@phi-ag/argon2/argon2.wasm"' src/worker.js
+          grep -Fq 'WebAssembly.instantiate(wasmModule)' src/worker.js
+          instantiation_count="$(grep -Rho 'WebAssembly\.instantiate(' src --include='*.js' | wc -l | tr -d ' ')"
+          test "$instantiation_count" = "1"
+          grep -Fq 'WebAssembly.instantiate' dist/index.js
+
+          echo "Validated separate precompiled WASM asset: $wasm_name"
+          find dist -maxdepth 1 -type f -printf '%f %s bytes\n'
+
+      - name: Build verified Cloudflare handoff archive and SHA256SUMS
         working-directory: prototypes/auth-benchmark/cloudflare
+        shell: bash
         run: |
-          rm -rf handoff
+          set -euo pipefail
+          wasm_file="$(find dist -maxdepth 1 -type f -name '*-argon2.wasm' -size +0c -print)"
+          test -n "$wasm_file"
+          wasm_name="$(basename "$wasm_file")"
+
+          rm -rf handoff verify-handoff fsf-auth-cloudflare-worker-handoff.zip fsf-auth-cloudflare-worker-handoff.zip.sha256
           mkdir -p handoff/dist
-          cp dist/index.js dist/argon2.wasm handoff/dist/
-          cp wrangler.handoff.toml DEPLOY.ps1 README.md handoff/
-          (cd handoff && zip -qr ../fsf-auth-cloudflare-worker-handoff.zip .)
+          cp dist/index.js "$wasm_file" handoff/dist/
+          cp package.json package-lock.json wrangler.toml wrangler.handoff.toml DEPLOY.ps1 README.md handoff/
+
+          (
+            cd handoff
+            sha256sum dist/index.js "dist/$wasm_name" package.json package-lock.json wrangler.toml wrangler.handoff.toml DEPLOY.ps1 README.md > SHA256SUMS
+            sha256sum -c SHA256SUMS
+          )
+
+          zip -X -qr fsf-auth-cloudflare-worker-handoff.zip handoff
+          mkdir verify-handoff
+          unzip -q fsf-auth-cloudflare-worker-handoff.zip -d verify-handoff
+          (cd verify-handoff/handoff && sha256sum -c SHA256SUMS)
           sha256sum fsf-auth-cloudflare-worker-handoff.zip > fsf-auth-cloudflare-worker-handoff.zip.sha256
           cat fsf-auth-cloudflare-worker-handoff.zip.sha256
           unzip -l fsf-auth-cloudflare-worker-handoff.zip
+
       - name: Upload complete Cloudflare handoff archive
         uses: actions/upload-artifact@v4
         with:
