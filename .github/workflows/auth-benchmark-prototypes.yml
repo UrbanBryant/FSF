@@ -59,16 +59,16 @@ jobs:
         run: |
           test -s dist/index.js
           test -s dist/argon2.wasm
-          if grep -Eq 'WebAssembly\\.(compile|compileStreaming|instantiateStreaming)' dist/index.js; then
+          if grep -Eq 'WebAssembly\.(compile|compileStreaming|instantiateStreaming)' dist/index.js; then
             echo "Forbidden runtime WASM compilation/streaming API found"
             exit 1
           fi
-          if grep -Eq 'WebAssembly\\.instantiate\\([^)]*(ArrayBuffer|Uint8Array|\.buffer)' dist/index.js; then
+          if grep -Eq 'WebAssembly\.instantiate\([^)]*(ArrayBuffer|Uint8Array|\.buffer)' dist/index.js; then
             echo "WASM instantiation from raw bytes/buffer found"
             exit 1
           fi
           grep -F 'WebAssembly.instantiate' dist/index.js
-          find dist -maxdepth 2 -type f -printf '%P %s bytes\\n'
+          find dist -maxdepth 2 -type f -printf '%P %s bytes\n'
       - name: Build complete local handoff archive and SHA-256
         working-directory: prototypes/auth-benchmark/cloudflare
         run: |
