@@ -9,6 +9,8 @@ Aucune application n'est une authentification, une API de production, un serveur
 
 ## Réalisation des tests
 
+Les lockfiles npm des deux prototypes sont versionnés en fichiers gzip `package-lock.json.gz`. Restaurer le fichier localement avant `npm ci` avec `gzip -dc package-lock.json.gz > package-lock.json`. Le workflow CI exécute cette restauration automatiquement.
+
 Consulter :
 - [Architecture et analyse](../../docs/AUTHENTICATION_ARCHITECTURE_PROPOSAL.md)
 - [Runbook Claude — Cloudflare](../../docs/CLAUDE_CLOUDFLARE_AUTH_BENCHMARK_RUNBOOK.md)
