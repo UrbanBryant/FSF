@@ -48,25 +48,45 @@ jobs:
       - name: Install Cloudflare prototype dependencies
         working-directory: prototypes/auth-benchmark/cloudflare
         run: npm install --no-package-lock --no-audit --no-fund
-      - name: Test Worker routes and synthetic crypto profiles under Node.js
+      - name: Test Worker routes and cryptographic profiles
         working-directory: prototypes/auth-benchmark/cloudflare
         run: npm test
       - name: Bundle Worker without deploying
         working-directory: prototypes/auth-benchmark/cloudflare
         run: npm run dry-run -- --outdir=dist
-      - name: Verify bundled output exists
+      - name: Verify separate precompiled WASM module and safe bundle
         working-directory: prototypes/auth-benchmark/cloudflare
         run: |
-          test -d dist
-          find dist -maxdepth 3 -type f -print
-      - name: Upload Cloudflare handoff bundle for Claude
+          test -s dist/index.js
+          test -s dist/argon2.wasm
+          if grep -Eq 'WebAssembly\\.(compile|compileStreaming|instantiateStreaming)' dist/index.js; then
+            echo "Forbidden runtime WASM compilation/streaming API found"
+            exit 1
+          fi
+          if grep -Eq 'WebAssembly\\.instantiate\\([^)]*(ArrayBuffer|Uint8Array|\\.buffer)' dist/index.js; then
+            echo "WASM instantiation from raw bytes/buffer found"
+            exit 1
+          fi
+          grep -F 'WebAssembly.instantiate' dist/index.js
+          find dist -maxdepth 2 -type f -printf '%P %s bytes\\n'
+      - name: Build complete local handoff archive and SHA-256
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: |
+          rm -rf handoff
+          mkdir -p handoff/dist
+          cp dist/index.js dist/argon2.wasm handoff/dist/
+          cp wrangler.handoff.toml DEPLOY.ps1 README.md handoff/
+          (cd handoff && zip -qr ../fsf-auth-cloudflare-worker-handoff.zip .)
+          cd ..
+          sha256sum fsf-auth-cloudflare-worker-handoff.zip > fsf-auth-cloudflare-worker-handoff.zip.sha256
+          cat fsf-auth-cloudflare-worker-handoff.zip.sha256
+          unzip -l fsf-auth-cloudflare-worker-handoff.zip
+      - name: Upload complete Cloudflare handoff archive
         uses: actions/upload-artifact@v4
         with:
-          name: fsf-auth-cloudflare-worker-bundle
+          name: fsf-auth-cloudflare-worker-handoff
           path: |
-            prototypes/auth-benchmark/cloudflare/dist/
-            prototypes/auth-benchmark/cloudflare/wrangler.toml
-            prototypes/auth-benchmark/cloudflare/README.md
-            docs/CLAUDE_CLOUDFLARE_AUTH_BENCHMARK_RUNBOOK.md
+            prototypes/auth-benchmark/cloudflare/fsf-auth-cloudflare-worker-handoff.zip
+            prototypes/auth-benchmark/cloudflare/fsf-auth-cloudflare-worker-handoff.zip.sha256
           if-no-files-found: error
           retention-days: 7
