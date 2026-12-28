@@ -19,6 +19,8 @@ assert.ok(reset.includes("target.role !== \"admin\""), "Developer account must n
 assert.ok(sessions.includes("isDeveloper"), "Session access must be developer-only");
 assert.ok(sessions.includes("admin_sessions_revoked"), "Session revocation must be audited");
 assert.ok(sessions.includes("DELETE FROM admin_sessions"), "Revocation must invalidate sessions in D1");
+assert.ok(sessions.includes("context.env.DB.batch(["), "Session revocation and audit event must be atomic");
+assert.ok(!/DELETE FROM admin_sessions[^\n]*\.run\(/.test(sessions), "Session revocation must not commit separately from its audit event");
 assert.ok(sessions.includes("target.role !== \"admin\""), "Only admin sessions are managed through this route");
 
 assert.ok(migration.includes("'admin_password_reset'"), "D1 audit enum must accept password reset events");
