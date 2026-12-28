@@ -63,7 +63,7 @@ jobs:
             echo "Forbidden runtime WASM compilation/streaming API found"
             exit 1
           fi
-          if grep -Eq 'WebAssembly\\.instantiate\\([^)]*(ArrayBuffer|Uint8Array|\\.buffer)' dist/index.js; then
+          if grep -Eq 'WebAssembly\\.instantiate\\([^)]*(ArrayBuffer|Uint8Array|\.buffer)' dist/index.js; then
             echo "WASM instantiation from raw bytes/buffer found"
             exit 1
           fi
