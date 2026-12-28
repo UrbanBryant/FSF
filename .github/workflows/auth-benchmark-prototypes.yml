@@ -77,7 +77,6 @@ jobs:
           cp dist/index.js dist/argon2.wasm handoff/dist/
           cp wrangler.handoff.toml DEPLOY.ps1 README.md handoff/
           (cd handoff && zip -qr ../fsf-auth-cloudflare-worker-handoff.zip .)
-          cd ..
           sha256sum fsf-auth-cloudflare-worker-handoff.zip > fsf-auth-cloudflare-worker-handoff.zip.sha256
           cat fsf-auth-cloudflare-worker-handoff.zip.sha256
           unzip -l fsf-auth-cloudflare-worker-handoff.zip
