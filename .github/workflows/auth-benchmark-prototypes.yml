@@ -124,7 +124,13 @@ jobs:
           cp package.json package-lock.json wrangler.toml wrangler.handoff.toml DEPLOY.ps1 README.md handoff/
 
           # Validate the exact prebuilt handoff configuration locally; this is a dry-run only.
-          npm exec --offline -- wrangler deploy --dry-run --config handoff/wrangler.handoff.toml
+          handoff_dry_run_log="$(npm exec --offline -- wrangler deploy --dry-run --config handoff/wrangler.handoff.toml 2>&1)"
+          printf '%s\n' "$handoff_dry_run_log"
+          grep -Fq "$wasm_name" <<< "$handoff_dry_run_log"
+          grep -Fq "compiled-wasm" <<< "$handoff_dry_run_log"
+          grep -Fq "Total (1 module)" <<< "$handoff_dry_run_log"
+          grep -Fq "No bindings found." <<< "$handoff_dry_run_log"
+          rm -rf handoff/.wrangler
 
           (
             cd handoff
