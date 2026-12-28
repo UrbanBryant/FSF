@@ -71,18 +71,26 @@ Un service de production devra utiliser une instance toujours active, une survei
 
 ## 3. Option B — Argon2id/WASM dans Cloudflare Workers
 
-Le prototype dans `prototypes/auth-benchmark/cloudflare/` teste le paquet `hash-wasm` avec les deux profils OWASP ci-dessus, puis un contrôle PBKDF2 à 100 000 itérations.
+Le prototype dans `prototypes/auth-benchmark/cloudflare/` utilise `@phi-ag/argon2@0.6.5`. Son code est séparé :
+- `src/core.js` reçoit l'instance Argon2 et contient la logique de routes et de benchmark ;
+- `src/worker.js` est le point d'entrée Cloudflare : il importe le WASM comme un `WebAssembly.Module` précompilé et l'instancie par `WebAssembly.instantiate(wasmModule)` ;
+- les tests Node vérifient les paramètres réellement encodés dans le hash PHC (Argon2id, version 1.3, mémoire, itérations et parallélisme), et les profils non autorisés ;
+- un test distinct lance l'entrée réelle avec `wrangler dev --local` et workerd, vérifie le chargement WASM et le routage sans calcul cryptographique lourd ;
+- le dry-run Wrangler doit produire `dist/index.js` et un unique fichier `dist/*-argon2.wasm` au nom haché référencé par le bundle.
+
+Le workflow utilise des dépendances verrouillées par `package-lock.json`, vérifie les appels WASM interdits et produit une archive autonome avec un manifeste `SHA256SUMS`. Le script PowerShell vérifie les empreintes et la configuration isolée avant toute commande de déploiement.
+
+Ces vérifications locales ne prouvent pas les quotas CPU/mémoire du compte Cloudflare réel, ni l'acceptation du Worker déployé. Un essai sur un Worker indépendant est nécessaire pour confirmer le runtime effectif, le CPU, la mémoire et PBKDF2 à 100 000 itérations. Aucun déploiement n'est autorisé par la seule présence de cette PR.
 
 Contraintes à vérifier :
-- Cloudflare Workers dispose d'une limite CPU par invocation dépendant du plan. La documentation actuelle indique 10 ms CPU sur Free ; les limites du plan réellement utilisé doivent être relues par l'opérateur avant les tests.
-- La documentation Workers indique que `WebAssembly.instantiate()` n'accepte que des modules précompilés. Un paquet qui essaie d'instancier son WASM depuis un buffer au runtime peut donc échouer sans adaptation ou bundling approprié.
-- Les Workers n'autorisent pas le threading WebAssembly.
-- Le profil de 46 MiB peut consommer une part importante de la mémoire disponible dans un isolate ; il faut arrêter si la mémoire ou le CPU dépasse les limites.
-- L'exécution sur Node.js ou GitHub Actions ne prouve pas le comportement dans le runtime Workers.
+- la limite CPU par invocation dépend du plan Cloudflare ; l'opérateur doit confirmer le plan et les limites applicables ;
+- le point d'entrée importe un module WASM précompilé et l'instancie directement ;
+- le profil de 46 MiB peut consommer une part importante de la mémoire disponible dans un isolate ;
+- Node, workerd local et le dry-run ne prouvent pas les performances du compte Cloudflare déployé.
 
-L'opérateur Cloudflare doit déployer le Worker de test isolé décrit dans `docs/CLAUDE_CLOUDFLARE_AUTH_BENCHMARK_RUNBOOK.md`. Aucun binding D1, R2, KV, service, domaine du site ni secret de production ne doit être attaché.
+L'opérateur doit suivre le runbook `docs/CLAUDE_CLOUDFLARE_AUTH_BENCHMARK_RUNBOOK.md`. Aucun binding D1, R2, KV, service, domaine FSF ni secret de production ne doit être attaché.
 
-**Avis :** alternative intéressante si le Worker passe les tests réels de compatibilité WASM, CPU, mémoire et latence sans paramètres affaiblis.
+**Avis :** alternative possible si le Worker passe les tests réels de compatibilité WASM, CPU, mémoire et latence sans paramètres affaiblis.
 
 ## 4. Option C — dépannage PBKDF2 à 100 000 itérations
 
@@ -145,5 +153,5 @@ Mesures compensatoires nécessaires : phrase de passe longue, pepper indépendan
 - [Discussion technique workerd sur la limite PBKDF2](https://github.com/cloudflare/workerd/issues/1346)
 - [Render Web Services](https://render.com/docs/web-services)
 - [Limites des services gratuits Render](https://render.com/docs/free)
-- [hash-wasm](https://www.npmjs.com/package/hash-wasm)
+- [@phi-ag/argon2](https://github.com/phi-ag/argon2)
 - [node-argon2](https://www.npmjs.com/package/argon2)
