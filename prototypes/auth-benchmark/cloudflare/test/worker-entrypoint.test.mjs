@@ -80,6 +80,15 @@ test("Wrangler local workerd loads the real worker entrypoint and precompiled WA
     });
     assert.equal(badBody.status, 415);
 
+    const pbkdf2 = await fetch(`${baseUrl}/benchmark/pbkdf2-100k`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` }
+    });
+    assert.equal(pbkdf2.status, 200);
+    const pbkdf2Result = await pbkdf2.json();
+    assert.equal(pbkdf2Result.iterations, 100_000);
+    assert.equal(pbkdf2Result.verified, true);
+
     for (const profile of ["constructor", "toString", "__proto__", "valueOf"]) {
       const response = await fetch(`${baseUrl}/benchmark/argon2id?profile=${encodeURIComponent(profile)}`, {
         method: "POST",

@@ -40,6 +40,27 @@ function safeTokenEqual(candidate, expected) {
   return safeEqual(new TextEncoder().encode(candidate), new TextEncoder().encode(expected));
 }
 
+async function requestHasBody(request) {
+  if (request.body === null) return false;
+
+  const reader = request.body.getReader();
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return false;
+      if (value && value.byteLength > 0) {
+        await reader.cancel();
+        return true;
+      }
+    }
+  } catch {
+    // A body stream that cannot be inspected is rejected (fail closed).
+    return true;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 function authorized(request, env) {
   const expected = env.AUTH_BENCH_TOKEN;
   if (typeof expected !== "string" || expected.length < 32) return false;
@@ -146,7 +167,7 @@ export function createWorker(argon2) {
       }
 
       if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-      if (request.body !== null) return json({ error: "request_body_not_supported" }, 415);
+      if (await requestHasBody(request)) return json({ error: "request_body_not_supported" }, 415);
       if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
 
       const isPbkdf2 = url.pathname === "/benchmark/pbkdf2-100k" && url.search === "";
