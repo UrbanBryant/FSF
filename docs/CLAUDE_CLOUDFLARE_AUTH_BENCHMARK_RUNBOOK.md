@@ -2,7 +2,7 @@
 
 **Destinataire : Claude, disposant maintenant de l'accès au compte Cloudflare FSF.**  
 **Branche de code :** `feat/fsf-authentication-benchmarks`  
-**PR GitHub :** #16 — le code est préparé par ChatGPT, Claude n'a pas besoin d'accéder au dépôt Git.  
+**PR GitHub :** #16 — le code est préparé par ChatGPT ; Claude intervient uniquement sur le Worker de benchmark indépendant après autorisation distincte.  
 **Worker souhaité :** `fsf-auth-argon2-benchmark`
 
 Ce runbook demande uniquement des essais de compatibilité et de performance sur un Worker indépendant. Le dépôt Git et le code sont préparés par ChatGPT ; Claude intervient uniquement dans Cloudflare.
@@ -23,17 +23,21 @@ Ne pas :
 
 Si l'une de ces actions est nécessaire, arrêter et demander une instruction au propriétaire.
 
-## 1. Obtenir le bundle (Claude n'a pas accès à Git)
+## 1. Obtenir et vérifier l'archive (Claude n'a pas besoin d'accéder à Git)
 
-L'utilisateur doit télécharger l'artefact GitHub Actions **`fsf-auth-cloudflare-worker-bundle`** depuis le workflow **Authentication benchmark prototypes** associé à la PR #16, puis le transmettre à Claude (fichier ZIP extrait ou fichier(s) contenu(s)).
+Télécharger l'artefact GitHub Actions **`fsf-auth-cloudflare-worker-handoff`** depuis la dernière exécution réussie du workflow **Authentication benchmark prototypes** associée à la PR #16.
 
-L'artefact contient le bundle Wrangler produit avec `--dry-run`, le fichier `wrangler.toml`, le README du prototype et ce runbook. Il est conservé 7 jours par GitHub Actions. Ne pas supposer que Claude peut ouvrir le dépôt ou télécharger l'artefact avec ses propres accès.
+L'artefact comporte `fsf-auth-cloudflare-worker-handoff.zip` et son fichier compagnon `.zip.sha256`. Avant extraction, vérifier le SHA-256 du ZIP avec le fichier compagnon. Ne pas continuer en cas d'écart.
 
-Si l'artefact n'apparaît pas ou est incomplet, ne pas improviser un Worker d'authentification. Demander à l'utilisateur de fournir les fichiers ou arrêter.
+Le ZIP contient le dossier `handoff/` avec `dist/index.js`, le module séparé au nom haché exact `dist/*-argon2.wasm`, `package.json`, `package-lock.json`, `wrangler.toml`, `wrangler.handoff.toml`, `DEPLOY.ps1`, `README.md` et `SHA256SUMS`. Après extraction, ouvrir PowerShell dans le sous-dossier `handoff`. Ne renommer aucun fichier.
+
+Le script `DEPLOY.ps1` vérifie le manifeste SHA-256, la présence d'un unique module WASM haché, la configuration isolée, puis installe les dépendances verrouillées. Il ne faut pas utiliser d'ancien artefact ou reconstruire les fichiers à la main.
+
+Si l'artefact n'apparaît pas, est incomplet ou si une empreinte ne correspond pas, ne pas improviser un Worker. Arrêter et transmettre le message d'erreur au propriétaire.
 
 ## 2. Créer un Worker indépendant
 
-Utiliser le bundle compilé dans l'artefact. Le fichier `wrangler.toml` indique le nom et le point d'entrée ; le déploiement doit rester indépendant du projet Pages.
+Le déploiement n'est permis qu'après une instruction explicite du propriétaire, distincte de la correction de la PR. Utiliser uniquement `wrangler.handoff.toml` dans l'archive ; il pointe vers `dist/index.js`, désactive le bundling et recherche les modules additionnels déjà compilés. Ne pas réutiliser le `wrangler.toml` de développement.
 
 Nom : `fsf-auth-argon2-benchmark`.
 
@@ -45,7 +49,7 @@ Le Worker doit être isolé :
 - aucune connexion au projet Pages ni à la base D1 ;
 - ne pas réutiliser un secret déjà utilisé par FSF.
 
-Le bundle doit être utilisé tel qu'il a été généré. Ne pas copier uniquement le fichier source dans un éditeur qui ne sait pas bundler les dépendances npm : le test serait alors invalide. Si le module échoue à cause de `WebAssembly.instantiate`, capturer l'erreur exacte et arrêter ; ne pas contourner la limite en diminuant Argon2.
+Le bundle doit être utilisé tel qu'il a été généré et dont les empreintes ont été vérifiées. Ne pas copier uniquement le fichier source ni renommer le fichier WASM. Si le module échoue à cause de `WebAssembly.instantiate`, capturer l'erreur exacte et arrêter ; ne pas contourner la limite en diminuant Argon2.
 
 ## 3. Secret dédié de benchmark
 
@@ -61,7 +65,7 @@ Le endpoint `GET /healthz` ne nécessite pas de secret et ne renvoie que l'état
 
 ## 4. Vérifications sans authentification
 
-Faire uniquement :
+Après un déploiement explicitement autorisé, faire uniquement :
 - `GET /healthz` → réponse attendue HTTP 200 et `{"ok":true,"service":"fsf-auth-benchmark"}`.
 - Vérifier dans la page du Worker qu'aucun binding n'est présent et que le nom correspond au Worker de test.
 
