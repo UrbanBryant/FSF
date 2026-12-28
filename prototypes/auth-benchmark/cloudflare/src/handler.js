@@ -1,3 +1,5 @@
+import { Argon2Type, Argon2Version } from "@phi-ag/argon2";
+
 const TEST_PASSWORD = "FSF-benchmark-only-not-a-real-password";
 const PBKDF2_SALT_B64URL = "AAECAwQFBgcICQoLDA0ODw";
 const PBKDF2_EXPECTED_B64URL = "9pz7jF2SKeMj4X1Y30dNJLETvFpw6xMKlXu8FnOd3pk";
