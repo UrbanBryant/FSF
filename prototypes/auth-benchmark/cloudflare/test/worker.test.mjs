@@ -34,7 +34,10 @@ test("benchmark routes reject request bodies", async () => {
 });
 
 test("unknown routes are rejected", async () => {
-  const response = await worker.fetch(new Request(`${base}/unknown`, { method: "POST" }), env);
+  const response = await worker.fetch(new Request(`${base}/unknown`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}` }
+  }), env);
   assert.equal(response.status, 404);
 });
 

@@ -29,16 +29,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.24.0
-      - name: Generate temporary dependency lockfile for pinning
+      - name: Restore pinned Render dependency lockfile
         working-directory: prototypes/auth-benchmark/render
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Export Render dependency lockfile for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: fsf-auth-render-package-lock
-          path: prototypes/auth-benchmark/render/package-lock.json
-          if-no-files-found: error
-          retention-days: 7
+        run: gzip -dc package-lock.json.gz > package-lock.json
       - name: Install exact locked Render dependencies
         working-directory: prototypes/auth-benchmark/render
         run: npm ci --no-audit --no-fund
@@ -55,16 +48,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22.24.0
-      - name: Generate temporary dependency lockfile for pinning
+      - name: Restore pinned Cloudflare dependency lockfile
         working-directory: prototypes/auth-benchmark/cloudflare
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Export Cloudflare dependency lockfile for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: fsf-auth-cloudflare-package-lock
-          path: prototypes/auth-benchmark/cloudflare/package-lock.json
-          if-no-files-found: error
-          retention-days: 7
+        run: gzip -dc package-lock.json.gz > package-lock.json
       - name: Install exact locked Cloudflare dependencies
         working-directory: prototypes/auth-benchmark/cloudflare
         run: npm ci --no-audit --no-fund

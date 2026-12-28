@@ -15,9 +15,12 @@ const baseUrl = `http://127.0.0.1:${port}`;
 test("Wrangler local workerd loads the real worker entrypoint and precompiled WASM", { timeout: 120_000 }, async () => {
   let varsHandle;
   let child;
+  let createdVarsFile = false;
+  let spawnError = null;
 
   try {
     varsHandle = await open(varsPath, "wx", 0o600);
+    createdVarsFile = true;
     await varsHandle.writeFile(`AUTH_BENCH_TOKEN=${token}\n`, "utf8");
     await varsHandle.close();
     varsHandle = null;
@@ -37,6 +40,10 @@ test("Wrangler local workerd loads the real worker entrypoint and precompiled WA
     });
 
     let output = "";
+    child.on("error", error => {
+      spawnError = error;
+      output = (output + `\nSpawn error: ${error.message}`).slice(-8000);
+    });
     child.stdout.setEncoding("utf8");
     child.stderr.setEncoding("utf8");
     child.stdout.on("data", chunk => { output = (output + chunk).slice(-8000); });
@@ -45,6 +52,9 @@ test("Wrangler local workerd loads the real worker entrypoint and precompiled WA
     let healthResponse;
     const deadline = Date.now() + 75_000;
     while (Date.now() < deadline) {
+      if (spawnError) {
+        throw new Error(`Could not start the local Wrangler entrypoint: ${spawnError.message}\n${output}`);
+      }
       if (child.exitCode !== null) {
         throw new Error(`wrangler dev exited with code ${child.exitCode}:\n${output}`);
       }
@@ -87,6 +97,6 @@ test("Wrangler local workerd loads the real worker entrypoint and precompiled WA
       if (child.exitCode === null) child.kill("SIGKILL");
     }
     if (varsHandle) await varsHandle.close();
-    await rm(varsPath, { force: true });
+    if (createdVarsFile) await rm(varsPath, { force: true });
   }
 });
