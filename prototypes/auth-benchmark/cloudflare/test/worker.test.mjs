@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "../src/index.js";
+import { readFile } from "node:fs/promises";
+import Argon2, { Argon2Type, Argon2Version } from "@phi-ag/argon2";
+import { createWorker } from "../src/handler.js";
+
+const wasmBytes = await readFile(new URL(import.meta.resolve("@phi-ag/argon2/argon2.wasm")));
+const { instance } = await WebAssembly.instantiate(wasmBytes);
+const argon2 = new Argon2(instance);
+const worker = createWorker(argon2);
 
 const token = "local-only-benchmark-token-with-40-characters";
 const env = { AUTH_BENCH_TOKEN: token };
@@ -63,3 +70,8 @@ for (const [profile, expected] of Object.entries(expectedProfiles)) {
     assert.equal(Object.hasOwn(result, "salt"), false);
   });
 }
+
+test("Argon2 implementation uses Argon2id version 1.3", () => {
+  assert.equal(Argon2Type.Argon2id, 2);
+  assert.equal(Argon2Version.Version13, 0x13);
+});
