@@ -53,4 +53,20 @@ jobs:
         run: npm test
       - name: Bundle Worker without deploying
         working-directory: prototypes/auth-benchmark/cloudflare
-        run: npm run dry-run
+        run: npm run dry-run -- --outdir=dist
+      - name: Verify bundled output exists
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: |
+          test -d dist
+          find dist -maxdepth 3 -type f -print
+      - name: Upload Cloudflare handoff bundle for Claude
+        uses: actions/upload-artifact@v4
+        with:
+          name: fsf-auth-cloudflare-worker-bundle
+          path: |
+            prototypes/auth-benchmark/cloudflare/dist/
+            prototypes/auth-benchmark/cloudflare/wrangler.toml
+            prototypes/auth-benchmark/cloudflare/README.md
+            docs/CLAUDE_CLOUDFLARE_AUTH_BENCHMARK_RUNBOOK.md
+          if-no-files-found: error
+          retention-days: 7
