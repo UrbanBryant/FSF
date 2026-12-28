@@ -11,9 +11,12 @@ Les routes utilisent une liste blanche stricte basée sur des propriétés propr
 
 ## Tests locaux
 
+Le lockfile npm est conservé dans le dépôt sous forme compressée (`package-lock.json.gz`). Le restaurer avant l'installation afin que `npm ci` utilise exactement les versions vérifiées.
+
 Prérequis : Node.js 22.
 
 ```sh
+gzip -dc package-lock.json.gz > package-lock.json
 npm ci
 npm test
 AUTH_BENCH_TOKEN="un-token-local-de-test-de-40-caracteres-minimum" npm start
