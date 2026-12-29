@@ -69,6 +69,7 @@ try {
   varsCreated = true;
 
   // Both migrations run only against Wrangler's local D1 emulator.
+  console.log("Applying migration 0001 to local D1.");
   wrangler(["d1", "execute", databaseName, "--local", "--yes", "--file", "migrations/0001_initial.sql"]);
   console.log("Applied migration 0001 to local D1.");
   wrangler(["d1", "execute", databaseName, "--local", "--yes", "--file", "migrations/0002_add_photo_admin.sql"]);
@@ -84,7 +85,8 @@ try {
 
   child = spawn("npx", [
     "--yes", "wrangler@4.0.0",
-    "pages", "dev", "dist",
+    "pages", "dev",
+    "--d1", "DB=00000000-0000-0000-0000-000000000000",
     "--ip", "127.0.0.1",
     "--port", String(port)
   ], {
@@ -110,6 +112,9 @@ try {
     if (child.exitCode !== null) throw new Error("Pages local runtime exited (" + child.exitCode + "):\n" + output);
     try {
       const response = await jsonRequest("/api/auth/status", { signal: AbortSignal.timeout(2_000) });
+      if (response.status === 503) {
+        throw new Error("Pages API returned 503 while checking D1 binding DB: " + await response.text() + "\n" + output);
+      }
       if (response.status === 200) {
         const state = await response.json();
         assert.deepEqual(state, { setup_required: false });
