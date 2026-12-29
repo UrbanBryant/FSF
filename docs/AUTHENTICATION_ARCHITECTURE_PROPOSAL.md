@@ -2,7 +2,7 @@
 
 **Statut : étude et prototypes uniquement — non destinée à la production.**  
 **Branche :** `feat/fsf-authentication-benchmarks`  
-**Périmètre :** comparaison Render + Argon2id, Cloudflare Workers + Argon2id/WASM et dépannage PBKDF2 à 100 000 itérations.
+**Périmètre :** comparaison Render + Argon2id, Cloudflare Workers + Argon2id/WASM et sondes PBKDF2 synthétiques à 100 000 et 310 000 itérations.
 
 Aucune modification de la base D1, des secrets, des paramètres Cloudflare ou de l'authentification en production n'est incluse dans cette branche.
 
@@ -10,11 +10,11 @@ Aucune modification de la base D1, des secrets, des paramètres Cloudflare ou de
 
 - `main` au moment de l'étude : `b2cf94ec5dc247f8f3f7a5e9b80f7e0c451553c5`.
 - PR #8 : brouillon, branche `fix/fsf-password-auth-d1-photo-storage`, tête `860acece20c19d834d7abe8d732ae9d5a8684d04`, statut GitHub non mergeable.
-- PR #15 : brouillon, branche `fix/fsf-admin-api-production`, tête `77b05cc8370bbbf835ea39b1c7d5bdf1d0d065d8`, statut GitHub mergeable au moment de la consultation.
+- PR #15 : brouillon, branche `fix/fsf-admin-api-production`, tête `5d780ccbea817688b68cb346d86ff283c4143cb2` au 29 décembre 2026.
 - Le code PR #15 utilise encore PBKDF2-HMAC-SHA256 avec 310 000 itérations dans `lib/pages-functions/auth.js` et son hash factice dans `functions/api/auth/login.js`.
 - Le dernier commit `77b05cc` ne modifie que `tests/test_auth.mjs`. Les modifications diagnostiques du login sont présentes dans des commits antérieurs de PR #15.
 
-Le rapport Claude attribue le 401 à un refus PBKDF2 du runtime Workers au-delà de 100 000 itérations, masqué par le traitement d'erreur. Cette explication est fortement plausible et étayée par la discussion technique de workerd, mais doit être confirmée par les logs du déploiement exact. Les limites du runtime peuvent évoluer : ne pas coder une hypothèse en dur sans recette réelle.
+Le rapport Claude attribuait le 401 à un refus PBKDF2 du runtime Workers au-delà de 100 000 itérations, masqué par le traitement d'erreur. **Cette hypothèse n'est pas reproduite par la sonde actuelle :** sous le workerd local fourni par Wrangler 4.0.0 verrouillé, la dérivation PBKDF2-HMAC-SHA256 à 310 000 itérations réussit et le vecteur synthétique est vérifié (`supported:true`, `verified:true`). Cette observation locale contredit le diagnostic rapporté, mais ne prouve pas encore le comportement du runtime Cloudflare distant ni celui du déploiement Pages exact. Il faut confronter le runtime et les logs réels avant de modifier le paramètre de production.
 
 ## 2. Option A — Render comme service de dérivation cryptographique
 
@@ -75,12 +75,12 @@ Le prototype dans `prototypes/auth-benchmark/cloudflare/` utilise `@phi-ag/argon
 - `src/core.js` reçoit l'instance Argon2 et contient la logique de routes et de benchmark ;
 - `src/worker.js` est le point d'entrée Cloudflare : il importe le WASM comme un `WebAssembly.Module` précompilé et l'instancie par `WebAssembly.instantiate(wasmModule)` ;
 - les tests Node vérifient les paramètres réellement encodés dans le hash PHC (Argon2id, version 1.3, mémoire, itérations et parallélisme), et les profils non autorisés ;
-- un test distinct lance l'entrée réelle avec `wrangler dev --local` et workerd, vérifie le chargement WASM et le routage sans calcul cryptographique lourd ;
+- un test distinct lance l'entrée réelle avec `wrangler dev --local` et workerd, vérifie le chargement WASM, les routes protégées, PBKDF2 100 000 et une sonde PBKDF2 310 000 avec vecteur déterministe ;
 - le dry-run Wrangler doit produire `dist/worker.js` et un unique fichier `dist/*-argon2.wasm` au nom haché référencé par le bundle.
 
 Le workflow utilise des dépendances verrouillées par `package-lock.json`, vérifie les appels WASM interdits et produit une archive autonome avec un manifeste `SHA256SUMS`. Le script PowerShell vérifie les empreintes et la configuration isolée avant toute commande de déploiement.
 
-Ces vérifications locales ne prouvent pas les quotas CPU/mémoire du compte Cloudflare réel, ni l'acceptation du Worker déployé. Un essai sur un Worker indépendant est nécessaire pour confirmer le runtime effectif, le CPU, la mémoire et PBKDF2 à 100 000 itérations. Aucun déploiement n'est autorisé par la seule présence de cette PR.
+Le test local a accepté PBKDF2 à 310 000 itérations, mais ne prouve pas les quotas CPU/mémoire du compte Cloudflare réel, ni l'acceptation du Worker déployé. Un essai sur un Worker indépendant reste nécessaire pour confirmer le runtime effectif, le CPU, la mémoire et les trois sondes PBKDF2/Argon2. Aucun déploiement n'est autorisé par la seule présence de cette PR.
 
 Contraintes à vérifier :
 - la limite CPU par invocation dépend du plan Cloudflare ; l'opérateur doit confirmer le plan et les limites applicables ;
@@ -94,9 +94,9 @@ L'opérateur doit suivre le runbook `docs/CLAUDE_CLOUDFLARE_AUTH_BENCHMARK_RUNBO
 
 ## 4. Option C — dépannage PBKDF2 à 100 000 itérations
 
-Cette option n'est pas une cible de sécurité durable.
+Cette option n'est pas une cible de sécurité durable et **ne doit pas être retenue sur la seule base du rapport initial** : la sonde workerd locale accepte 310 000 itérations.
 
-Si le runtime exact refuse réellement 310 000 itérations et si un dépannage immédiat est indispensable, 100 000 peut être testé comme paramètre compatible. Mais OWASP recommande actuellement 600 000 itérations pour PBKDF2-HMAC-SHA256. Passer à 100 000 réduit donc sensiblement le coût imposé à un attaquant qui obtiendrait les hashes.
+100 000 ne doit être envisagé que si le runtime Cloudflare distant exact refuse réellement 310 000 et si un dépannage immédiat est indispensable, après preuve par logs et décision du propriétaire. OWASP recommande actuellement 600 000 itérations pour PBKDF2-HMAC-SHA256. Passer à 100 000 réduit donc sensiblement le coût imposé à un attaquant qui obtiendrait les hashes.
 
 Toute mise en œuvre devrait aligner en une seule livraison :
 - vérification de connexion ;
@@ -118,7 +118,7 @@ Mesures compensatoires nécessaires : phrase de passe longue, pepper indépendan
 | Critère | Render + Argon2id | Workers + Argon2id/WASM | PBKDF2 100k |
 |---|---|---|---|
 | Niveau cryptographique cible | Élevé, paramètres mesurés | Élevé si paramètres OWASP mesurés | Réduit |
-| Compatibilité avec la limite Workers | Dérivation hors Workers | À mesurer dans Workers | Devrait respecter le plafond rapporté |
+| Compatibilité runtime | Dérivation hors Workers | 310k accepté en workerd local ; Cloudflare distant à confirmer | À envisager seulement si le runtime distant refuse 310k |
 | D1 | Peut rester sous contrôle Pages | Reste sous contrôle Pages | Mise à jour du compte requise |
 | Dépendance | Service Render toujours actif en production | Cloudflare seulement | Cloudflare seulement |
 | Complexité | Moyenne à élevée | Élevée | Faible à moyenne |
