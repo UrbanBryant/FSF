@@ -23,3 +23,7 @@ jobs:
         run: npm install --no-package-lock
       - name: Build and verify static site
         run: npm test
+      - name: Verify pinned Wrangler CLI
+        run: npx --yes wrangler@4.0.0 --version
+      - name: Test Pages Functions with local D1 and workerd
+        run: npm run test:pages-api
