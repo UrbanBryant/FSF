@@ -58,6 +58,11 @@ for (const locale of locales) for (const [key, slug] of Object.entries(pages)) {
   if (html.includes("257XXXXXXXX")) throw new Error("Placeholder phone number leaked into public build");
 }
 await access(path.join(root, "logo.png"));
+for (const asset of ["admin/index.html", "admin/admin.css", "admin/admin.js", "admin/hash-generator.html", "admin/hash-generator.js"]) await access(path.join(root, asset));
+const routes = JSON.parse(await readFile(path.join(root, "_routes.json"), "utf8"));
+for (const route of ["/admin", "/admin/*", "/api/auth/*", "/api/admin/*", "/api/gallery/*"]) if (!routes.include.includes(route)) throw new Error("Missing Pages Functions route: " + route);
+const headers = await readFile(path.join(root, "_headers"), "utf8");
+if (!headers.includes("img-src 'self' data: blob:")) throw new Error("Admin image preview requires blob: in img-src CSP");
 const redirect = await readFile(path.join(root, "_redirects"), "utf8");
 if (!redirect.includes("/ /fr/ 302")) throw new Error("Missing French default redirect");
 try {
@@ -66,4 +71,4 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-console.log("Build verification passed: 21 pages, localized homepage FSF logo below title, invariant MISSÃO BURUNDI name, responsive layout, accessibility, internal navigation, locale metadata, official institution name, contact locations, redirects, and no public admin page.");
+console.log("Build verification passed: 21 localized public pages, homepage logo, responsive layout, accessibility, internal navigation, locale metadata, admin assets, Pages Functions routes, CSP preview support, and no top-level admin.html.");
