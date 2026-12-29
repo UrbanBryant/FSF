@@ -75,9 +75,12 @@ Ne pas envoyer de requête de connexion au site public FSF.
 
 Exécuter une requête à la fois, avec le token dédié, sur les chemins :
 
-1. `POST /benchmark/pbkdf2-100k` — contrôle de compatibilité PBKDF2 100 000.
-2. `POST /benchmark/argon2id?profile=owasp-46m` — Argon2id 47 104 KiB, 1 itération, parallélisme 1.
-3. `POST /benchmark/argon2id?profile=owasp-19m` — Argon2id 19 456 KiB, 2 itérations, parallélisme 1.
+1. `POST /benchmark/pbkdf2-310k-compat` — sonde synthétique du paramètre PBKDF2 310 000 actuellement utilisé par l'API Pages de la PR #15. Relever explicitement `supported`, `verified` et `error_name`.
+2. `POST /benchmark/pbkdf2-100k` — contrôle PBKDF2 100 000.
+3. `POST /benchmark/argon2id?profile=owasp-46m` — Argon2id 47 104 KiB, 1 itération, parallélisme 1.
+4. `POST /benchmark/argon2id?profile=owasp-19m` — Argon2id 19 456 KiB, 2 itérations, parallélisme 1.
+
+La sonde 310 000 utilise uniquement le mot de passe synthétique du prototype et un vecteur déterministe. Elle ne lit ni ne modifie les identifiants, sels ou hashes de D1. Si le runtime refuse ce nombre d'itérations, ne pas tenter de contourner la limite ; transmettre le résultat au propriétaire avant toute modification de l'API Pages.
 
 Chaque requête utilise uniquement une valeur synthétique fixe codée dans le prototype et jamais un mot de passe du site. Le service calcule un hash, vérifie le mot de passe synthétique contre ce hash et renvoie les mesures ; il ne retourne aucun hash.
 
