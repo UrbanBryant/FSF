@@ -7,6 +7,7 @@
 - `owasp-46m` : 47 104 KiB, 1 itération, parallélisme 1.
 - `owasp-19m` : 19 456 KiB, 2 itérations, parallélisme 1.
 - `pbkdf2-100k` : PBKDF2-HMAC-SHA256 à 100 000 itérations, avec vecteur synthétique déterministe.
+- `pbkdf2-310k-compat` : sonde synthétique à 310 000 itérations, identiques au paramètre actuellement utilisé par l'API Pages de la PR #15. Elle indique explicitement si le runtime accepte ce niveau ; elle ne touche à aucun compte ni hash réel.
 
 ## Architecture et WASM
 
@@ -74,6 +75,7 @@ La configuration est limitée à `workers.dev`, sans route personnalisée, domai
 
 - `GET /healthz` : état du service, sans authentification.
 - `POST /benchmark/pbkdf2-100k` : nécessite `Authorization: Bearer …`.
+- `POST /benchmark/pbkdf2-310k-compat` : sonde de compatibilité isolée du paramètre PBKDF2 310 000 ; renvoie `supported`, `verified` et, en cas de refus du runtime, le nom générique de l'erreur.
 - `POST /benchmark/argon2id?profile=owasp-46m` : nécessite le token.
 - `POST /benchmark/argon2id?profile=owasp-19m` : nécessite le token.
 
