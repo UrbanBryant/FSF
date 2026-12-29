@@ -52,13 +52,21 @@ Le workflow vérifie le manifeste après création et après extraction de l'arc
 
 ## Déploiement local — uniquement après autorisation explicite
 
-Après extraction de l'archive dans un dossier, ouvrir PowerShell dans `handoff` et exécuter :
+Après extraction de l'archive dans un dossier, ouvrir PowerShell dans `handoff` et exécuter d'abord le contrôle sans déploiement :
 
 ```powershell
 .\DEPLOY.ps1
 ```
 
-Le script vérifie les empreintes, confirme la présence d'un unique module WASM haché, installe les dépendances verrouillées avec `npm ci`, vérifie Wrangler 4.0.0, puis déploie avec `wrangler.handoff.toml`.
+Cette commande vérifie les huit empreintes, confirme la présence d'un unique module WASM haché, installe les dépendances verrouillées avec `npm ci` et vérifie Wrangler 4.0.0. **Elle ne déploie rien.**
+
+Le déploiement est une action distincte, uniquement après autorisation explicite du propriétaire :
+
+```powershell
+.\DEPLOY.ps1 -Deploy
+```
+
+Le script demande ensuite de saisir exactement `DEPLOY ISOLATED WORKER` avant d'exécuter Wrangler. Le fichier d'entrée vérifié et déployé est `dist/worker.js`, conformément à `wrangler.handoff.toml`.
 
 La configuration est limitée à `workers.dev`, sans route personnalisée, domaine, binding ou accès Pages/D1. Le secret `AUTH_BENCH_TOKEN` n'est pas inclus dans l'archive ; sa création est une étape séparée qui nécessite une autorisation explicite.
 
