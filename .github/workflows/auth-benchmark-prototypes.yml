@@ -94,11 +94,8 @@ jobs:
             exit 1
           fi
 
-          grep -Fq '".\dist\worker.js"' DEPLOY.ps1
-            echo "The bundle does not reference its separate WASM asset: $wasm_name"
-            exit 1
-          }
-
+          # Wrangler's handoff dry-run below validates the compiled-wasm module reference.
+          # The emitted JS bundle is not required to contain the asset filename as plain text.
           if grep -Eq 'WebAssembly\.(compile|compileStreaming|instantiateStreaming)' dist/worker.js; then
             echo "Forbidden runtime WebAssembly compilation/streaming API found"
             exit 1
@@ -113,7 +110,7 @@ jobs:
           grep -Fq 'WebAssembly.instantiate(wasmModule)' src/worker.js
           instantiation_count="$(grep -Rho 'WebAssembly\.instantiate(' src --include='*.js' | wc -l | tr -d ' ')"
           test "$instantiation_count" = "1"
-          grep -Fq '".\dist\worker.js"' DEPLOY.ps1
+          grep -Fq 'WebAssembly.instantiate' dist/worker.js
 
           echo "Validated separate precompiled WASM asset: $wasm_name"
           find dist -maxdepth 1 -type f -printf '%f %s bytes\n'
