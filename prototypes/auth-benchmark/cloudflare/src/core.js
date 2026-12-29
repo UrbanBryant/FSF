@@ -155,6 +155,45 @@ async function runPbkdf2Baseline() {
   };
 }
 
+async function runPbkdf2ProductionCompatibilityProbe() {
+  const iterations = 310_000;
+  const salt = decodeBase64Url(PBKDF2_SALT_B64URL);
+  const expected = decodeBase64Url("fXpZqxC3dast94lAJPnM-kNoIHdDtB6h3TTDmRMRtR0");
+  const start = performance.now();
+  try {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(TEST_PASSWORD),
+      "PBKDF2",
+      false,
+      ["deriveBits"]
+    );
+    const derived = new Uint8Array(await crypto.subtle.deriveBits({
+      name: "PBKDF2",
+      hash: "SHA-256",
+      salt,
+      iterations
+    }, key, 256));
+    return {
+      algorithm: "PBKDF2-HMAC-SHA256",
+      iterations,
+      supported: true,
+      elapsed_ms: Number((performance.now() - start).toFixed(3)),
+      verified: safeEqual(derived, expected),
+      error_name: null
+    };
+  } catch (error) {
+    return {
+      algorithm: "PBKDF2-HMAC-SHA256",
+      iterations,
+      supported: false,
+      elapsed_ms: Number((performance.now() - start).toFixed(3)),
+      verified: false,
+      error_name: error instanceof Error ? error.name : "UnknownError"
+    };
+  }
+}
+
 export function createWorker(argon2) {
   let benchmarkInFlight = false;
 
@@ -171,6 +210,7 @@ export function createWorker(argon2) {
       if (!authorized(request, env)) return json({ error: "unauthorized" }, 401);
 
       const isPbkdf2 = url.pathname === "/benchmark/pbkdf2-100k" && url.search === "";
+      const isPbkdf2Compatibility = url.pathname === "/benchmark/pbkdf2-310k-compat" && url.search === "";
       const profileName = url.searchParams.get("profile");
       const isArgon =
         url.pathname === "/benchmark/argon2id" &&
@@ -178,14 +218,17 @@ export function createWorker(argon2) {
         [...url.searchParams.keys()].every(key => key === "profile") &&
         Object.hasOwn(ARGON_PROFILES, profileName);
 
-      if (!isPbkdf2 && !isArgon) return json({ error: "benchmark_not_found" }, 404);
+      if (!isPbkdf2 && !isPbkdf2Compatibility && !isArgon) return json({ error: "benchmark_not_found" }, 404);
       if (benchmarkInFlight) return json({ error: "benchmark_already_running" }, 429);
 
       benchmarkInFlight = true;
       try {
         const result = isPbkdf2
           ? await runPbkdf2Baseline()
-          : runArgon2(argon2, profileName);
+          : isPbkdf2Compatibility
+            ? await runPbkdf2ProductionCompatibilityProbe()
+            : runArgon2(argon2, profileName);
+        if (isPbkdf2Compatibility) return json(result);
         if (!result.verified) return json({ error: "synthetic_verification_failed" }, 500);
         return json(result);
       } catch (error) {
