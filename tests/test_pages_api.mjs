@@ -38,6 +38,7 @@ function wrangler(args, timeout = 120_000) {
 async function jsonRequest(route, options = {}) {
   return fetch(baseUrl + route, {
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
     ...options
   });
 }
@@ -68,15 +69,18 @@ try {
   varsCreated = true;
 
   // Both migrations run only against Wrangler's local D1 emulator.
-  wrangler(["d1", "execute", databaseName, "--local", "--file", "migrations/0001_initial.sql"]);
-  wrangler(["d1", "execute", databaseName, "--local", "--file", "migrations/0002_add_photo_admin.sql"]);
+  wrangler(["d1", "execute", databaseName, "--local", "--yes", "--file", "migrations/0001_initial.sql"]);
+  console.log("Applied migration 0001 to local D1.");
+  wrangler(["d1", "execute", databaseName, "--local", "--yes", "--file", "migrations/0002_add_photo_admin.sql"]);
+  console.log("Applied migration 0002 to local D1.");
 
   const record = await createPasswordRecord(password);
   const seedSql =
     "INSERT INTO admin_users " +
     "(id, email, role, password_salt, password_hash, password_iterations, active) VALUES (" +
     "'" + adminId + "', '" + email + "', 'developer', '" + record.salt + "', '" + record.hash + "', " + record.iterations + ", 1)";
-  wrangler(["d1", "execute", databaseName, "--local", "--command", seedSql]);
+  wrangler(["d1", "execute", databaseName, "--local", "--yes", "--command", seedSql]);
+  console.log("Seeded one synthetic developer account in local D1.");
 
   child = spawn("npx", [
     "--yes", "wrangler@4.0.0",
@@ -98,6 +102,7 @@ try {
   child.stdout.on("data", chunk => { output = (output + chunk).slice(-12000); });
   child.stderr.on("data", chunk => { output = (output + chunk).slice(-12000); });
 
+  console.log("Started local Pages Functions runtime; waiting for /api/auth/status.");
   let ready = false;
   const deadline = Date.now() + 75_000;
   while (Date.now() < deadline) {
