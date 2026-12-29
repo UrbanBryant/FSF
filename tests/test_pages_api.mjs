@@ -94,7 +94,8 @@ try {
   ], {
     cwd: root,
     env: { ...process.env, NO_COLOR: "1", WRANGLER_SEND_METRICS: "false" },
-    stdio: ["ignore", "pipe", "pipe"]
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: process.platform !== "win32"
   });
 
   child.on("error", error => {
@@ -224,12 +225,26 @@ try {
   console.log("Pages API integration passed under local workerd: D1 binding, login, same-origin CSRF guard, secure session cookie, admin session, photo API, gallery API, password change/session revocation, re-login and logout.");
 } finally {
   if (child && child.exitCode === null) {
-    child.kill("SIGTERM");
+    const signalProcessGroup = signal => {
+      try {
+        if (process.platform !== "win32" && child.pid) process.kill(-child.pid, signal);
+        else child.kill(signal);
+      } catch {
+        // The process may have exited between the status check and signal.
+      }
+    };
+    signalProcessGroup("SIGTERM");
     await Promise.race([
       new Promise(resolve => child.once("exit", resolve)),
       delay(5_000)
     ]);
-    if (child.exitCode === null) child.kill("SIGKILL");
+    if (child.exitCode === null) {
+      signalProcessGroup("SIGKILL");
+      await Promise.race([
+        new Promise(resolve => child.once("exit", resolve)),
+        delay(1_000)
+      ]);
+    }
   }
   if (varsCreated) await rm(devVarsPath, { force: true });
   if (configCreated) await rm(wranglerConfigPath, { force: true });
