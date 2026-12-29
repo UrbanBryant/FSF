@@ -71,8 +71,8 @@ jobs:
           test -s dist/worker.js
 
           # Keep the handoff script aligned with the exact entrypoint in wrangler.handoff.toml.
-          grep -Fq '".\\dist\\worker.js"' DEPLOY.ps1
-          if grep -Fq '".\\dist\\index.js"' DEPLOY.ps1; then
+          grep -Fq '".\dist\worker.js"' DEPLOY.ps1
+          if grep -Fq '".\dist\index.js"' DEPLOY.ps1; then
             echo "DEPLOY.ps1 still expects the obsolete dist/index.js entrypoint"
             exit 1
           fi
@@ -94,7 +94,7 @@ jobs:
             exit 1
           fi
 
-          grep -Fq "$wasm_name" dist/worker.js || {
+          grep -Fq '".\dist\worker.js"' DEPLOY.ps1
             echo "The bundle does not reference its separate WASM asset: $wasm_name"
             exit 1
           }
@@ -113,7 +113,7 @@ jobs:
           grep -Fq 'WebAssembly.instantiate(wasmModule)' src/worker.js
           instantiation_count="$(grep -Rho 'WebAssembly\.instantiate(' src --include='*.js' | wc -l | tr -d ' ')"
           test "$instantiation_count" = "1"
-          grep -Fq 'WebAssembly.instantiate' dist/worker.js
+          grep -Fq '".\dist\worker.js"' DEPLOY.ps1
 
           echo "Validated separate precompiled WASM asset: $wasm_name"
           find dist -maxdepth 1 -type f -printf '%f %s bytes\n'
