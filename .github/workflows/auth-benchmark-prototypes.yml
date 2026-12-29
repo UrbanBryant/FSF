@@ -1,0 +1,170 @@
+name: Authentication benchmark prototypes
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/AUTHENTICATION_ARCHITECTURE_PROPOSAL.md"
+      - "docs/CLAUDE_CLOUDFLARE_AUTH_BENCHMARK_RUNBOOK.md"
+      - "prototypes/auth-benchmark/**"
+      - ".github/workflows/auth-benchmark-prototypes.yml"
+  push:
+    branches: [feat/fsf-authentication-benchmarks]
+    paths:
+      - "docs/AUTHENTICATION_ARCHITECTURE_PROPOSAL.md"
+      - "docs/CLAUDE_CLOUDFLARE_AUTH_BENCHMARK_RUNBOOK.md"
+      - "prototypes/auth-benchmark/**"
+      - ".github/workflows/auth-benchmark-prototypes.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+      - name: Restore pinned Render dependency lockfile
+        working-directory: prototypes/auth-benchmark/render
+        run: gzip -dc package-lock.json.gz > package-lock.json
+      - name: Install exact locked Render dependencies
+        working-directory: prototypes/auth-benchmark/render
+        run: npm ci --no-audit --no-fund
+      - name: Test Render Argon2id profiles and profile allowlist
+        working-directory: prototypes/auth-benchmark/render
+        run: npm test
+
+  cloudflare-benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+      - name: Restore pinned Cloudflare dependency lockfile
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: gzip -dc package-lock.json.gz > package-lock.json
+      - name: Install exact locked Cloudflare dependencies
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: npm ci --no-audit --no-fund
+      - name: Test core routes and actual Argon2id PHC parameters under Node
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: npm test
+      - name: Test real Worker entrypoint with local workerd
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: npm run test:entrypoint
+      - name: Bundle Worker without deploying
+        working-directory: prototypes/auth-benchmark/cloudflare
+        run: npm run dry-run -- --outdir=dist
+      - name: Verify precompiled WASM module and Worker bundle
+        working-directory: prototypes/auth-benchmark/cloudflare
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/worker.js
+
+          # Keep the handoff script aligned with the exact entrypoint in wrangler.handoff.toml.
+          grep -Fq '".\dist\worker.js"' DEPLOY.ps1
+          if grep -Fq '".\dist\index.js"' DEPLOY.ps1; then
+            echo "DEPLOY.ps1 still expects the obsolete dist/index.js entrypoint"
+            exit 1
+          fi
+          grep -Fq '[switch]$Deploy' DEPLOY.ps1
+          grep -Fq 'DEPLOY ISOLATED WORKER' DEPLOY.ps1
+
+          mapfile -t wasm_files < <(find dist -maxdepth 1 -type f -name '*-argon2.wasm' -size +0c -print)
+          if [[ "${#wasm_files[@]}" -ne 1 ]]; then
+            echo "Expected exactly one non-empty hashed *-argon2.wasm file; found ${#wasm_files[@]}"
+            find dist -maxdepth 1 -type f -printf '%f %s bytes\n'
+            exit 1
+          fi
+
+          wasm_file="${wasm_files[0]}"
+          wasm_name="$(basename "$wasm_file")"
+          wasm_magic="$(od -An -tx1 -N4 "$wasm_file" | tr -d ' \n')"
+          if [[ "$wasm_magic" != "0061736d" ]]; then
+            echo "The WASM asset has an invalid WebAssembly magic header"
+            exit 1
+          fi
+
+          # Wrangler's handoff dry-run below validates the compiled-wasm module reference.
+          # The emitted JS bundle is not required to contain the asset filename as plain text.
+          if grep -Eq 'WebAssembly\.(compile|compileStreaming|instantiateStreaming)' dist/worker.js; then
+            echo "Forbidden runtime WebAssembly compilation/streaming API found"
+            exit 1
+          fi
+
+          if grep -Eq 'WebAssembly\.instantiate\([^)]*(ArrayBuffer|Uint8Array|\.buffer)' dist/worker.js; then
+            echo "WASM instantiation from a raw byte buffer was found"
+            exit 1
+          fi
+
+          grep -Fq 'import wasmModule from "@phi-ag/argon2/argon2.wasm"' src/worker.js
+          grep -Fq 'WebAssembly.instantiate(wasmModule)' src/worker.js
+          instantiation_count="$(grep -Rho 'WebAssembly\.instantiate(' src --include='*.js' | wc -l | tr -d ' ')"
+          test "$instantiation_count" = "1"
+          grep -Fq 'WebAssembly.instantiate' dist/worker.js
+
+          echo "Validated separate precompiled WASM asset: $wasm_name"
+          find dist -maxdepth 1 -type f -printf '%f %s bytes\n'
+
+      - name: Build verified Cloudflare handoff archive and SHA256SUMS
+        working-directory: prototypes/auth-benchmark/cloudflare
+        shell: bash
+        run: |
+          set -euo pipefail
+          wasm_file="$(find dist -maxdepth 1 -type f -name '*-argon2.wasm' -size +0c -print)"
+          test -n "$wasm_file"
+          wasm_name="$(basename "$wasm_file")"
+
+          rm -rf handoff verify-handoff fsf-auth-cloudflare-worker-handoff.zip fsf-auth-cloudflare-worker-handoff.zip.sha256
+          mkdir -p handoff/dist
+          cp dist/worker.js "$wasm_file" handoff/dist/
+          cp package.json package-lock.json wrangler.toml wrangler.handoff.toml DEPLOY.ps1 README.md handoff/
+
+          # Validate the exact prebuilt handoff configuration locally; this is a dry-run only.
+          handoff_dry_run_log="$(npm exec --offline -- wrangler deploy --dry-run --config handoff/wrangler.handoff.toml 2>&1)"
+          printf '%s\n' "$handoff_dry_run_log"
+          grep -Fq "$wasm_name" <<< "$handoff_dry_run_log"
+          grep -Fq "compiled-wasm" <<< "$handoff_dry_run_log"
+          grep -Fq "Total (1 module)" <<< "$handoff_dry_run_log"
+          grep -Fq "No bindings found." <<< "$handoff_dry_run_log"
+          rm -rf handoff/.wrangler
+
+          (
+            cd handoff
+            sha256sum dist/worker.js "dist/$wasm_name" package.json package-lock.json wrangler.toml wrangler.handoff.toml DEPLOY.ps1 README.md > SHA256SUMS
+            sha256sum -c SHA256SUMS
+          )
+
+          # Execute the handoff verifier in verify-only mode. This must not deploy.
+          (
+            cd handoff
+            pwsh -NoProfile -File ./DEPLOY.ps1
+          )
+          rm -rf handoff/node_modules
+
+          zip -X -qr fsf-auth-cloudflare-worker-handoff.zip handoff
+          mkdir verify-handoff
+          unzip -q fsf-auth-cloudflare-worker-handoff.zip -d verify-handoff
+          (cd verify-handoff/handoff && sha256sum -c SHA256SUMS)
+          sha256sum fsf-auth-cloudflare-worker-handoff.zip > fsf-auth-cloudflare-worker-handoff.zip.sha256
+          cat fsf-auth-cloudflare-worker-handoff.zip.sha256
+          unzip -l fsf-auth-cloudflare-worker-handoff.zip
+
+      - name: Upload complete Cloudflare handoff archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: fsf-auth-cloudflare-worker-handoff
+          path: |
+            prototypes/auth-benchmark/cloudflare/fsf-auth-cloudflare-worker-handoff.zip
+            prototypes/auth-benchmark/cloudflare/fsf-auth-cloudflare-worker-handoff.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
