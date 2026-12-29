@@ -63,6 +63,20 @@ test("PBKDF2 100k test vector verifies under Node (not a Workers compatibility p
   assert.equal(result.verified, true);
 });
 
+test("PBKDF2 310k synthetic compatibility vector verifies under Node", async () => {
+  const response = await worker.fetch(new Request(`${base}/benchmark/pbkdf2-310k-compat`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}` }
+  }), env);
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.algorithm, "PBKDF2-HMAC-SHA256");
+  assert.equal(result.iterations, 310_000);
+  assert.equal(result.supported, true);
+  assert.equal(result.verified, true);
+  assert.equal(result.error_name, null);
+});
+
 const expectedProfiles = {
   "owasp-46m": { memory_kib: 47_104, iterations: 1, parallelism: 1 },
   "owasp-19m": { memory_kib: 19_456, iterations: 2, parallelism: 1 }
