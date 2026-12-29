@@ -31,13 +31,13 @@ L'artefact comporte `fsf-auth-cloudflare-worker-handoff.zip` et son fichier comp
 
 Le ZIP contient le dossier `handoff/` avec `dist/worker.js`, le module séparé au nom haché exact `dist/*-argon2.wasm`, `package.json`, `package-lock.json`, `wrangler.toml`, `wrangler.handoff.toml`, `DEPLOY.ps1`, `README.md` et `SHA256SUMS`. Après extraction, ouvrir PowerShell dans le sous-dossier `handoff`. Ne renommer aucun fichier.
 
-Le script `DEPLOY.ps1` vérifie le manifeste SHA-256, la présence d'un unique module WASM haché, la configuration isolée, puis installe les dépendances verrouillées. Il ne faut pas utiliser d'ancien artefact ou reconstruire les fichiers à la main.
+Le script `DEPLOY.ps1` vérifie le manifeste SHA-256 (huit fichiers), la présence d'un unique module WASM haché, la configuration isolée et la version verrouillée de Wrangler. **Sans paramètre, il s'arrête après vérification et ne déploie rien.** Il ne faut pas utiliser d'ancien artefact ou reconstruire les fichiers à la main. Le point d'entrée attendu est `dist/worker.js` (pas `dist/index.js`).
 
 Si l'artefact n'apparaît pas, est incomplet ou si une empreinte ne correspond pas, ne pas improviser un Worker. Arrêter et transmettre le message d'erreur au propriétaire.
 
 ## 2. Créer un Worker indépendant
 
-Le déploiement n'est permis qu'après une instruction explicite du propriétaire, distincte de la correction de la PR. Utiliser uniquement `wrangler.handoff.toml` dans l'archive ; il pointe vers `dist/worker.js`, désactive le bundling et recherche les modules additionnels déjà compilés. Ne pas réutiliser le `wrangler.toml` de développement.
+Le déploiement n'est permis qu'après une instruction explicite du propriétaire, distincte de la correction de la PR. Après validation des empreintes, le propriétaire peut lancer `.\DEPLOY.ps1 -Deploy` ; le script demande alors la confirmation textuelle exacte `DEPLOY ISOLATED WORKER`. Sans cette option et cette confirmation, aucun déploiement ne doit avoir lieu. Utiliser uniquement `wrangler.handoff.toml` dans l'archive ; il pointe vers `dist/worker.js`, désactive le bundling et recherche les modules additionnels déjà compilés. Ne pas réutiliser le `wrangler.toml` de développement.
 
 Nom : `fsf-auth-argon2-benchmark`.
 
