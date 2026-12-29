@@ -26,4 +26,5 @@ jobs:
       - name: Verify pinned Wrangler CLI
         run: npx --yes wrangler@4.0.0 --version
       - name: Test Pages Functions with local D1 and workerd
+        timeout-minutes: 5
         run: npm run test:pages-api
