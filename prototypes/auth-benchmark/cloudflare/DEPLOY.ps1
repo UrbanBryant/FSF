@@ -1,21 +1,21 @@
-$ErrorActionPreference = "Stop"
-
 param(
   [switch]$Deploy
 )
+
+$ErrorActionPreference = "Stop"
 
 function Stop-WithError([string]$Message) {
   throw $Message
 }
 
 $requiredFiles = @(
-  ".\\dist\\worker.js",
-  ".\\package.json",
-  ".\\package-lock.json",
-  ".\\wrangler.toml",
-  ".\\wrangler.handoff.toml",
-  ".\\README.md",
-  ".\\SHA256SUMS"
+  ".\dist\worker.js",
+  ".\package.json",
+  ".\package-lock.json",
+  ".\wrangler.toml",
+  ".\wrangler.handoff.toml",
+  ".\README.md",
+  ".\SHA256SUMS"
 )
 
 foreach ($file in $requiredFiles) {
@@ -24,26 +24,26 @@ foreach ($file in $requiredFiles) {
   }
 }
 
-$wasmFiles = @(Get-ChildItem -LiteralPath ".\\dist" -File -Filter "*-argon2.wasm" |
+$wasmFiles = @(Get-ChildItem -LiteralPath ".\dist" -File -Filter "*-argon2.wasm" |
   Where-Object { $_.Length -gt 0 })
 if ($wasmFiles.Count -ne 1) {
   Stop-WithError "Expected exactly one non-empty dist/*-argon2.wasm module; found $($wasmFiles.Count)."
 }
 
-$manifestLines = Get-Content -LiteralPath ".\\SHA256SUMS"
+$manifestLines = Get-Content -LiteralPath ".\SHA256SUMS"
 if (-not $manifestLines -or $manifestLines.Count -ne 8) {
   Stop-WithError "SHA256SUMS must contain exactly eight required file entries."
 }
 
 $verifiedPaths = @{}
 foreach ($line in $manifestLines) {
-  if ($line -notmatch '^([A-Fa-f0-9]{64})\\s+\\*?(.+)$') {
+  if ($line -notmatch '^([A-Fa-f0-9]{64})\s+\*?(.+)$') {
     Stop-WithError "Invalid SHA256SUMS line."
   }
 
   $expectedHash = $Matches[1].ToLowerInvariant()
   $relativePath = $Matches[2].Trim()
-  if ([IO.Path]::IsPathRooted($relativePath) -or $relativePath -match '(^|[\\\\/])\\.\\.([\\\\/]|$)') {
+  if ([IO.Path]::IsPathRooted($relativePath) -or $relativePath -match '(^|[\\/])\.\.([\\/]|$)') {
     Stop-WithError "Unsafe path in SHA256SUMS."
   }
 
@@ -56,7 +56,7 @@ foreach ($line in $manifestLines) {
   if ($actualHash -ne $expectedHash) {
     Stop-WithError "SHA-256 mismatch: $relativePath"
   }
-  $verifiedPaths[$relativePath.Replace('\\', '/')] = $true
+  $verifiedPaths[$relativePath.Replace('\', '/')] = $true
 }
 
 $requiredManifestPaths = @(
@@ -75,14 +75,14 @@ foreach ($relativePath in $requiredManifestPaths) {
   }
 }
 
-$handoffConfig = Get-Content -LiteralPath ".\\wrangler.handoff.toml" -Raw
-if ($handoffConfig -notmatch '(?m)^main\\s*=\\s*"dist/worker\\.js"\\s*$' -or
-    $handoffConfig -notmatch '(?m)^no_bundle\\s*=\\s*true\\s*$' -or
-    $handoffConfig -notmatch '(?m)^find_additional_modules\\s*=\\s*true\\s*$' -or
-    $handoffConfig -notmatch '(?m)^workers_dev\\s*=\\s*true\\s*$') {
+$handoffConfig = Get-Content -LiteralPath ".\wrangler.handoff.toml" -Raw
+if ($handoffConfig -notmatch '(?m)^main\s*=\s*"dist/worker\.js"\s*$' -or
+    $handoffConfig -notmatch '(?m)^no_bundle\s*=\s*true\s*$' -or
+    $handoffConfig -notmatch '(?m)^find_additional_modules\s*=\s*true\s*$' -or
+    $handoffConfig -notmatch '(?m)^workers_dev\s*=\s*true\s*$') {
   Stop-WithError "The handoff Wrangler config is not the expected isolated prebuilt configuration."
 }
-if ($handoffConfig -match '(?im)^\\s*(routes|route|workers_dev\\s*=\\s*false|d1_databases|kv_namespaces|r2_buckets|services)\\s*=') {
+if ($handoffConfig -match '(?im)^\s*(routes|route|workers_dev\s*=\s*false|d1_databases|kv_namespaces|r2_buckets|services)\s*=') {
   Stop-WithError "The handoff config contains an unexpected route or binding."
 }
 
@@ -96,7 +96,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $versionOutput = & npm exec --offline -- wrangler --version
-if ($LASTEXITCODE -ne 0 -or ($versionOutput -join " ") -notmatch '(?<!\\d)4\\.0\\.0(?!\\d)') {
+if ($LASTEXITCODE -ne 0 -or ($versionOutput -join " ") -notmatch '(?<!\d)4\.0\.0(?!\d)') {
   Stop-WithError "The local handoff does not contain the expected pinned Wrangler 4.0.0."
 }
 
@@ -113,7 +113,7 @@ if ($confirmation -cne "DEPLOY ISOLATED WORKER") {
 
 Write-Host "Deploying only the isolated workers.dev benchmark Worker."
 Write-Host "This command does not create AUTH_BENCH_TOKEN or modify Pages/D1."
-& npm exec --offline -- wrangler deploy --config .\\wrangler.handoff.toml
+& npm exec --offline -- wrangler deploy --config .\wrangler.handoff.toml
 if ($LASTEXITCODE -ne 0) {
   Stop-WithError "Wrangler deployment failed."
 }
