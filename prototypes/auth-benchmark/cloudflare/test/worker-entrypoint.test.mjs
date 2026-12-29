@@ -89,6 +89,24 @@ test("Wrangler local workerd loads the real worker entrypoint and precompiled WA
     assert.equal(pbkdf2Result.iterations, 100_000);
     assert.equal(pbkdf2Result.verified, true);
 
+    const pbkdf2Compatibility = await fetch(`${baseUrl}/benchmark/pbkdf2-310k-compat`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` }
+    });
+    assert.equal(pbkdf2Compatibility.status, 200);
+    const compatibilityResult = await pbkdf2Compatibility.json();
+    assert.equal(compatibilityResult.algorithm, "PBKDF2-HMAC-SHA256");
+    assert.equal(compatibilityResult.iterations, 310_000);
+    assert.equal(typeof compatibilityResult.supported, "boolean");
+    if (compatibilityResult.supported) {
+      assert.equal(compatibilityResult.verified, true);
+      assert.equal(compatibilityResult.error_name, null);
+    } else {
+      assert.equal(compatibilityResult.verified, false);
+      assert.ok(compatibilityResult.error_name);
+    }
+    console.log(`PBKDF2 310k workerd compatibility: supported=${compatibilityResult.supported}, error=${compatibilityResult.error_name}`);
+
     for (const profile of ["constructor", "toString", "__proto__", "valueOf"]) {
       const response = await fetch(`${baseUrl}/benchmark/argon2id?profile=${encodeURIComponent(profile)}`, {
         method: "POST",
