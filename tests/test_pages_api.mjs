@@ -15,6 +15,7 @@ const newPassword = "FSF-Local-Developer-Password-2027!";
 const email = "developer@example.test";
 const adminId = "local-test-developer";
 const databaseName = "fsf-api-integration-test";
+const databaseId = "00000000-0000-0000-0000-000000000000";
 const port = 18788;
 const baseUrl = "http://127.0.0.1:" + port;
 
@@ -47,12 +48,6 @@ const config = [
   'name = "fsf-pages-api-integration-test"',
   'compatibility_date = "2026-12-29"',
   'pages_build_output_dir = "./dist"',
-  "",
-  "[[d1_databases]]",
-  'binding = "DB"',
-  'database_name = "' + databaseName + '"',
-  'database_id = "00000000-0000-0000-0000-000000000000"',
-  'preview_database_id = "DB"',
   ""
 ].join("\n");
 
@@ -70,9 +65,9 @@ try {
 
   // Both migrations run only against Wrangler's local D1 emulator.
   console.log("Applying migration 0001 to local D1.");
-  wrangler(["d1", "execute", "DB", "--local", "--yes", "--file", "migrations/0001_initial.sql"]);
+  wrangler(["d1", "execute", databaseId, "--local", "--yes", "--file", "migrations/0001_initial.sql"]);
   console.log("Applied migration 0001 to local D1.");
-  wrangler(["d1", "execute", "DB", "--local", "--yes", "--file", "migrations/0002_add_photo_admin.sql"]);
+  wrangler(["d1", "execute", databaseId, "--local", "--yes", "--file", "migrations/0002_add_photo_admin.sql"]);
   console.log("Applied migration 0002 to local D1.");
 
   const record = await createPasswordRecord(password);
@@ -80,12 +75,13 @@ try {
     "INSERT INTO admin_users " +
     "(id, email, role, password_salt, password_hash, password_iterations, active) VALUES (" +
     "'" + adminId + "', '" + email + "', 'developer', '" + record.salt + "', '" + record.hash + "', " + record.iterations + ", 1)";
-  wrangler(["d1", "execute", "DB", "--local", "--yes", "--command", seedSql]);
+  wrangler(["d1", "execute", databaseId, "--local", "--yes", "--command", seedSql]);
   console.log("Seeded one synthetic developer account in local D1.");
 
   child = spawn("npx", [
     "--yes", "wrangler@4.0.0",
     "pages", "dev",
+    "--d1", "DB=" + databaseId,
     "--ip", "127.0.0.1",
     "--port", String(port)
   ], {
