@@ -70,6 +70,15 @@ jobs:
           set -euo pipefail
           test -s dist/worker.js
 
+          # Keep the handoff script aligned with the exact entrypoint in wrangler.handoff.toml.
+          grep -Fq '".\\dist\\worker.js"' DEPLOY.ps1
+          if grep -Fq '".\\dist\\index.js"' DEPLOY.ps1; then
+            echo "DEPLOY.ps1 still expects the obsolete dist/index.js entrypoint"
+            exit 1
+          fi
+          grep -Fq '[switch]$Deploy' DEPLOY.ps1
+          grep -Fq 'DEPLOY ISOLATED WORKER' DEPLOY.ps1
+
           mapfile -t wasm_files < <(find dist -maxdepth 1 -type f -name '*-argon2.wasm' -size +0c -print)
           if [[ "${#wasm_files[@]}" -ne 1 ]]; then
             echo "Expected exactly one non-empty hashed *-argon2.wasm file; found ${#wasm_files[@]}"
@@ -137,6 +146,13 @@ jobs:
             sha256sum dist/worker.js "dist/$wasm_name" package.json package-lock.json wrangler.toml wrangler.handoff.toml DEPLOY.ps1 README.md > SHA256SUMS
             sha256sum -c SHA256SUMS
           )
+
+          # Execute the handoff verifier in verify-only mode. This must not deploy.
+          (
+            cd handoff
+            pwsh -NoProfile -File ./DEPLOY.ps1
+          )
+          rm -rf handoff/node_modules
 
           zip -X -qr fsf-auth-cloudflare-worker-handoff.zip handoff
           mkdir verify-handoff
