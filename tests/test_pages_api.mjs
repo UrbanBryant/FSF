@@ -14,7 +14,6 @@ const password = "FSF-Local-Developer-Password-2026!";
 const newPassword = "FSF-Local-Developer-Password-2027!";
 const email = "developer@example.test";
 const adminId = "local-test-developer";
-const databaseName = "fsf-api-integration-test";
 const databaseId = "00000000-0000-0000-0000-000000000000";
 const port = 18788;
 const baseUrl = "http://127.0.0.1:" + port;
