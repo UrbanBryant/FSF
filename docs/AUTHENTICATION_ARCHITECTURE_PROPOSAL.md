@@ -10,7 +10,7 @@ Aucune modification de la base D1, des secrets, des paramètres Cloudflare ou de
 
 - `main` au moment de l'étude : `b2cf94ec5dc247f8f3f7a5e9b80f7e0c451553c5`.
 - PR #8 : brouillon, branche `fix/fsf-password-auth-d1-photo-storage`, tête `860acece20c19d834d7abe8d732ae9d5a8684d04`, statut GitHub non mergeable.
-- PR #15 : brouillon, branche `fix/fsf-admin-api-production`, tête `5d780ccbea817688b68cb346d86ff283c4143cb2` au 29 décembre 2026.
+- PR #15 : brouillon, branche `fix/fsf-admin-api-production`, tête `9931089585f566c10b57367a50ea587e466f6060` au 29 décembre 2026.
 - Le code PR #15 utilise encore PBKDF2-HMAC-SHA256 avec 310 000 itérations dans `lib/pages-functions/auth.js` et son hash factice dans `functions/api/auth/login.js`.
 - Le dernier commit `77b05cc` ne modifie que `tests/test_auth.mjs`. Les modifications diagnostiques du login sont présentes dans des commits antérieurs de PR #15.
 
@@ -81,6 +81,8 @@ Le prototype dans `prototypes/auth-benchmark/cloudflare/` utilise `@phi-ag/argon
 Le workflow utilise des dépendances verrouillées par `package-lock.json`, vérifie les appels WASM interdits et produit une archive autonome avec un manifeste `SHA256SUMS`. Le script PowerShell vérifie les empreintes et la configuration isolée avant toute commande de déploiement.
 
 Le test local a accepté PBKDF2 à 310 000 itérations, mais ne prouve pas les quotas CPU/mémoire du compte Cloudflare réel, ni l'acceptation du Worker déployé. Un essai sur un Worker indépendant reste nécessaire pour confirmer le runtime effectif, le CPU, la mémoire et les trois sondes PBKDF2/Argon2. Aucun déploiement n'est autorisé par la seule présence de cette PR.
+
+La PR #15 dispose maintenant d'un test d'intégration Pages Functions séparé, exécuté sous Wrangler 4.0.0/workerd avec D1 local : migrations 0001/0002, compte développeur synthétique, connexion, Origin/CSRF, cookie sécurisé, session, API photos/galerie, changement de mot de passe, révocation, reconnexion et déconnexion passent. Cela confirme le câblage du code Pages local, pas encore les bindings et secrets du projet Cloudflare distant.
 
 Contraintes à vérifier :
 - la limite CPU par invocation dépend du plan Cloudflare ; l'opérateur doit confirmer le plan et les limites applicables ;
